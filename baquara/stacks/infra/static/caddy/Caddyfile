@@ -53,6 +53,15 @@ dav.{$DOMAIN:lohn.in} {
     reverse_proxy webdav:8080
 }
 
+# OwnTracks Recorder (Rastreamento de Localização Protegido pelo Authelia)
+track.{$DOMAIN:lohn.in} {
+    forward_auth aaa:9091 {
+        uri /api/verify?type=authorization
+        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+    }
+    reverse_proxy ot_recorder:8083
+}
+
 # Portainer (Docker Manager)
 portainer.{$DOMAIN:lohn.in} {
     reverse_proxy portainer:9000

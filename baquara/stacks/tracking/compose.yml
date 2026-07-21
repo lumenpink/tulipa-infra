@@ -1,0 +1,35 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: always
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+    volumes:
+      - ./static/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./data/mosquitto/config/passwd:/mosquitto/config/passwd
+      - ./data/mosquitto/data:/mosquitto/data
+      - ./cache/mosquitto/log:/mosquitto/log
+    networks:
+      - internal_net
+      - public_net
+
+  ot_recorder:
+    image: owntracks/recorder:latest
+    container_name: ot_recorder
+    restart: always
+    environment:
+      - OTR_HOST=mosquitto
+      - OTR_PORT=1883
+    volumes:
+      - ./data/recorder:/store
+    networks:
+      - internal_net
+      - public_net
+
+networks:
+  internal_net:
+    external: true
+  public_net:
+    external: true
