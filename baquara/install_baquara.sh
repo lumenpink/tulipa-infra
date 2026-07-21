@@ -101,6 +101,12 @@ save_config() {
     echo "GIT_NAME=\"$GIT_NAME\"" >> "$CONFIG_FILE"
     echo "CF_TOKEN=\"$CF_TOKEN\"" >> "$CONFIG_FILE"
     echo "CHOICES=\"$CHOICES\"" >> "$CONFIG_FILE"
+    echo "USER1_NAME=\"$USER1_NAME\"" >> "$CONFIG_FILE"
+    echo "USER1_EMAIL=\"$USER1_EMAIL\"" >> "$CONFIG_FILE"
+    echo "USER1_PASS=\"$USER1_PASS\"" >> "$CONFIG_FILE"
+    echo "USER2_NAME=\"$USER2_NAME\"" >> "$CONFIG_FILE"
+    echo "USER2_EMAIL=\"$USER2_EMAIL\"" >> "$CONFIG_FILE"
+    echo "USER2_PASS=\"$USER2_PASS\"" >> "$CONFIG_FILE"
     chmod 600 "$CONFIG_FILE"
 }
 
@@ -114,6 +120,20 @@ if [ "$SILENT_MODE" = false ]; then
     [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN=$(whiptail --inputbox "Admin Email:" 10 60 "$EMAIL_GIT" 3>&1 1>&2 2>&3 || echo "$EMAIL_GIT")
     [ -z "$DOMAIN" ] && DOMAIN=$(whiptail --inputbox "Domínio:" 10 60 "lohn.in" 3>&1 1>&2 2>&3 || echo "lohn.in")
     DOMAIN=$(sanitize_input "$DOMAIN")
+
+    # Perguntas para bootstrapping do LLDAP
+    if [ -z "$USER1_NAME" ]; then
+        USER1_NAME=$(whiptail --inputbox "Nome do Usuario 1 (SSO Admin):" 10 60 "lumen" 3>&1 1>&2 2>&3 || echo "lumen")
+        USER1_EMAIL=$(whiptail --inputbox "Email do Usuario 1:" 10 60 "lumen@$DOMAIN" 3>&1 1>&2 2>&3 || echo "lumen@$DOMAIN")
+        USER1_PASS=$(whiptail --passwordbox "Senha do Usuario 1:" 10 60 3>&1 1>&2 2>&3 || echo "")
+        [ -z "$USER1_PASS" ] && USER1_PASS=$(openssl rand -hex 8)
+    fi
+    if [ -z "$USER2_NAME" ]; then
+        USER2_NAME=$(whiptail --inputbox "Nome do Usuario 2 (Opcional):" 10 60 "lumenpink" 3>&1 1>&2 2>&3 || echo "lumenpink")
+        USER2_EMAIL=$(whiptail --inputbox "Email do Usuario 2:" 10 60 "lumenpink@$DOMAIN" 3>&1 1>&2 2>&3 || echo "lumenpink@$DOMAIN")
+        USER2_PASS=$(whiptail --passwordbox "Senha do Usuario 2:" 10 60 3>&1 1>&2 2>&3 || echo "")
+        [ -z "$USER2_PASS" ] && USER2_PASS=$(openssl rand -hex 8)
+    fi
 
     if [ -z "$CHOICES" ]; then
         CHOICES=$(whiptail --title "Instalação Baquara" --checklist "Módulos:" 20 78 10 \
@@ -129,6 +149,12 @@ else
     [ -z "$DOMAIN" ] && DOMAIN="lohn.in"
     [ -z "$EMAIL_GIT" ] && EMAIL_GIT="git@example.com"
     [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN="$EMAIL_GIT"
+    [ -z "$USER1_NAME" ] && USER1_NAME="lumen"
+    [ -z "$USER1_EMAIL" ] && USER1_EMAIL="lumen@$DOMAIN"
+    [ -z "$USER1_PASS" ] && USER1_PASS="lumen_pass_123"
+    [ -z "$USER2_NAME" ] && USER2_NAME="lumenpink"
+    [ -z "$USER2_EMAIL" ] && USER2_EMAIL="lumenpink@$DOMAIN"
+    [ -z "$USER2_PASS" ] && USER2_PASS="lumenpink_pass_123"
     [ -z "$CHOICES" ] && CHOICES="CORE HOMELAB"
 fi
 
@@ -167,9 +193,13 @@ cat <<EOF > "$CREDENTIALS_FILE"
 ==================================================
    COFRE DE SENHAS ($APP_NAME)
 ==================================================
-[LLDAP]          admin / $PASS_LLDAP
+[LLDAP ADMIN]    admin / $PASS_LLDAP
 [DATABASE]       root  / $PASS_MYSQL
 [TECHNITIUM DNS] admin / $PASS_DNS (http://IP_DO_SERVIDOR:5380)
+
+--- USUÁRIOS SSO (LLDAP) ---
+[USER 1 (Admin)] $USER1_NAME / $USER1_PASS
+[USER 2 (User)]  $USER2_NAME / $USER2_PASS
 ==================================================
 EOF
 chmod 600 "$CREDENTIALS_FILE"
@@ -276,6 +306,58 @@ EOF
     
     sleep 5
     docker exec -d ollama ollama pull llama3 2>/dev/null || true
+
+    # --- BOOTSTRAP DE USUÁRIOS LLDAP ---
+    log "Aguardando inicialização do LLDAP para criar usuários..."
+    for i in {1..30}; do
+        if curl -s -o /dev/null http://127.0.0.1:17170/auth/simple/login; then
+            log "LLDAP está pronto!"
+            break
+        fi
+        sleep 2
+    done
+
+    bootstrap_lldap_user() {
+        local U_NAME=$1; local U_EMAIL=$2; local U_PASS=$3; local U_GROUP=$4
+        [ -z "$U_NAME" ] && return 0
+        log " 👤 Criando usuário: $U_NAME ($U_EMAIL)..."
+        
+        # Login para obter token JWT
+        local TOKEN=$(curl -s -X POST http://127.0.0.1:17170/auth/simple/login \
+          -H "Content-Type: application/json" \
+          -d "{\"username\": \"admin\", \"password\": \"$PASS_LLDAP\"}" | jq -r .token 2>/dev/null || echo "")
+          
+        if [ -n "$TOKEN" ] && [ "$TOKEN" != "null" ]; then
+            # Criar Usuário via GraphQL
+            curl -s -o /dev/null -X POST http://127.0.0.1:17170/api/graphql \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "{\"query\": \"mutation { createUser(user: { id: \\\"$U_NAME\\\", email: \\\"$U_EMAIL\\\", displayName: \\\"$U_NAME\\\", firstName: \\\"$U_NAME\\\", lastName: \\\"\\\" }) { id } }\"}" || true
+              
+            # Definir Senha usando utilitário nativo do LLDAP
+            docker exec -t ldap /app/lldap_set_password \
+              --username "$U_NAME" \
+              --password "$U_PASS" \
+              --admin-username admin \
+              --admin-password "$PASS_LLDAP" \
+              --base-url http://127.0.0.1:17170 >/dev/null 2>&1 || true
+              
+            # Adicionar ao Grupo (1 para admins, 2 para users)
+            curl -s -o /dev/null -X POST http://127.0.0.1:17170/api/graphql \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "{\"query\": \"mutation { addUserToGroup(userId: \\\"$U_NAME\\\", groupId: $U_GROUP) { ok } }\"}" || true
+        else
+            warn "Não foi possível obter token do LLDAP para cadastrar $U_NAME."
+        fi
+    }
+
+    if curl -s -o /dev/null http://127.0.0.1:17170/auth/simple/login; then
+        # Cadastra Usuário 1 como Admin (Grupo ID 1)
+        bootstrap_lldap_user "$USER1_NAME" "$USER1_EMAIL" "$USER1_PASS" 1
+        # Cadastra Usuário 2 como User (Grupo ID 2)
+        bootstrap_lldap_user "$USER2_NAME" "$USER2_EMAIL" "$USER2_PASS" 2
+    fi
 fi
 
 # --- 6. APPS ---

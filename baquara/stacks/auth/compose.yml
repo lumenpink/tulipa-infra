@@ -3,6 +3,8 @@ services:
     image: lldap/lldap:latest
     container_name: ldap
     restart: always
+    ports:
+      - "127.0.0.1:17170:17170"
     networks:
       - internal_net
     environment:
