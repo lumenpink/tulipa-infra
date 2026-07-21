@@ -32,6 +32,26 @@ warn() { echo -e "${YELLOW}[AVISO]${NC} $1"; }
 success() { echo -e "${GREEN}[SUCESSO]${NC} $1"; }
 error() { echo -e "${RED}[ERRO]${NC} $1"; exit 1; }
 
+# Personalização de Cores e Contraste do Whiptail (Hacker Dark Mode)
+export NEWT_COLORS='
+root=,black
+window=lightgray,black
+border=green,black
+shadow=,black
+title=green,black
+textbox=lightgray,black
+button=black,green
+actbutton=white,green
+compactbutton=black,green
+checkbox=lightgray,black
+actcheckbox=white,green
+entry=black,lightgray
+disentry=gray,black
+label=lightgray,black
+listbox=lightgray,black
+actlistbox=white,green
+'
+
 if [ "$EUID" -ne 0 ]; then error "Execute como root (sudo)."; fi
 
 HUMAN_USER=$(id -nu 1000 2>/dev/null || echo "admin")
@@ -373,7 +393,7 @@ EOF
 
     if curl -s -o /dev/null http://127.0.0.1:5380; then
         log " 🌐 Configurando zona DNS wildcard automática (*.$DOMAIN)..."
-        local DNS_TOKEN=$(curl -s "http://127.0.0.1:5380/api/user/login?user=admin&pass=$PASS_DNS" | jq -r '.token' 2>/dev/null || echo "")
+        DNS_TOKEN=$(curl -s "http://127.0.0.1:5380/api/user/login?user=admin&pass=$PASS_DNS" | jq -r '.token' 2>/dev/null || echo "")
         
         if [ -n "$DNS_TOKEN" ] && [ "$DNS_TOKEN" != "null" ]; then
             # Criar Zona Primária
@@ -381,7 +401,7 @@ EOF
               "http://127.0.0.1:5380/api/zones/add?zone=$DOMAIN&type=Primary" || true
               
             # Detectar IP Local da placa física
-            local HOST_IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' || ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || hostname -I | awk '{print $1}')
+            HOST_IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' || ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || hostname -I | awk '{print $1}')
             
             # Adicionar wildcard (*.domain) e raiz (domain)
             curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
