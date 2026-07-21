@@ -5,6 +5,11 @@
     admin off
 }
 
+# Dockge Stack Manager em obione
+dockge.{$DOMAIN:lohn.in} {
+    reverse_proxy dockge:5001
+}
+
 # Blog Local em obione
 blog.{$DOMAIN:lohn.in} {
     reverse_proxy blog_web:80

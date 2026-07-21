@@ -62,11 +62,6 @@ track.{$DOMAIN:lohn.in} {
     reverse_proxy ot_recorder:8083
 }
 
-# Portainer (Docker Manager)
-portainer.{$DOMAIN:lohn.in} {
-    reverse_proxy portainer:9000
-}
-
 # Dockge (Stack Manager)
 dockge.{$DOMAIN:lohn.in} {
     reverse_proxy dockge:5001

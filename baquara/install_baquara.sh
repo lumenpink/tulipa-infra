@@ -136,16 +136,13 @@ mkdir -p "$BASE_DIR"
 LDAP_BASE_DN="dc=$(echo $DOMAIN | sed 's/\./,dc=/g')"
 
 if [ ! -f "$CREDENTIALS_FILE" ]; then
-    PASS_PORTAINER=$(openssl rand -hex 16)
     PASS_LLDAP=$(openssl rand -hex 16)
     PASS_MYSQL=$(openssl rand -hex 16)
-    HASH_PORTAINER=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'$PASS_PORTAINER', bcrypt.gensalt()).decode())")
     
     cat <<EOF > "$CREDENTIALS_FILE"
 ==================================================
    COFRE DE SENHAS ($APP_NAME)
 ==================================================
-[PORTAINER] admin / $PASS_PORTAINER
 [LLDAP]     admin / $PASS_LLDAP
 [DATABASE]  root  / $PASS_MYSQL
 [TECHNITIUM DNS]
@@ -155,11 +152,6 @@ seu primeiro acesso em http://IP_DO_SERVIDOR:5380
 EOF
     chmod 600 "$CREDENTIALS_FILE"
 else
-    HASH_PORTAINER=$(grep "Hash:" "$CREDENTIALS_FILE" | cut -d' ' -f2 2>/dev/null || true)
-    if [ -z "$HASH_PORTAINER" ]; then 
-        PASS_PORTAINER=$(openssl rand -hex 16)
-        HASH_PORTAINER=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'$PASS_PORTAINER', bcrypt.gensalt()).decode())")
-    fi
     PASS_LLDAP=$(grep -A 3 "\[LLDAP\]" "$CREDENTIALS_FILE" | grep "Pass:" | awk '{print $2}' | tr -d ' ' || echo "lldap_pass")
     PASS_MYSQL=$(grep -A 2 "\[DATABASE\]" "$CREDENTIALS_FILE" | grep "Root Pass:" | awk '{print $3}' | tr -d ' ' || echo "mysql_pass")
 fi
@@ -229,8 +221,6 @@ if [[ $CHOICES == *"CORE"* ]]; then
 
     if [ -f "$SCRIPT_DIR/../shared/install_docker.sh" ]; then
         bash "$SCRIPT_DIR/../shared/install_docker.sh"
-    else
-        error "Script compartilhado shared/install_docker.sh não encontrado."
     fi
 fi
 
@@ -238,13 +228,14 @@ fi
 if [[ $CHOICES == *"HOMELAB"* ]]; then
     log "Configurando Stacks do Homelab..."
 
-    # Executa a criação de redes Docker idempotente
+    # Executa o setup base do Dockge compartilhado
+    if [ -f "$SCRIPT_DIR/../shared/run_base_containers.sh" ]; then
+        bash "$SCRIPT_DIR/../shared/run_base_containers.sh"
+    fi
+
+    # Executa a criação de redes Docker
     if [ -f "$SCRIPT_DIR/stacks/create_networks.sh" ]; then
         bash "$SCRIPT_DIR/stacks/create_networks.sh"
-    else
-        docker network create public_net >/dev/null 2>&1 || true
-        docker network create --internal tunnel_conn >/dev/null 2>&1 || true
-        docker network create --internal internal_net >/dev/null 2>&1 || true
     fi
 
     # Baixar mapa DERP do Headscale se necessário
@@ -273,14 +264,6 @@ WEBDAV_PASS=$WEBDAV_PASS
 CONFIG_DIR=$SCRIPT_DIR
 EOF
     done
-
-    # Subir Portainer (Acesso interno via Caddy na public_net)
-    if ! docker ps | grep -q portainer; then
-        docker run -d --name portainer --restart=always \
-        --network public_net \
-        -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
-        portainer/portainer-ce:2.19.4 --admin-password "$HASH_PORTAINER" || true
-    fi
 
     # Subida 100% Automática das Stacks Docker Compose
     log "Iniciando compilação e subida automática de todas as Stacks..."

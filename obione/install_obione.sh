@@ -11,10 +11,15 @@ if [ -f "$SCRIPT_DIR/../shared/setup_base_oci.sh" ]; then
     bash "$SCRIPT_DIR/../shared/setup_base_oci.sh"
 fi
 
-# 2. Criar rede Docker public_net
+# 2. Executar setup base do Dockge compartilhado
+if [ -f "$SCRIPT_DIR/../shared/run_base_containers.sh" ]; then
+    bash "$SCRIPT_DIR/../shared/run_base_containers.sh"
+fi
+
+# 3. Criar rede Docker public_net
 docker network create public_net >/dev/null 2>&1 || true
 
-# 3. Gerar .env e subir stacks
+# 4. Gerar .env e subir stacks
 BASE_STACKS="$SCRIPT_DIR/stacks"
 
 if [ -d "$BASE_STACKS" ]; then

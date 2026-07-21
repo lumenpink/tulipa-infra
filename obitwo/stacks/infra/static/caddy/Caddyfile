@@ -5,6 +5,11 @@
     admin off
 }
 
+# Dockge Stack Manager em obitwo
+dockge.{$DOMAIN:lohn.in} {
+    reverse_proxy dockge:5001
+}
+
 # Interface Admin / UI do Headscale
 headscale.{$DOMAIN:lohn.in} {
     reverse_proxy headscale_finder:8080
