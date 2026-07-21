@@ -105,9 +105,10 @@ save_config() {
 }
 
 if [ "$SILENT_MODE" = false ]; then
-    [ -z "$APP_NAME" ] && APP_NAME="Baquara"
-    NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "$APP_NAME" 3>&1 1>&2 2>&3 || echo "$APP_NAME")
-    [ ! -z "$NEW_NAME" ] && APP_NAME=$(sanitize_input "$NEW_NAME")
+    if [ -z "$APP_NAME" ]; then
+        NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "Baquara" 3>&1 1>&2 2>&3 || echo "Baquara")
+        APP_NAME=$(sanitize_input "$NEW_NAME")
+    fi
     [ -z "$GIT_NAME" ] && GIT_NAME=$(whiptail --inputbox "Git Name:" 10 60 "Admin User" 3>&1 1>&2 2>&3 || echo "Admin User")
     [ -z "$EMAIL_GIT" ] && EMAIL_GIT=$(whiptail --inputbox "Git Email:" 10 60 "git@example.com" 3>&1 1>&2 2>&3 || echo "git@example.com")
     [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN=$(whiptail --inputbox "Admin Email:" 10 60 "$EMAIL_GIT" 3>&1 1>&2 2>&3 || echo "$EMAIL_GIT")
