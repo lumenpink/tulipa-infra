@@ -13,6 +13,7 @@ sudo apt autoremove --purge -y
 sudo apt update && sudo apt upgrade -y
 
 # 3. Instalar Dependências e HAProxy
+# ncurse-term está na lista pro byobu funcionar com o terminal st
 sudo apt install -y curl wget apt-transport-https micro byobu ncurses-term
 
 # 4. Instalar o docker
