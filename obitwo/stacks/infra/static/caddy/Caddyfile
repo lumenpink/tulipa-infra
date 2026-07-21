@@ -1,21 +1,32 @@
-# Caddyfile - obitwo Edge Reverse Proxy
+# Caddyfile - obitwo Edge Reverse Proxy (Com Authelia SSO Global via VPN)
 
 {
     email admin@{$DOMAIN:lohn.in}
     admin off
 }
 
+# Snippet reutilizável para Forward Auth do Authelia via VPN com injeção de cabeçalhos SSO
+(authelia_global) {
+    forward_auth {$BAQUARA_VPN_IP:100.64.0.10}:9091 {
+        uri /api/verify?type=authorization
+        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+    }
+}
+
 # Dockge Stack Manager em obitwo
 dockge.{$DOMAIN:lohn.in} {
+    import authelia_global
     reverse_proxy dockge:5001
 }
 
 # Interface Admin / UI do Headscale
 headscale.{$DOMAIN:lohn.in} {
+    import authelia_global
     reverse_proxy headscale_finder:8080
 }
 
 # Painel Admin do Stalwart Mail Edge
 mail-admin.{$DOMAIN:lohn.in} {
+    import authelia_global
     reverse_proxy stalwart_edge:8080
 }

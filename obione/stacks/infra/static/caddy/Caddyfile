@@ -1,16 +1,36 @@
-# Caddyfile - obione Edge Reverse Proxy
+# Caddyfile - obione Edge Reverse Proxy (Com Authelia SSO Global via VPN)
 
 {
     email admin@{$DOMAIN:lohn.in}
     admin off
 }
 
+# Snippet reutilizável para Forward Auth do Authelia via VPN com injeção de cabeçalhos SSO
+(authelia_global) {
+    forward_auth {$BAQUARA_VPN_IP:100.64.0.10}:9091 {
+        uri /api/verify?type=authorization
+        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+    }
+}
+
 # Dockge Stack Manager em obione
 dockge.{$DOMAIN:lohn.in} {
+    import authelia_global
     reverse_proxy dockge:5001
 }
 
-# Blog Local em obione
+# Área de Admin do Blog protegida por Authelia SSO
+blog.{$DOMAIN:lohn.in}/admin* {
+    import authelia_global
+    reverse_proxy blog_web:80
+}
+
+blog.{$DOMAIN:lohn.in}/wp-admin* {
+    import authelia_global
+    reverse_proxy blog_web:80
+}
+
+# Blog Público (sem exigência de login)
 blog.{$DOMAIN:lohn.in} {
     reverse_proxy blog_web:80
 }

@@ -1,4 +1,4 @@
-# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Split Horizon DNS via Cloudflare)
+# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Split Horizon DNS via Cloudflare & Authelia SSO)
 
 {
     email admin@{$DOMAIN:lohn.in}
@@ -8,8 +8,22 @@
     acme_dns cloudflare {$CF_TOKEN}
 }
 
+# Snippet reutilizável para Forward Auth do Authelia com injeção de cabeçalhos SSO
+(authelia_auth) {
+    forward_auth aaa:9091 {
+        uri /api/verify?type=authorization
+        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+    }
+}
+
+# Authelia SSO (Portal de Autenticação)
+auth.{$DOMAIN:lohn.in} {
+    reverse_proxy aaa:9091
+}
+
 # Dashboard (Homepage)
 dash.{$DOMAIN:lohn.in} {
+    import authelia_auth
     reverse_proxy dashboard:80
 }
 
@@ -28,13 +42,9 @@ ai.{$DOMAIN:lohn.in} {
     reverse_proxy baquara_ui:8080
 }
 
-# Authelia (Autenticação / SSO)
-auth.{$DOMAIN:lohn.in} {
-    reverse_proxy aaa:9091
-}
-
 # Paperless-ngx (Documentos)
 docs.{$DOMAIN:lohn.in} {
+    import authelia_auth
     reverse_proxy docs:8000
 }
 
@@ -45,6 +55,7 @@ mail.{$DOMAIN:lohn.in} {
 
 # Headscale VPN UI
 vpn.{$DOMAIN:lohn.in} {
+    import authelia_auth
     reverse_proxy headscale-ui:9090
 }
 
@@ -55,14 +66,12 @@ dav.{$DOMAIN:lohn.in} {
 
 # OwnTracks Recorder (Rastreamento de Localização Protegido pelo Authelia)
 track.{$DOMAIN:lohn.in} {
-    forward_auth aaa:9091 {
-        uri /api/verify?type=authorization
-        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
-    }
+    import authelia_auth
     reverse_proxy ot_recorder:8083
 }
 
-# Dockge (Stack Manager)
+# Dockge (Stack Manager Local)
 dockge.{$DOMAIN:lohn.in} {
+    import authelia_auth
     reverse_proxy dockge:5001
 }
