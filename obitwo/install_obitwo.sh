@@ -1,5 +1,5 @@
 #!/bin/bash
-# Instalador da instância OCI obitwo (Headscale Finder & Stalwart Mail Relay com Caddy Edge)
+# Instalador da instância OCI obitwo (Headscale Finder & Stalwart Mail Relay com Caddy Edge - Homelab-in-a-Box)
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,17 +14,24 @@ fi
 # 2. Criar rede Docker public_net
 docker network create public_net >/dev/null 2>&1 || true
 
-# 3. Subir stacks (infra, vpn e mail)
+# 3. Gerar .env e subir stacks
 BASE_STACKS="$SCRIPT_DIR/stacks"
 
 if [ -d "$BASE_STACKS" ]; then
     find "$BASE_STACKS" -mindepth 1 -maxdepth 1 -type d | while read stack; do
+        mkdir -p "$stack/data" "$stack/cache"
+        if [ ! -f "$stack/.env" ]; then
+            cat <<EOF > "$stack/.env"
+DOMAIN=${DOMAIN:-lohn.in}
+BAQUARA_MAIL_IP=${BAQUARA_MAIL_IP:-100.64.0.10}
+EOF
+        fi
         if [ -f "$stack/compose.yml" ]; then
             stack_name=$(basename "$stack")
             echo "🚢 Subindo stack: $stack_name..."
-            (cd "$stack" && docker compose up -d --build)
+            (cd "$stack" && docker compose up -d --build --remove-orphans)
         fi
     done
 fi
 
-echo "✅ Instalação do obitwo concluída!"
+echo "✅ Instalação do obitwo concluída com sucesso!"

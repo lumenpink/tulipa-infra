@@ -1,18 +1,20 @@
 #!/bin/bash
-# Baquara Installer V24 (Hardened Edition)
+# Baquara Installer V24 (Hardened & Homelab-in-a-Box Edition)
+
+set -e
 
 # --- Configurações ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="Baquara"
-GIT_REPO="https://github.com/lumenpink/baquara.git"
 BASE_DIR="/data"
 CREDENTIALS_FILE="/root/baquara_credentials.txt"
 SECRETS_FILE="$BASE_DIR/.system_secrets"
 CONFIG_FILE="$BASE_DIR/.baquara.conf"
 SILENT_MODE=false
 WIPE_MODE=false
+
 # Headscale (DER)
-HEADSCALE_DERP_DIR="$BASE_DIR/stacks/vpn/config"
+HEADSCALE_DERP_DIR="$SCRIPT_DIR/stacks/vpn/data"
 HEADSCALE_DERP_FILE="$HEADSCALE_DERP_DIR/derp_map.json"
 HEADSCALE_DERP_URL="https://controlplane.tailscale.com/derpmap/default"
 
@@ -32,8 +34,7 @@ error() { echo -e "${RED}[ERRO]${NC} $1"; exit 1; }
 
 if [ "$EUID" -ne 0 ]; then error "Execute como root (sudo)."; fi
 
-HUMAN_USER=$(id -nu 1000 2>/dev/null)
-if [ -z "$HUMAN_USER" ]; then HUMAN_USER="admin"; fi 
+HUMAN_USER=$(id -nu 1000 2>/dev/null || echo "admin")
 HUMAN_HOME=$(eval echo "~$HUMAN_USER")
 
 # --- WIPE MODE ---
@@ -55,9 +56,9 @@ if [ "$WIPE_MODE" = true ]; then
     if [ "$CONFIRM" != "SIM" ]; then error "Cancelado."; fi
     
     log "Destruindo tudo..."
-    if [ -n "$(docker ps -aq)" ]; then docker stop $(docker ps -aq) 2>/dev/null; docker rm $(docker ps -aq) 2>/dev/null; fi
-    docker network prune -f >/dev/null 2>&1
-    docker volume prune -f >/dev/null 2>&1
+    if [ -n "$(docker ps -aq)" ]; then docker stop $(docker ps -aq) 2>/dev/null || true; docker rm $(docker ps -aq) 2>/dev/null || true; fi
+    docker network prune -f >/dev/null 2>&1 || true
+    docker volume prune -f >/dev/null 2>&1 || true
     rm -rf "$BASE_DIR" "$CREDENTIALS_FILE" /opt/zotero /usr/bin/zotero /usr/share/applications/zotero.desktop
     rm -f /etc/apt/sources.list.d/{docker.list,vscode.list,nvidia-container-toolkit.list,zotero.list}
     rm -f /etc/apt/keyrings/docker.gpg
@@ -65,11 +66,11 @@ if [ "$WIPE_MODE" = true ]; then
     exit 0
 fi
 
-# --- 0. PREPARAÇÃO ---
-rm -f /etc/apt/sources.list.d/{docker.list,vscode.list,nvidia-container-toolkit.list,zotero.list} 2>/dev/null
+# --- 0. PREPARAÇÃO DE REPOSITÓRIOS ---
+rm -f /etc/apt/sources.list.d/{docker.list,vscode.list,nvidia-container-toolkit.list,zotero.list} 2>/dev/null || true
 
-if ! grep -q "non-free-firmware" /etc/apt/sources.list; then
-    log "Configurando repositórios..."
+if ! grep -q "non-free-firmware" /etc/apt/sources.list 2>/dev/null; then
+    log "Configurando repositórios Debian Trixie..."
     cat <<EOF > /etc/apt/sources.list
 deb https://deb.debian.org/debian trixie main contrib non-free non-free-firmware
 deb https://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
@@ -78,11 +79,10 @@ EOF
     apt-get update -qq
 fi
 
-log "Instalando base..."
+log "Instalando dependências base..."
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
     curl wget gnupg ca-certificates lsb-release iputils-ping ethtool \
-    net-tools \
-    apt-transport-https git jq micro htop rsync whiptail openssh-client \
+    net-tools apt-transport-https git jq micro htop rsync whiptail openssh-client \
     linux-headers-amd64 build-essential firmware-linux python3 python3-bcrypt >/dev/null
 
 # --- 1. CONFIGURAÇÃO ---
@@ -93,6 +93,7 @@ sanitize_input() {
 }
 
 save_config() {
+    mkdir -p "$BASE_DIR"
     echo "APP_NAME=\"$APP_NAME\"" > "$CONFIG_FILE"
     echo "DOMAIN=\"$DOMAIN\"" >> "$CONFIG_FILE"
     echo "EMAIL_ADMIN=\"$EMAIL_ADMIN\"" >> "$CONFIG_FILE"
@@ -105,29 +106,32 @@ save_config() {
 
 if [ "$SILENT_MODE" = false ]; then
     [ -z "$APP_NAME" ] && APP_NAME="Baquara"
-    NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "$APP_NAME" 3>&1 1>&2 2>&3)
+    NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "$APP_NAME" 3>&1 1>&2 2>&3 || echo "$APP_NAME")
     [ ! -z "$NEW_NAME" ] && APP_NAME=$(sanitize_input "$NEW_NAME")
-    [ -z "$GIT_NAME" ] && GIT_NAME=$(whiptail --inputbox "Git Name:" 10 60 "Admin User" 3>&1 1>&2 2>&3)
-    [ -z "$EMAIL_GIT" ] && EMAIL_GIT=$(whiptail --inputbox "Git Email:" 10 60 "git@example.com" 3>&1 1>&2 2>&3)
-    [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN=$(whiptail --inputbox "Admin Email:" 10 60 "$EMAIL_GIT" 3>&1 1>&2 2>&3)
-    [ -z "$DOMAIN" ] && DOMAIN=$(whiptail --inputbox "Domínio:" 10 60 "lohn.in" 3>&1 1>&2 2>&3)
+    [ -z "$GIT_NAME" ] && GIT_NAME=$(whiptail --inputbox "Git Name:" 10 60 "Admin User" 3>&1 1>&2 2>&3 || echo "Admin User")
+    [ -z "$EMAIL_GIT" ] && EMAIL_GIT=$(whiptail --inputbox "Git Email:" 10 60 "git@example.com" 3>&1 1>&2 2>&3 || echo "git@example.com")
+    [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN=$(whiptail --inputbox "Admin Email:" 10 60 "$EMAIL_GIT" 3>&1 1>&2 2>&3 || echo "$EMAIL_GIT")
+    [ -z "$DOMAIN" ] && DOMAIN=$(whiptail --inputbox "Domínio:" 10 60 "lohn.in" 3>&1 1>&2 2>&3 || echo "lohn.in")
     DOMAIN=$(sanitize_input "$DOMAIN")
 
     if [ -z "$CHOICES" ]; then
-        CHOICES=$(whiptail --title "Instalação" --checklist "Módulos:" 20 78 10 \
-        "CORE" "Base (Docker/Nvidia)" ON "HOMELAB" "Servidor" ON "UNIV" "Apps Univ" ON "REMOTE" "Acesso Remoto" ON "DEV" "Dev Tools" ON 3>&1 1>&2 2>&3)
+        CHOICES=$(whiptail --title "Instalação Baquara" --checklist "Módulos:" 20 78 10 \
+        "CORE" "Base (Docker/Nvidia)" ON "HOMELAB" "Servidor Homelab" ON "UNIV" "Apps Univ" ON "REMOTE" "Acesso Remoto" ON "DEV" "Dev Tools" ON 3>&1 1>&2 2>&3 || echo "CORE HOMELAB")
         CHOICES=$(echo $CHOICES | sed 's/"//g')
     fi
     
     if [[ "$CHOICES" == *"HOMELAB"* ]] && [ -z "$CF_TOKEN" ]; then
-        CF_TOKEN=$(whiptail --passwordbox "Cloudflare Token:" 10 60 3>&1 1>&2 2>&3)
+        CF_TOKEN=$(whiptail --passwordbox "Cloudflare Token (para SSL Wildcard):" 10 60 3>&1 1>&2 2>&3 || echo "")
     fi
     save_config
 else
-    if [ -z "$EMAIL_GIT" ]; then error "Variáveis ausentes para silent mode."; fi
+    [ -z "$DOMAIN" ] && DOMAIN="lohn.in"
+    [ -z "$EMAIL_GIT" ] && EMAIL_GIT="git@example.com"
+    [ -z "$EMAIL_ADMIN" ] && EMAIL_ADMIN="$EMAIL_GIT"
+    [ -z "$CHOICES" ] && CHOICES="CORE HOMELAB"
 fi
 
-# --- 2. SEGREDOS ---
+# --- 2. SEGREDOS E CREDENCIAIS ---
 mkdir -p "$BASE_DIR"
 LDAP_BASE_DN="dc=$(echo $DOMAIN | sed 's/\./,dc=/g')"
 
@@ -151,13 +155,13 @@ seu primeiro acesso em http://IP_DO_SERVIDOR:5380
 EOF
     chmod 600 "$CREDENTIALS_FILE"
 else
-    HASH_PORTAINER=$(grep "Hash:" "$CREDENTIALS_FILE" | cut -d' ' -f2 2>/dev/null)
+    HASH_PORTAINER=$(grep "Hash:" "$CREDENTIALS_FILE" | cut -d' ' -f2 2>/dev/null || true)
     if [ -z "$HASH_PORTAINER" ]; then 
         PASS_PORTAINER=$(openssl rand -hex 16)
         HASH_PORTAINER=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'$PASS_PORTAINER', bcrypt.gensalt()).decode())")
     fi
-    PASS_LLDAP=$(grep -A 3 "\[LLDAP\]" "$CREDENTIALS_FILE" | grep "Pass:" | awk '{print $2}' | tr -d ' ')
-    PASS_MYSQL=$(grep -A 2 "\[DATABASE\]" "$CREDENTIALS_FILE" | grep "Root Pass:" | awk '{print $3}' | tr -d ' ')
+    PASS_LLDAP=$(grep -A 3 "\[LLDAP\]" "$CREDENTIALS_FILE" | grep "Pass:" | awk '{print $2}' | tr -d ' ' || echo "lldap_pass")
+    PASS_MYSQL=$(grep -A 2 "\[DATABASE\]" "$CREDENTIALS_FILE" | grep "Root Pass:" | awk '{print $3}' | tr -d ' ' || echo "mysql_pass")
 fi
 
 if [ ! -f "$SECRETS_FILE" ]; then
@@ -180,49 +184,49 @@ else
 fi
 
 # --- 3. GIT & SSH ---
-GIT_FULL_NAME="$GIT_NAME \($APP_NAME\)"
+GIT_FULL_NAME="$GIT_NAME ($APP_NAME)"
 setup_git_user() {
     local T_USER=$1; local T_HOME=$2
-    sudo -u $T_USER git config --global user.name "$GIT_FULL_NAME"
-    sudo -u $T_USER git config --global user.email "$EMAIL_GIT"
-    sudo -u $T_USER git config --global gpg.format ssh
-    sudo -u $T_USER git config --global commit.gpgsign true
-    sudo -u $T_USER git config --global init.defaultBranch main
-    local K="$T_HOME/.ssh/id_ed25519"
-    if [ ! -f "$K" ]; then
-        sudo -u $T_USER mkdir -p "$T_HOME/.ssh"
-        sudo -u $T_USER chmod 700 "$T_HOME/.ssh"
-        sudo -u $T_USER ssh-keygen -t ed25519 -C "$EMAIL_GIT" -f "$K" -N "" -q
+    if id "$T_USER" &>/dev/null; then
+        sudo -u $T_USER git config --global user.name "$GIT_FULL_NAME" || true
+        sudo -u $T_USER git config --global user.email "$EMAIL_GIT" || true
+        sudo -u $T_USER git config --global gpg.format ssh || true
+        sudo -u $T_USER git config --global commit.gpgsign true || true
+        sudo -u $T_USER git config --global init.defaultBranch main || true
+        local K="$T_HOME/.ssh/id_ed25519"
+        if [ ! -f "$K" ]; then
+            sudo -u $T_USER mkdir -p "$T_HOME/.ssh"
+            sudo -u $T_USER chmod 700 "$T_HOME/.ssh"
+            sudo -u $T_USER ssh-keygen -t ed25519 -C "$EMAIL_GIT" -f "$K" -N "" -q
+        fi
+        sudo -u $T_USER git config --global user.signingkey "$K.pub" || true
     fi
-    sudo -u $T_USER git config --global user.signingkey "$K.pub"
 }
 setup_git_user "root" "/root"
 setup_git_user "$HUMAN_USER" "$HUMAN_HOME"
 
-if [ ! -f "$BASE_DIR/.ssh_viewed" ] || [ "$SILENT_MODE" = false ]; then
+if [ ! -f "$BASE_DIR/.ssh_viewed" ] && [ "$SILENT_MODE" = false ]; then
     clear
-    echo -e "${YELLOW}--- CHAVES SSH \(Adicione no Git Server\) ---${NC}"
-    echo -e "${CYAN}Root:${NC}"; cat /root/.ssh/id_ed25519.pub
-    echo -e "\n${CYAN}User \($HUMAN_USER\):${NC}"; cat $HUMAN_HOME/.ssh/id_ed25519.pub
+    echo -e "${YELLOW}--- CHAVES SSH (Adicione no Git Server) ---${NC}"
+    echo -e "${CYAN}Root:${NC}"; cat /root/.ssh/id_ed25519.pub 2>/dev/null || true
+    echo -e "\n${CYAN}User ($HUMAN_USER):${NC}"; cat $HUMAN_HOME/.ssh/id_ed25519.pub 2>/dev/null || true
     echo -e "${YELLOW}-------------------------------------------${NC}"
-    if [ "$SILENT_MODE" = false ]; then read -p "Enter para continuar..."; fi
+    read -p "Pressione Enter para continuar..." || true
     touch "$BASE_DIR/.ssh_viewed"
 fi
 
 # --- 4. CORE ---
 if [[ $CHOICES == *"CORE"* ]]; then
-    # LIBERAR A PORTA 53 DO SYSTEMD-RESOLVED PARA O TECHNITIUM
-    if systemctl is-active --quiet systemd-resolved; then
-        if grep -q "DNSStubListener=yes" /etc/systemd/resolved.conf || grep -q "#DNSStubListener=yes" /etc/systemd/resolved.conf; then
+    if systemctl is-active --quiet systemd-resolved 2>/dev/null; then
+        if grep -q "DNSStubListener=yes" /etc/systemd/resolved.conf 2>/dev/null || grep -q "#DNSStubListener=yes" /etc/systemd/resolved.conf 2>/dev/null; then
             log "Liberando porta 53 para o servidor DNS Docker..."
             sed -i 's/#DNSStubListener=yes/DNSStubListener=no/' /etc/systemd/resolved.conf
             sed -i 's/DNSStubListener=yes/DNSStubListener=no/' /etc/systemd/resolved.conf
             sed -i 's/#DNS=/DNS=1.1.1.1 8.8.8.8/' /etc/systemd/resolved.conf
-            systemctl restart systemd-resolved
+            systemctl restart systemd-resolved || true
         fi
     fi
 
-    # INSTALAR DOCKER E NVIDIA TOOLKIT VIA SCRIPT COMPARTILHADO
     if [ -f "$SCRIPT_DIR/../shared/install_docker.sh" ]; then
         bash "$SCRIPT_DIR/../shared/install_docker.sh"
     else
@@ -230,54 +234,29 @@ if [[ $CHOICES == *"CORE"* ]]; then
     fi
 fi
 
-# --- 5. HOMELAB ---
+# --- 5. HOMELAB (SUBIDA AUTOMÁTICA DE STACKS) ---
 if [[ $CHOICES == *"HOMELAB"* ]]; then
-    log "Configurando Homelab..."
-    git config --global --add safe.directory "$BASE_DIR"
-    
-    if [ ! -d "$BASE_DIR/.git" ]; then
-        git clone "$GIT_REPO" "$BASE_DIR" 2>/dev/null || {
-            cd "$BASE_DIR"; git init; git remote add origin "$GIT_REPO"; git fetch --all; git reset --hard origin/main; git branch --set-upstream-to=origin/main main
-        }
+    log "Configurando Stacks do Homelab..."
+
+    # Executa a criação de redes Docker idempotente
+    if [ -f "$SCRIPT_DIR/stacks/create_networks.sh" ]; then
+        bash "$SCRIPT_DIR/stacks/create_networks.sh"
     else
-        cd "$BASE_DIR"; git fetch --all; git reset --hard origin/main
+        docker network create public_net >/dev/null 2>&1 || true
+        docker network create --internal tunnel_conn >/dev/null 2>&1 || true
+        docker network create --internal internal_net >/dev/null 2>&1 || true
     fi
 
-    mkdir -p "$BASE_DIR"/{dockge,homepage_config,authelia_config,caddy_config,caddy_data,stacks}
-
-    cat <<EOF > "$BASE_DIR/homepage_config/services.yaml"
----
-- Infra:
-    - Portainer: { icon: portainer.png, href: https://portainer.$DOMAIN, description: Portainer Docker Manager }
-    - Dockge: { icon: dockge.png, href: https://dockge.$DOMAIN, description: Dockge Stack Manager }
-    - Caddy: { icon: caddy.png, href: https://caddy.$DOMAIN, description: Caddy Reverse Proxy }
-    - Technitium DNS: { icon: technitium.png, href: http://technitium:53, description: DNS Server }
-- Apps:
-    - Webmail: { icon: roundcube.png, href: https://mail.$DOMAIN }
-    - Zotero: { icon: nextcloud.png, href: https://dav.$DOMAIN }
-EOF
-
-    if [ ! -f "$BASE_DIR/authelia_config/configuration.yml" ]; then
-        cat <<EOF > "$BASE_DIR/authelia_config/configuration.yml"
----
-server: { host: 0.0.0.0, port: 9091 }
-log: { level: info }
-jwt: { secret: '$JWT_SECRET' }
-session: { secret: '$SESSION_SECRET', domain: '$DOMAIN' }
-storage: { local: { path: /config/db.sqlite3 } }
-authentication_backend:
-  ldap:
-    url: ldap://ldap
-    base_dn: $LDAP_BASE_DN
-    user: uid=admin,ou=people,$LDAP_BASE_DN
-    password: '$PASS_LLDAP'
-access_control:
-  default_policy: deny
-  rules: [{ domain: "*.$DOMAIN", policy: one_factor }]
-EOF
+    # Baixar mapa DERP do Headscale se necessário
+    mkdir -p "$HEADSCALE_DERP_DIR"
+    if [ ! -f "$HEADSCALE_DERP_FILE" ]; then
+        log "Baixando mapa DERP do Headscale..."
+        curl -s -f "$HEADSCALE_DERP_URL" -o "$HEADSCALE_DERP_FILE" || true
     fi
 
-    find "$BASE_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
+    # Injetar .env e criar diretórios de runtime (data/cache) para cada stack
+    find "$SCRIPT_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
+        mkdir -p "$stack/data" "$stack/cache"
         cat <<EOF > "$stack/.env"
 APP_NAME=$APP_NAME
 DOMAIN=$DOMAIN
@@ -291,52 +270,44 @@ LDAP_BASE_DN=$LDAP_BASE_DN
 SESSION_SECRET=$SESSION_SECRET
 WEBDAV_USER=$WEBDAV_USER
 WEBDAV_PASS=$WEBDAV_PASS
-CONFIG_DIR=$BASE_DIR
+CONFIG_DIR=$SCRIPT_DIR
 EOF
     done
 
-    if [ -f "$BASE_DIR/stacks/create_networks.sh" ]; then
-        bash "$BASE_DIR/stacks/create_networks.sh"
-    else
-        docker network create public_net >/dev/null 2>&1 || true
-        docker network create --internal tunnel_conn >/dev/null 2>&1 || true
-        docker network create --internal internal_net >/dev/null 2>&1 || true
-    fi
-
+    # Subir Portainer (Acesso interno via Caddy na public_net)
     if ! docker ps | grep -q portainer; then
         docker run -d --name portainer --restart=always \
         --network public_net \
         -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
-        portainer/portainer-ce:2.19.4 --admin-password "$HASH_PORTAINER"
+        portainer/portainer-ce:2.19.4 --admin-password "$HASH_PORTAINER" || true
     fi
 
-    log "Iniciando Stacks..."
-    find "$BASE_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
+    # Subida 100% Automática das Stacks Docker Compose
+    log "Iniciando compilação e subida automática de todas as Stacks..."
+    find "$SCRIPT_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
         if [ -f "$stack/compose.yml" ]; then
-            log " -> $(basename "$stack")..."
-            (cd "$stack" && docker compose up -d)
+            log " 🚢 Subindo stack: $(basename "$stack")..."
+            (cd "$stack" && docker compose up -d --build --remove-orphans)
         fi
     done
     
-    sleep 10
+    sleep 5
     docker exec -d ollama ollama pull llama3 2>/dev/null || true
-    chown -R "$HUMAN_USER":"$HUMAN_USER" "$BASE_DIR"
 fi
 
 # --- 6. APPS ---
 if [[ $CHOICES == *"UNIV"* ]]; then
     if [ ! -f /usr/bin/zotero ]; then
-        log "Instalando Zotero..."
+        log "Instalando Zotero Desktop..."
         curl -fSL "https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64&mode=tarball" -o /tmp/zotero.tar.bz2
-        # Add integrity check here if a checksum is available from the source
         if [ -s /tmp/zotero.tar.bz2 ]; then
             rm -rf /opt/zotero; tar -xjf /tmp/zotero.tar.bz2 -C /opt/
             mv /opt/Zotero_linux-x86_64 /opt/zotero 2>/dev/null || true
-            /opt/zotero/set_launcher_icon
-            ln -sf /opt/zotero/zotero.desktop /usr/share/applications/zotero.desktop
-            ln -sf /opt/zotero/zotero /usr/bin/zotero
+            /opt/zotero/set_launcher_icon 2>/dev/null || true
+            ln -sf /opt/zotero/zotero.desktop /usr/share/applications/zotero.desktop 2>/dev/null || true
+            ln -sf /opt/zotero/zotero /usr/bin/zotero 2>/dev/null || true
         else
-            warn "Falha ao baixar Zotero \(Arquivo vazio\)."
+            warn "Falha ao baixar Zotero."
         fi
     fi
     if ! dpkg -s obsidian &> /dev/null; then
@@ -344,21 +315,19 @@ if [[ $CHOICES == *"UNIV"* ]]; then
         OBS_URL=$(curl -s https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest | jq -r '.assets[] | select(.name | endswith("_amd64.deb")) | .browser_download_url')
         if [ ! -z "$OBS_URL" ]; then
             curl -fSL "$OBS_URL" -o /tmp/obsidian.deb
-            # Add integrity check here if a checksum is available from the source
             apt-get install -y /tmp/obsidian.deb && rm /tmp/obsidian.deb
-        else
-            warn "Falha na API do GitHub para Obsidian."
         fi
     fi
 fi
 
 if [[ $CHOICES == *"DEV"* ]]; then
     if ! command -v code &> /dev/null; then
+        log "Instalando VS Code..."
         curl -fSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
         install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg
         echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list
         rm -f packages.microsoft.gpg
-        apt-get update && apt-get install -y code fonts-firacode
+        apt-get update -qq && apt-get install -y code fonts-firacode
     fi
 fi
 
@@ -366,58 +335,35 @@ if [[ $CHOICES == *"REMOTE"* ]]; then
     if ! dpkg -s chrome-remote-desktop &> /dev/null; then
         log "Instalando Remote Access..."
         curl -fSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
-        # Add integrity check here if a checksum is available from the source
         apt-get install -y /tmp/chrome.deb && rm /tmp/chrome.deb
-
         curl -fSL https://dl.google.com/linux/direct/chrome-remote-desktop_current_amd64.deb -o /tmp/crd.deb
-        # Add integrity check here if a checksum is available from the source
         apt-get install -y /tmp/crd.deb || apt-get install -f -y
-        rm /tmp/crd.deb
+        rm -f /tmp/crd.deb
     fi
     if ! dpkg -s sunshine &> /dev/null; then
         SUN_URL=$(curl -s https://api.github.com/repos/LizardByte/Sunshine/releases/latest | jq -r '.assets[] | select(.name | endswith("debian-trixie-amd64.deb")) | .browser_download_url')
-        # Fallback URL caso API falhe (Versão estável conhecida)
         if [ -z "$SUN_URL" ]; then SUN_URL="https://github.com/LizardByte/Sunshine/releases/download/v2025.924.154138/sunshine-debian-trixie-amd64.deb"; fi
-        
         if [ ! -z "$SUN_URL" ]; then
             curl -fSL "$SUN_URL" -o /tmp/sun.deb
-            # Add integrity check here if a checksum is available from the source
             apt-get install -y /tmp/sun.deb && rm /tmp/sun.deb
             echo 'KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"' > /etc/udev/rules.d/85-sunshine-input.rules
             udevadm control --reload-rules && udevadm trigger
-        else
-            warn "Falha ao obter URL do Sunshine."
         fi
     fi
 fi
 
-# Config Headscale
-mkdir -p "$HEADSCALE_DERP_DIR"
-echo "--- Baixando DERP Map atualizado ---"
-if curl -s -f "$HEADSCALE_DERP_URL" -o "$HEADSCALE_DERP_FILE.tmp"; then
-    mv "$HEADSCALE_DERP_FILE.tmp" "$HEADSCALE_DERP_FILE"
-    echo "Sucesso: Mapa salvo em $HEADSCALE_DERP_FILE"
-    
-    # Ajusta permissão para o container do Headscale (UID 1000)
-    chown 1000:1000 "$HEADSCALE_DERP_FILE"
-else
-    echo "Erro: Não foi possível baixar o mapa. Verifique a conexão."
-    rm -f "$HEADSCALE_DERP_FILE.tmp"
-fi
-
-# Updater Script
+# Updater Script Diário às 04:00 AM
 cat << EOF > /usr/local/bin/baquara-updater.sh
 #!/bin/bash
 pgrep -x "sunshine" && exit 0; pgrep -x "obsidian" && exit 0; pgrep -x "code" && exit 0 
-apt-get update && apt-get dist-upgrade -y && apt-get autoremove -y
+apt-get update -qq && apt-get dist-upgrade -y -qq && apt-get autoremove -y -qq
 date +%s > /var/log/baquara_last_run
 EOF
 chmod +x /usr/local/bin/baquara-updater.sh
 (crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 4 * * * /usr/local/bin/baquara-updater.sh") | crontab -
 
-success "Operação Concluída!"
+success "Operação Concluída com Sucesso!"
 echo -e "${CYAN}---------------------------------------------${NC}"
-echo -e "WebDAV: $WEBDAV_USER / $WEBDAV_PASS"
-echo -e "Senhas: $CREDENTIALS_FILE"
-echo -e "${RED}REINICIE A SESSÃO PARA O DOCKER FUNCIONAR SEM SUDO!${NC}"
-echo -e "${CYAN}---------------------------------------------${NC}
+echo -e "Senhas salvas em: $CREDENTIALS_FILE"
+echo -e "Domínio Base:     https://$DOMAIN"
+echo -e "${CYAN}---------------------------------------------${NC}"
