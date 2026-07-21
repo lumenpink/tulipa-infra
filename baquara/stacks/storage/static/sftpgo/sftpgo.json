@@ -1,0 +1,26 @@
+{
+  "common": {
+    "idle_timeout": 15
+  },
+  "webdavd": {
+    "bindings": [
+      {
+        "port": 8080,
+        "address": "0.0.0.0",
+        "enable_web_dav": true
+      }
+    ]
+  },
+  "data_provider": {
+    "driver": "sqlite",
+    "name": "/var/lib/sftpgo/sftpgo.db"
+  },
+  "ldap_auth": {
+    "url": "ldap://ldap:389",
+    "base_dn": "$LDAP_BASE_DN",
+    "bind_dn": "uid=admin,ou=people,$LDAP_BASE_DN",
+    "password": "$LLDAP_ADMIN_PASSWORD",
+    "search_query": "(&(objectClass=person)(uid=%s))",
+    "user_attr": "uid"
+  }
+}

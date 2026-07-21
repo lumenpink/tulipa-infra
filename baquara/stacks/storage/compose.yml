@@ -1,14 +1,15 @@
 services:
-  zotero_dav:
-    image: bytemark/webdav
+  sftpgo:
+    image: drakkan/sftpgo:latest
     container_name: webdav
     restart: always
     environment:
-      - AUTH_TYPE=Basic
-      - USERNAME=${WEBDAV_USER}
-      - PASSWORD=${WEBDAV_PASS}
+      - SFTPGO_LOG_LEVEL=info
+      - SFTPGO_WEBDAVD__BINDINGS__0__PORT=8080
     volumes:
-      - ./data/zotero:/var/lib/dav/data
+      - ./static/sftpgo/sftpgo.json:/etc/sftpgo/sftpgo.json:ro
+      - ./data/zotero:/srv/sftpgo
+      - ./data/sftpgo_db:/var/lib/sftpgo
     networks:
       - internal_net
       - public_net

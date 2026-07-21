@@ -48,9 +48,9 @@ vpn.{$DOMAIN:lohn.in} {
     reverse_proxy headscale-ui:9090
 }
 
-# Zotero WebDAV
+# Zotero WebDAV (SFTPGo integrado ao LLDAP)
 dav.{$DOMAIN:lohn.in} {
-    reverse_proxy webdav:80
+    reverse_proxy webdav:8080
 }
 
 # Portainer (Docker Manager)
