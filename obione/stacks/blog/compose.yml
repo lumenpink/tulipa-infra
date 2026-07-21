@@ -1,0 +1,24 @@
+services:
+  blog_app:
+    build: .
+    image: obione-blog:latest
+    container_name: blog_app
+    restart: always
+    volumes:
+      - ./data/html:/var/www/html
+    networks:
+      - public_net
+
+  blog_web:
+    image: nginx:alpine
+    container_name: blog_web
+    restart: always
+    volumes:
+      - ./static/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data/html:/var/www/html
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

@@ -1,0 +1,15 @@
+---
+server: { host: 0.0.0.0, port: 9091 }
+log: { level: info }
+jwt: { secret: '$JWT_SECRET' }
+session: { secret: '$SESSION_SECRET', domain: '$DOMAIN' }
+storage: { local: { path: /config/db/db.sqlite3 } }
+authentication_backend:
+  ldap:
+    url: ldap://ldap
+    base_dn: $LDAP_BASE_DN
+    user: uid=admin,ou=people,$LDAP_BASE_DN
+    password: '$PASS_LLDAP'
+access_control:
+  default_policy: deny
+  rules: [{ domain: "*.$DOMAIN", policy: one_factor }]

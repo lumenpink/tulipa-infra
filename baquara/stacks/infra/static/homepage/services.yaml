@@ -1,0 +1,9 @@
+---
+- Infra:
+    - Portainer: { icon: portainer.png, href: https://portainer.${DOMAIN}, description: Portainer Docker Manager }
+    - Dockge: { icon: dockge.png, href: https://dockge.${DOMAIN}, description: Dockge Stack Manager }
+    - Caddy: { icon: caddy.png, href: https://caddy.${DOMAIN}, description: Caddy Reverse Proxy }
+    - Technitium DNS: { icon: technitium.png, href: http://technitium:53, description: DNS Server }
+- Apps:
+    - Webmail: { icon: roundcube.png, href: https://mail.${DOMAIN} }
+    - Zotero: { icon: nextcloud.png, href: https://dav.${DOMAIN} }

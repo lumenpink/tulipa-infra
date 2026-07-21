@@ -1,0 +1,17 @@
+services:
+  headscale_finder:
+    image: headscale/headscale:latest
+    container_name: headscale_finder
+    restart: unless-stopped
+    ports:
+      - "3478:3478/udp"
+    volumes:
+      - ./static/headscale/config.yaml:/etc/headscale/config.yaml:ro
+      - ./data/headscale:/var/lib/headscale
+    command: serve
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

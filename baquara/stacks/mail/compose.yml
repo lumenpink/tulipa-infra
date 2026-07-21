@@ -3,32 +3,32 @@ services:
     image: stalwartlabs/stalwart:latest
     container_name: mail
     restart: unless-stopped
-    networks:
-      - mail_net
-      - auth_net
     ports:
       - "25:25"
       - "587:587"
       - "465:465"
       - "993:993"
+    networks:
+      - mail_internal
+      - internal_net
+      - public_net
     volumes:
-      - ./stalwart:/opt/stalwart
+      - ./data/stalwart:/opt/stalwart
 
   webmail:
     image: linagora/tmail-web:latest
     container_name: webmail
+    restart: unless-stopped
     networks:
-      - mail_net
-      - public
+      - mail_internal
+      - public_net
     environment:
-      - JMAP_HOSTNAME=${DOMAIN} # Variável
+      - JMAP_HOSTNAME=${DOMAIN}
 
 networks:
-  mail_net:
-    name: mail_internal
-  auth_net:
+  mail_internal:
+    driver: bridge
+  internal_net:
     external: true
-    name: internal_net
-  public:
+  public_net:
     external: true
-    name: public_net

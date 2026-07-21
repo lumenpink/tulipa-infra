@@ -1,0 +1,16 @@
+# Caddyfile - obitwo Edge Reverse Proxy
+
+{
+    email admin@{$DOMAIN:lohn.in}
+    admin off
+}
+
+# Interface Admin / UI do Headscale
+headscale.{$DOMAIN:lohn.in} {
+    reverse_proxy headscale_finder:8080
+}
+
+# Painel Admin do Stalwart Mail Edge
+mail-admin.{$DOMAIN:lohn.in} {
+    reverse_proxy stalwart_edge:8080
+}

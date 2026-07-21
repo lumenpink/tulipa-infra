@@ -1,0 +1,20 @@
+services:
+  stalwart_edge:
+    image: stalwartlabs/stalwart:latest
+    container_name: stalwart_edge
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "587:587"
+      - "465:465"
+    volumes:
+      - ./data/stalwart:/opt/stalwart
+    environment:
+      - STALWART_HOST=${DOMAIN}
+      - BAQUARA_MAIL_IP=${BAQUARA_MAIL_IP:100.64.0.10}
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

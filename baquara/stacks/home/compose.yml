@@ -2,18 +2,19 @@ services:
   home:
     image: ghcr.io/home-assistant/home-assistant:stable
     container_name: home
+    restart: always
     networks:
       - public_net
       - internal_net
     volumes:
-      - ./ha_config:/config
+      - ./data/ha_config:/config
 
   nheengatu:
     container_name: nheengatu
     image: rhasspy/wyoming-piper:latest
     restart: always
     volumes:
-      - ./wyoming:/data
+      - ./data/wyoming_piper:/data
     command: --voice pt_BR-faber-medium --uri tcp://0.0.0.0:10200
     networks:
       - internal_net
@@ -21,15 +22,19 @@ services:
 
   aendub:
     container_name: aendub
-    image: rhasspy/wyoming-whisper:latest
+    image: lscr.io/linuxserver/faster-whisper:gpu
     restart: always
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - WHISPER_MODEL=small
+      - WHISPER_LANG=pt
     deploy:
       resources:
         reservations:
           devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
     volumes:
-      - ./wyoming:/data
-    command: --model base --language pt --uri tcp://0.0.0.0:10300 --device cuda
+      - ./data/wyoming_whisper:/config
     networks:
       - internal_net
       - public_net
@@ -37,15 +42,19 @@ services:
   docs:
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
     container_name: docs
+    restart: always
     networks:
       - public_net
       - internal_net
     environment:
-      - PAPERLESS_URL=https://docs.${DOMAIN} # Variável
-      - PAPERLESS_SECRET_KEY=${SESSION_SECRET} # Variável
+      - PAPERLESS_URL=https://docs.${DOMAIN}
+      - PAPERLESS_SECRET_KEY=${SESSION_SECRET}
+    volumes:
+      - ./data/paperless/data:/usr/src/paperless/data
+      - ./data/paperless/media:/usr/src/paperless/media
 
 networks:
-    internal_net:
-        external: true
-    public_net:
-        external: true
+  internal_net:
+    external: true
+  public_net:
+    external: true

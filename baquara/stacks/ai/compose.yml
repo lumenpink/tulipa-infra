@@ -10,7 +10,7 @@ services:
     networks:
       - internal_net
     volumes:
-      - ./ollama:/root/.ollama
+      - ./data/ollama:/root/.ollama
 
   ui:
     container_name: baquara_ui
@@ -23,9 +23,9 @@ services:
       - OLLAMA_BASE_URL=http://ollama:11434
       - ENABLE_HOME_ASSISTANT=True
       - HOME_ASSISTANT_URL=http://home:8123
-      - HOME_ASSISTANT_API_KEY=${HA_API_KEY} # Variável
+      - HOME_ASSISTANT_API_KEY=${HA_API_KEY}
     volumes:
-      - ./baquara_data:/app/backend/data
+      - ./data/openwebui:/app/backend/data
 
 networks:
   internal_net:

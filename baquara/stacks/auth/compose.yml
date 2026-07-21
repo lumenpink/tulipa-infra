@@ -4,29 +4,35 @@ services:
     container_name: ldap
     restart: always
     networks:
-      - internal
+      - internal_net
     environment:
-      - LLDAP_JWT_SECRET=${JWT_SECRET}     # Variável
-      - LLDAP_LDAP_BASE_DN=${LDAP_BASE_DN} # Variável (Calculada auto)
+      - LLDAP_JWT_SECRET=${JWT_SECRET}
+      - LLDAP_LDAP_BASE_DN=${LDAP_BASE_DN}
     volumes:
-      - ./lldap_data:/data
+      - ./data/lldap:/data
 
   aaa:
     image: authelia/authelia:latest
     container_name: aaa
     restart: always
     networks:
-      - internal
+      - internal_net
+      - public_net
     volumes:
-      - ./authelia_config:/config
+      - ./static/authelia/configuration.yml:/config/configuration.yml:ro
+      - ./data/authelia:/config/db
 
   redis:
     image: redis:alpine
     container_name: auth_cache
+    restart: always
     networks:
-      - internal
+      - internal_net
+    volumes:
+      - ./cache/redis:/data
 
 networks:
-  internal:
-    name: internal_net
+  internal_net:
+    external: true
+  public_net:
     external: true

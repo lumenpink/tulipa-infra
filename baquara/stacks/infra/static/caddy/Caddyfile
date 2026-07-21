@@ -1,0 +1,64 @@
+# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Split Horizon DNS via Cloudflare)
+
+{
+    email admin@{$DOMAIN:lohn.in}
+    admin off
+    
+    # Validação DNS-01 Challenge via Cloudflare API para Split Horizon / SSL Wildcard
+    acme_dns cloudflare {$CF_TOKEN}
+}
+
+# Dashboard (Homepage)
+dash.{$DOMAIN:lohn.in} {
+    reverse_proxy dashboard:80
+}
+
+# Home Assistant
+home.{$DOMAIN:lohn.in} {
+    reverse_proxy home:8123 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up Upgrade {http.upgrade}
+        header_up Connection {http.connection}
+    }
+}
+
+# Open-WebUI (IA)
+ai.{$DOMAIN:lohn.in} {
+    reverse_proxy baquara_ui:8080
+}
+
+# Authelia (Autenticação / SSO)
+auth.{$DOMAIN:lohn.in} {
+    reverse_proxy aaa:9091
+}
+
+# Paperless-ngx (Documentos)
+docs.{$DOMAIN:lohn.in} {
+    reverse_proxy docs:8000
+}
+
+# Webmail
+mail.{$DOMAIN:lohn.in} {
+    reverse_proxy webmail:80
+}
+
+# Headscale VPN UI
+vpn.{$DOMAIN:lohn.in} {
+    reverse_proxy headscale-ui:9090
+}
+
+# Zotero WebDAV
+dav.{$DOMAIN:lohn.in} {
+    reverse_proxy webdav:80
+}
+
+# Portainer (Docker Manager)
+portainer.{$DOMAIN:lohn.in} {
+    reverse_proxy portainer:9000
+}
+
+# Dockge (Stack Manager)
+dockge.{$DOMAIN:lohn.in} {
+    reverse_proxy dockge:5001
+}

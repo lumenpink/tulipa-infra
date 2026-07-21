@@ -2,6 +2,7 @@
 # Baquara Installer V24 (Hardened Edition)
 
 # --- Configurações ---
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="Baquara"
 GIT_REPO="https://github.com/lumenpink/baquara.git"
 BASE_DIR="/data"
@@ -131,8 +132,8 @@ mkdir -p "$BASE_DIR"
 LDAP_BASE_DN="dc=$(echo $DOMAIN | sed 's/\./,dc=/g')"
 
 if [ ! -f "$CREDENTIALS_FILE" ]; then
-    PASS_PORTAINER=$(openssl rand -base64 16)
-    PASS_LLDAP=$(openssl rand -base64 16)
+    PASS_PORTAINER=$(openssl rand -hex 16)
+    PASS_LLDAP=$(openssl rand -hex 16)
     PASS_MYSQL=$(openssl rand -hex 16)
     HASH_PORTAINER=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'$PASS_PORTAINER', bcrypt.gensalt()).decode())")
     
@@ -152,7 +153,7 @@ EOF
 else
     HASH_PORTAINER=$(grep "Hash:" "$CREDENTIALS_FILE" | cut -d' ' -f2 2>/dev/null)
     if [ -z "$HASH_PORTAINER" ]; then 
-        PASS_PORTAINER=$(openssl rand -base64 16)
+        PASS_PORTAINER=$(openssl rand -hex 16)
         HASH_PORTAINER=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'$PASS_PORTAINER', bcrypt.gensalt()).decode())")
     fi
     PASS_LLDAP=$(grep -A 3 "\[LLDAP\]" "$CREDENTIALS_FILE" | grep "Pass:" | awk '{print $2}' | tr -d ' ')
@@ -221,25 +222,11 @@ if [[ $CHOICES == *"CORE"* ]]; then
         fi
     fi
 
-    # INSTALAR DOCKER, NVIDIA TOOLKIT E CONFIGURAR PERMISSÕES
-    if ! command -v docker &> /dev/null; then
-        install -m 0755 -d /etc/apt/keyrings
-        curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg --yes
-        chmod a+r /etc/apt/keyrings/docker.gpg
-        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
-        apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-    fi
-    usermod -aG docker "$HUMAN_USER"
-    
-    # NVIDIA CONTAINER TOOLKIT (Para Suporte a GPU, se aplicável)
-    if ! dpkg -s nvidia-container-toolkit &> /dev/null; then
-        curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg --yes
-        curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
-        sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
-        tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-        apt-get update && apt-get install -y nvidia-container-toolkit
-        nvidia-ctk runtime configure --runtime=docker || true
-        systemctl restart docker || true
+    # INSTALAR DOCKER E NVIDIA TOOLKIT VIA SCRIPT COMPARTILHADO
+    if [ -f "$SCRIPT_DIR/../shared/install_docker.sh" ]; then
+        bash "$SCRIPT_DIR/../shared/install_docker.sh"
+    else
+        error "Script compartilhado shared/install_docker.sh não encontrado."
     fi
 fi
 
@@ -256,14 +243,14 @@ if [[ $CHOICES == *"HOMELAB"* ]]; then
         cd "$BASE_DIR"; git fetch --all; git reset --hard origin/main
     fi
 
-    mkdir -p "$BASE_DIR"/{dockge,homepage_config,authelia_config,npm_data,stacks}
+    mkdir -p "$BASE_DIR"/{dockge,homepage_config,authelia_config,caddy_config,caddy_data,stacks}
 
     cat <<EOF > "$BASE_DIR/homepage_config/services.yaml"
 ---
 - Infra:
-    - Portainer: { icon: portainer.png, href: http://portainer:9000, description: Portainer Docker Manager }
-    - Dockge: { icon: dockge.png, href: http://dockge:5001, description: Dockge Stack Manager }
-    - Proxy: { icon: nginx-proxy-manager.png, href: http://proxy:81, description: Nginx Proxy Manager }
+    - Portainer: { icon: portainer.png, href: https://portainer.$DOMAIN, description: Portainer Docker Manager }
+    - Dockge: { icon: dockge.png, href: https://dockge.$DOMAIN, description: Dockge Stack Manager }
+    - Caddy: { icon: caddy.png, href: https://caddy.$DOMAIN, description: Caddy Reverse Proxy }
     - Technitium DNS: { icon: technitium.png, href: http://technitium:53, description: DNS Server }
 - Apps:
     - Webmail: { icon: roundcube.png, href: https://mail.$DOMAIN }
@@ -308,12 +295,17 @@ CONFIG_DIR=$BASE_DIR
 EOF
     done
 
-    docker network create public_net >/dev/null 2>&1 || true
-    docker network create --internal tunnel_conn >/dev/null 2>&1 || true
-    docker network create --internal internal_net >/dev/null 2>&1 || true
+    if [ -f "$BASE_DIR/stacks/create_networks.sh" ]; then
+        bash "$BASE_DIR/stacks/create_networks.sh"
+    else
+        docker network create public_net >/dev/null 2>&1 || true
+        docker network create --internal tunnel_conn >/dev/null 2>&1 || true
+        docker network create --internal internal_net >/dev/null 2>&1 || true
+    fi
 
     if ! docker ps | grep -q portainer; then
-        docker run -d -p 9000:9000 --name portainer --restart=always \
+        docker run -d --name portainer --restart=always \
+        --network public_net \
         -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
         portainer/portainer-ce:2.19.4 --admin-password "$HASH_PORTAINER"
     fi
@@ -421,7 +413,7 @@ apt-get update && apt-get dist-upgrade -y && apt-get autoremove -y
 date +%s > /var/log/baquara_last_run
 EOF
 chmod +x /usr/local/bin/baquara-updater.sh
-(crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 * * * * /usr/local/bin/baquara-updater.sh") | crontab -
+(crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 4 * * * /usr/local/bin/baquara-updater.sh") | crontab -
 
 success "Operação Concluída!"
 echo -e "${CYAN}---------------------------------------------${NC}"

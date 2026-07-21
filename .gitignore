@@ -1,14 +1,20 @@
+# Gitignore - Baquara & OCI Homelab
+
+# Dados e Caches de Runtime (Ignorados no Git / Alvo de Backup)
+**/data/
+**/cache/
+
+# Arquivos de ambiente e segredos
+**/.env
+.baquara.conf
+.system_secrets
+.ssh_viewed
+baquara_credentials.txt
+
+# Backups temporários e ferramentas
 dockge/
 obsidian/
 vscode/
 stacks-backup/
-stacks/stacks.zip
-.ssh_viewed
-.baquara.conf
-.system_secrets
-authelia_config/configuration.yml
-homepage_config/services.yaml
-**/.env
-stacks/vpn/data
-stacks/dns/dns_data
-stacks/vpn/config
+*.zip
+*.tar.gz

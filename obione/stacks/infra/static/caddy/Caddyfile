@@ -1,0 +1,21 @@
+# Caddyfile - obione Edge Reverse Proxy
+
+{
+    email admin@{$DOMAIN:lohn.in}
+    admin off
+}
+
+# Blog Local em obione
+blog.{$DOMAIN:lohn.in} {
+    reverse_proxy blog_web:80
+}
+
+# Demais serviços -> Encaminhados via VPN para o Caddy do Baquara
+*.{$DOMAIN:lohn.in} {
+    reverse_proxy {$BAQUARA_VPN_IP:100.64.0.10}:80 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

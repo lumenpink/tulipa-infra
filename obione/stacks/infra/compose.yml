@@ -1,0 +1,22 @@
+services:
+  caddy_edge:
+    image: caddy:alpine
+    container_name: caddy_edge
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      - public_net
+    volumes:
+      - ./static/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+      - ./cache/caddy:/config
+    environment:
+      - DOMAIN=${DOMAIN}
+      - BAQUARA_VPN_IP=${BAQUARA_VPN_IP}
+
+networks:
+  public_net:
+    external: true

@@ -8,8 +8,13 @@ services:
       - USERNAME=${WEBDAV_USER}
       - PASSWORD=${WEBDAV_PASS}
     volumes:
-      - ./zotero_data:/var/lib/dav/data
+      - ./data/zotero:/var/lib/dav/data
     networks:
       - internal_net
+      - public_net
+
 networks:
-  internal_net: { external: true }
+  internal_net:
+    external: true
+  public_net:
+    external: true
