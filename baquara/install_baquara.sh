@@ -136,28 +136,13 @@ fi
 mkdir -p "$BASE_DIR"
 LDAP_BASE_DN="dc=$(echo $DOMAIN | sed 's/\./,dc=/g')"
 
-if [ ! -f "$CREDENTIALS_FILE" ]; then
+if [ -f "$SECRETS_FILE" ]; then
+    source "$SECRETS_FILE"
+    [ -z "$PASS_MYSQL" ] && PASS_MYSQL="$MYSQL_ROOT_PASS"
+else
     PASS_LLDAP=$(openssl rand -hex 16)
     PASS_MYSQL=$(openssl rand -hex 16)
-    
-    cat <<EOF > "$CREDENTIALS_FILE"
-==================================================
-   COFRE DE SENHAS ($APP_NAME)
-==================================================
-[LLDAP]     admin / $PASS_LLDAP
-[DATABASE]  root  / $PASS_MYSQL
-[TECHNITIUM DNS]
-O Technitium exigira que voce crie uma senha no 
-seu primeiro acesso em http://IP_DO_SERVIDOR:5380
-==================================================
-EOF
-    chmod 600 "$CREDENTIALS_FILE"
-else
-    PASS_LLDAP=$(grep -A 3 "\[LLDAP\]" "$CREDENTIALS_FILE" | grep "Pass:" | awk '{print $2}' | tr -d ' ' || echo "lldap_pass")
-    PASS_MYSQL=$(grep -A 2 "\[DATABASE\]" "$CREDENTIALS_FILE" | grep "Root Pass:" | awk '{print $3}' | tr -d ' ' || echo "mysql_pass")
-fi
-
-if [ ! -f "$SECRETS_FILE" ]; then
+    PASS_DNS=$(openssl rand -hex 16)
     JWT_SECRET=$(openssl rand -base64 32)
     HA_API_KEY=$(openssl rand -hex 32)
     SESSION_SECRET=$(openssl rand -hex 32)
@@ -168,13 +153,26 @@ if [ ! -f "$SECRETS_FILE" ]; then
 JWT_SECRET="$JWT_SECRET"
 HA_API_KEY="$HA_API_KEY"
 MYSQL_ROOT_PASS="$PASS_MYSQL"
+PASS_MYSQL="$PASS_MYSQL"
+PASS_LLDAP="$PASS_LLDAP"
+PASS_DNS="$PASS_DNS"
 SESSION_SECRET="$SESSION_SECRET"
 WEBDAV_USER="$WEBDAV_USER"
 WEBDAV_PASS="$WEBDAV_PASS"
 EOF
-else
-    source "$SECRETS_FILE"
+    chmod 600 "$SECRETS_FILE"
 fi
+
+cat <<EOF > "$CREDENTIALS_FILE"
+==================================================
+   COFRE DE SENHAS ($APP_NAME)
+==================================================
+[LLDAP]          admin / $PASS_LLDAP
+[DATABASE]       root  / $PASS_MYSQL
+[TECHNITIUM DNS] admin / $PASS_DNS (http://IP_DO_SERVIDOR:5380)
+==================================================
+EOF
+chmod 600 "$CREDENTIALS_FILE"
 
 # --- 3. GIT & SSH ---
 GIT_FULL_NAME="$GIT_NAME ($APP_NAME)"
@@ -258,6 +256,7 @@ JWT_SECRET=$JWT_SECRET
 HA_API_KEY=$HA_API_KEY
 MYSQL_ROOT_PASS=$PASS_MYSQL
 LLDAP_ADMIN_PASSWORD=$PASS_LLDAP
+PASS_DNS=$PASS_DNS
 LDAP_BASE_DN=$LDAP_BASE_DN
 SESSION_SECRET=$SESSION_SECRET
 WEBDAV_USER=$WEBDAV_USER

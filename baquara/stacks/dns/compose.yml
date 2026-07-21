@@ -6,5 +6,6 @@ services:
     network_mode: host
     environment:
       - TZ=America/Sao_Paulo
+      - DNS_SERVER_ADMIN_PASSWORD=${PASS_DNS}
     volumes:
       - ./data/technitium:/etc/dns
