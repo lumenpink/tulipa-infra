@@ -9,7 +9,7 @@ APP_NAME="Baquara"
 BASE_DIR="/data"
 CREDENTIALS_FILE="/root/baquara_credentials.txt"
 SECRETS_FILE="$BASE_DIR/.system_secrets"
-CONFIG_FILE="$BASE_DIR/.baquara.conf"
+CONFIG_FILE="/root/.baquara.conf"
 SILENT_MODE=false
 WIPE_MODE=false
 
@@ -50,19 +50,21 @@ done
 
 if [ "$WIPE_MODE" = true ]; then
     clear
-    echo -e "${RED}!!! WIPE MODE !!!${NC}"
-    echo -n "Digite 'SIM' para apagar TUDO (Docker, Dados, Configs): "
+    echo -e "${RED}!!! WIPE MODE (Preservando .baquara.conf) !!!${NC}"
+    echo -n "Digite 'SIM' para apagar os dados das Stacks, Volumes e Segredos: "
     read CONFIRM
     if [ "$CONFIRM" != "SIM" ]; then error "Cancelado."; fi
     
-    log "Destruindo tudo..."
+    log "Destruindo containers e volumes..."
     if [ -n "$(docker ps -aq)" ]; then docker stop $(docker ps -aq) 2>/dev/null || true; docker rm $(docker ps -aq) 2>/dev/null || true; fi
     docker network prune -f >/dev/null 2>&1 || true
     docker volume prune -f >/dev/null 2>&1 || true
-    rm -rf "$BASE_DIR" "$CREDENTIALS_FILE" /opt/zotero /usr/bin/zotero /usr/share/applications/zotero.desktop
-    rm -f /etc/apt/sources.list.d/{docker.list,vscode.list,nvidia-container-toolkit.list,zotero.list}
-    rm -f /etc/apt/keyrings/docker.gpg
-    success "Sistema limpo."
+    
+    log "Apagando diretórios de dados (data) e caches (cache)..."
+    rm -rf "$SCRIPT_DIR"/stacks/*/data "$SCRIPT_DIR"/stacks/*/cache
+    rm -f "$CREDENTIALS_FILE" "$SECRETS_FILE"
+    
+    success "Limpeza concluída! O arquivo de configuração em $CONFIG_FILE foi preservado."
     exit 0
 fi
 
@@ -358,6 +360,40 @@ EOF
         # Cadastra Usuário 2 como User (Grupo ID 2)
         bootstrap_lldap_user "$USER2_NAME" "$USER2_EMAIL" "$USER2_PASS" 2
     fi
+
+    # --- BOOTSTRAP DO TECHNITIUM DNS ---
+    log "Aguardando inicialização do Technitium DNS..."
+    for i in {1..30}; do
+        if curl -s -o /dev/null http://127.0.0.1:5380; then
+            log "Technitium DNS está pronto!"
+            break
+        fi
+        sleep 2
+    done
+
+    if curl -s -o /dev/null http://127.0.0.1:5380; then
+        log " 🌐 Configurando zona DNS wildcard automática (*.$DOMAIN)..."
+        local DNS_TOKEN=$(curl -s "http://127.0.0.1:5380/api/user/login?user=admin&pass=$PASS_DNS" | jq -r '.token' 2>/dev/null || echo "")
+        
+        if [ -n "$DNS_TOKEN" ] && [ "$DNS_TOKEN" != "null" ]; then
+            # Criar Zona Primária
+            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
+              "http://127.0.0.1:5380/api/zones/add?zone=$DOMAIN&type=Primary" || true
+              
+            # Detectar IP Local da placa física
+            local HOST_IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' || ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || hostname -I | awk '{print $1}')
+            
+            # Adicionar wildcard (*.domain) e raiz (domain)
+            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
+              "http://127.0.0.1:5380/api/zones/records/add?zone=$DOMAIN&domain=*.$DOMAIN&type=A&value=$HOST_IP&ttl=3600" || true
+            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
+              "http://127.0.0.1:5380/api/zones/records/add?zone=$DOMAIN&domain=$DOMAIN&type=A&value=$HOST_IP&ttl=3600" || true
+              
+            log "Zona primária '$DOMAIN' e wildcard '*.$DOMAIN' -> $HOST_IP configuradas com sucesso!"
+        else
+            warn "Não foi possível obter token da API do Technitium para bootstrap DNS."
+        fi
+    fi
 fi
 
 # --- 6. APPS ---
@@ -427,8 +463,53 @@ EOF
 chmod +x /usr/local/bin/baquara-updater.sh
 (crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 4 * * * /usr/local/bin/baquara-updater.sh") | crontab -
 
+# DNS Toggle Script
+cat << 'EOF' > /usr/local/bin/baquara-dns
+#!/bin/bash
+# Baquara DNS Toggle Utility
+
+if [ "$EUID" -ne 0 ]; then
+    echo "Execute como root (sudo)."
+    exit 1
+fi
+
+MODE=$1
+RESOLVED_CONF="/etc/systemd/resolved.conf"
+
+if [ "$MODE" = "local" ]; then
+    echo "Configurando DNS para Technitium Local (127.0.0.1) com Fallbacks..."
+    sed -i 's/^#\?DNS=.*/DNS=127.0.0.1/' "$RESOLVED_CONF"
+    sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
+    if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=127.0.0.1" >> "$RESOLVED_CONF"; fi
+    if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
+    
+    systemctl restart systemd-resolved || true
+    echo "✅ DNS local configurado (127.0.0.1) com redundância externa (1.1.1.1 / 8.8.8.8)!"
+elif [ "$MODE" = "external" ]; then
+    echo "Configurando DNS direto para Cloudflare/Google (Bypass local)..."
+    sed -i 's/^#\?DNS=.*/DNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
+    sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.0.0.1 8.8.4.4/' "$RESOLVED_CONF"
+    if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
+    if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.0.0.1 8.8.4.4" >> "$RESOLVED_CONF"; fi
+    
+    systemctl restart systemd-resolved || true
+    echo "✅ DNS externo configurado diretamente!"
+else
+    echo "Uso: baquara-dns [local|external]"
+    echo "  local    - Usa o Technitium local (127.0.0.1) com fallback externo automático em caso de falha."
+    echo "  external - Ignora o Technitium e envia requisições direto para DNSs externos públicos."
+fi
+EOF
+chmod +x /usr/local/bin/baquara-dns
+
+# Ativar DNS local automaticamente na instalação
+if [[ $CHOICES == *"HOMELAB"* ]]; then
+    /usr/local/bin/baquara-dns local || true
+fi
+
 success "Operação Concluída com Sucesso!"
 echo -e "${CYAN}---------------------------------------------${NC}"
 echo -e "Senhas salvas em: $CREDENTIALS_FILE"
 echo -e "Domínio Base:     https://$DOMAIN"
+echo -e "DNS Toggle:       baquara-dns [local|external]"
 echo -e "${CYAN}---------------------------------------------${NC}"
