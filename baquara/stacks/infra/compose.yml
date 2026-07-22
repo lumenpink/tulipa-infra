@@ -41,13 +41,14 @@ services:
     environment:
       - WATCHTOWER_CLEANUP=true
       - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - DOCKER_API_VERSION=1.44
     networks:
       - internal_net
 
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
-    restart: always
+    restart: unless-stopped
     networks:
       - tunnel_conn
       - public_net

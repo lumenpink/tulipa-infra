@@ -10,6 +10,7 @@ services:
     environment:
       - LLDAP_JWT_SECRET=${JWT_SECRET}
       - LLDAP_LDAP_BASE_DN=${LDAP_BASE_DN}
+      - LLDAP_LDAP_USER_PASS=${LLDAP_ADMIN_PASSWORD}
     volumes:
       - ./data/lldap:/data
 
@@ -20,6 +21,16 @@ services:
     networks:
       - internal_net
       - public_net
+    environment:
+      - AUTHELIA_JWT_SECRET=${JWT_SECRET}
+      - AUTHELIA_SESSION_SECRET=${SESSION_SECRET}
+      - AUTHELIA_STORAGE_ENCRYPTION_KEY=${JWT_SECRET}
+      - AUTHELIA_SESSION_COOKIES_0_DOMAIN=${DOMAIN}
+      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD=${LLDAP_ADMIN_PASSWORD}
+      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_BASE_DN=${LDAP_BASE_DN}
+      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_USER=uid=admin,ou=people,${LDAP_BASE_DN}
+      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_ADDRESS=ldap://ldap:3890
+      - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET=${JWT_SECRET}
     volumes:
       - ./static/authelia/configuration.yml:/config/configuration.yml:ro
       - ./data/authelia:/config/db

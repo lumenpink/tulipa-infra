@@ -317,6 +317,10 @@ CONFIG_DIR=$SCRIPT_DIR
 EOF
     done
 
+    # Garantir permissões de escrita para usuários de contêiner não-root (UID 1000)
+    log "Ajustando permissões das pastas de dados e cache das stacks..."
+    chown -R 1000:1000 "$SCRIPT_DIR"/stacks/*/data "$SCRIPT_DIR"/stacks/*/cache 2>/dev/null || true
+
     # Subida 100% Automática das Stacks Docker Compose
     log "Iniciando compilação e subida automática de todas as Stacks..."
     find "$SCRIPT_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
@@ -397,19 +401,31 @@ EOF
         
         if [ -n "$DNS_TOKEN" ] && [ "$DNS_TOKEN" != "null" ]; then
             # Criar Zona Primária
-            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
-              "http://127.0.0.1:5380/api/zones/add?zone=$DOMAIN&type=Primary" || true
+            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/create?token=$DNS_TOKEN&zone=$DOMAIN&type=Primary" || true
               
+            # Instalar o App Split Horizon no Technitium
+            log " Instalação do App Split Horizon no Technitium..."
+            curl -s -o /dev/null -X POST "http://127.0.0.1:5380/api/apps/downloadAndInstall?token=$DNS_TOKEN&name=Split%20Horizon&url=https://download.technitium.com/dns/apps/SplitHorizonApp-v10.zip" || true
+
             # Detectar IP Local da placa física
             HOST_IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' || ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || hostname -I | awk '{print $1}')
             
-            # Adicionar wildcard (*.domain) e raiz (domain)
-            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
-              "http://127.0.0.1:5380/api/zones/records/add?zone=$DOMAIN&domain=*.$DOMAIN&type=A&value=$HOST_IP&ttl=3600" || true
-            curl -s -o /dev/null -H "Authorization: Bearer $DNS_TOKEN" \
-              "http://127.0.0.1:5380/api/zones/records/add?zone=$DOMAIN&domain=$DOMAIN&type=A&value=$HOST_IP&ttl=3600" || true
+            # Detectar IP do nó VPN do Tailscale
+            VPN_IP=$(ip addr show dev tailscale0 2>/dev/null | grep -oP 'inet \K[\d.]+' || ip addr show dev wg0 2>/dev/null | grep -oP 'inet \K[\d.]+' || echo "100.64.0.10")
+
+            # Remover registros A estáticos antigos (se existirem) para evitar conflitos de precedência com a regra APP
+            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/delete?token=$DNS_TOKEN&zone=$DOMAIN&domain=$DOMAIN&type=A&ipAddress=$HOST_IP" || true
+            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/delete?token=$DNS_TOKEN&zone=$DOMAIN&domain=*.$DOMAIN&type=A&ipAddress=$HOST_IP" || true
+
+            # Montar e codificar os dados JSON para o app Split Horizon (MAPEANDO SUBREDES DIRETAMENTE)
+            RECORD_DATA="{\"100.64.0.0/10\":[\"$VPN_IP\"],\"192.168.0.0/16\":[\"$HOST_IP\"],\"127.0.0.0/8\":[\"$HOST_IP\"],\"public\":[\"$HOST_IP\"]}"
+            ENCODED_DATA=$(jq -rn --arg rd "$RECORD_DATA" '$rd | @uri')
+
+            # Adicionar wildcard (*.domain) e raiz (domain) como registros APP do Split Horizon
+            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/add?token=$DNS_TOKEN&zone=$DOMAIN&domain=*.$DOMAIN&type=APP&appName=Split%20Horizon&classPath=SplitHorizon.SimpleAddress&recordData=$ENCODED_DATA&overwrite=true" || true
+            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/add?token=$DNS_TOKEN&zone=$DOMAIN&domain=$DOMAIN&type=APP&appName=Split%20Horizon&classPath=SplitHorizon.SimpleAddress&recordData=$ENCODED_DATA&overwrite=true" || true
               
-            log "Zona primária '$DOMAIN' e wildcard '*.$DOMAIN' -> $HOST_IP configuradas com sucesso!"
+            log "Zona primária '$DOMAIN' e registros Split Horizon wildcard (*.$DOMAIN) configurados com sucesso! (LAN: $HOST_IP | VPN: $VPN_IP)"
         else
             warn "Não foi possível obter token da API do Technitium para bootstrap DNS."
         fi
@@ -498,21 +514,29 @@ RESOLVED_CONF="/etc/systemd/resolved.conf"
 
 if [ "$MODE" = "local" ]; then
     echo "Configurando DNS para Technitium Local (127.0.0.1) com Fallbacks..."
-    sed -i 's/^#\?DNS=.*/DNS=127.0.0.1/' "$RESOLVED_CONF"
-    sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
-    if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=127.0.0.1" >> "$RESOLVED_CONF"; fi
-    if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
-    
-    systemctl restart systemd-resolved || true
+    if [ -f "$RESOLVED_CONF" ]; then
+        sed -i 's/^#\?DNS=.*/DNS=127.0.0.1/' "$RESOLVED_CONF"
+        sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
+        if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=127.0.0.1" >> "$RESOLVED_CONF"; fi
+        if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
+        systemctl restart systemd-resolved || true
+    else
+        # Fallback direto em resolv.conf caso o host não use systemd-resolved
+        echo -e "nameserver 127.0.0.1\nnameserver 1.1.1.1\nnameserver 8.8.8.8" > /etc/resolv.conf
+    fi
     echo "✅ DNS local configurado (127.0.0.1) com redundância externa (1.1.1.1 / 8.8.8.8)!"
 elif [ "$MODE" = "external" ]; then
     echo "Configurando DNS direto para Cloudflare/Google (Bypass local)..."
-    sed -i 's/^#\?DNS=.*/DNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
-    sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.0.0.1 8.8.4.4/' "$RESOLVED_CONF"
-    if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
-    if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.0.0.1 8.8.4.4" >> "$RESOLVED_CONF"; fi
-    
-    systemctl restart systemd-resolved || true
+    if [ -f "$RESOLVED_CONF" ]; then
+        sed -i 's/^#\?DNS=.*/DNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
+        sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.0.0.1 8.8.4.4/' "$RESOLVED_CONF"
+        if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
+        if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.0.0.1 8.8.4.4" >> "$RESOLVED_CONF"; fi
+        systemctl restart systemd-resolved || true
+    else
+        # Fallback direto em resolv.conf caso o host não use systemd-resolved
+        echo -e "nameserver 1.1.1.1\nnameserver 8.8.8.8" > /etc/resolv.conf
+    fi
     echo "✅ DNS externo configurado diretamente!"
 else
     echo "Uso: baquara-dns [local|external]"

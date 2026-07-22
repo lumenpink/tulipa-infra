@@ -1,15 +1,44 @@
+# Authelia configuration file (v4.38+ Schema)
 ---
-server: { host: 0.0.0.0, port: 9091 }
-log: { level: info }
-jwt: { secret: '$JWT_SECRET' }
-session: { secret: '$SESSION_SECRET', domain: '$DOMAIN' }
-storage: { local: { path: /config/db/db.sqlite3 } }
+theme: dark
+
+server:
+  address: tcp://0.0.0.0:9091
+
+log:
+  level: info
+
+jwt_secret: "overridden_by_env"
+
+session:
+  secret: "overridden_by_env"
+  cookies:
+    - domain: "overridden_by_env"
+      authelia_url: "https://auth.overridden_by_env"
+
+storage:
+  encryption_key: "overridden_by_env"
+  local:
+    path: /config/db/db.sqlite3
+
+notifier:
+  filesystem:
+    filename: /config/db/notification.txt
+
 authentication_backend:
   ldap:
-    url: ldap://ldap
-    base_dn: $LDAP_BASE_DN
-    user: uid=admin,ou=people,$LDAP_BASE_DN
-    password: '$PASS_LLDAP'
+    implementation: lldap
+    address: ldap://ldap:3890
+    base_dn: "overridden_by_env"
+    additional_users_dn: ou=people
+    users_filter: "(&(|(uid={input})(mail={input}))(objectClass=person))"
+    additional_groups_dn: ou=groups
+    groups_filter: "(member={dn})"
+    user: "overridden_by_env"
+    password: "overridden_by_env"
+
 access_control:
   default_policy: deny
-  rules: [{ domain: "*.$DOMAIN", policy: one_factor }]
+  rules:
+    - domain: "*.overridden_by_env"
+      policy: one_factor
