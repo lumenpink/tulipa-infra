@@ -1,11 +1,12 @@
 services:
-  technitium:
-    image: technitium/dns-server:latest
-    container_name: technitium
+  dns:
+    image: strm/dnsmasq:latest
+    container_name: dns
     restart: always
-    network_mode: host
-    environment:
-      - TZ=America/Sao_Paulo
-      - DNS_SERVER_ADMIN_PASSWORD=${PASS_DNS}
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
     volumes:
-      - ./data/technitium:/etc/dns
+      - ./static/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    cap_add:
+      - NET_ADMIN

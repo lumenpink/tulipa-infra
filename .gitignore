@@ -18,3 +18,15 @@ vscode/
 stacks-backup/
 *.zip
 *.tar.gz
+
+# Chaves privadas e certificados
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+
+# Bancos de dados locais
+*.sqlite
+*.sqlite3
+*.db

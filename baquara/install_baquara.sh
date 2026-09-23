@@ -317,6 +317,8 @@ CONFIG_DIR=$SCRIPT_DIR
 EOF
     done
 
+
+
     # Garantir permissões de escrita para usuários de contêiner não-root (UID 1000)
     log "Ajustando permissões das pastas de dados e cache das stacks..."
     chown -R 1000:1000 "$SCRIPT_DIR"/stacks/*/data "$SCRIPT_DIR"/stacks/*/cache 2>/dev/null || true
@@ -330,6 +332,40 @@ EOF
         fi
     done
     
+    # Configurar URL pública e diretório LDAP no config.toml do Stalwart
+    if [ -f "$SCRIPT_DIR/stacks/mail/data/stalwart/etc/config.toml" ]; then
+        if ! grep -q "^\[directory\.lldap\]" "$SCRIPT_DIR/stacks/mail/data/stalwart/etc/config.toml"; then
+            log " 📧 Configurando diretório LDAP e URL pública no Stalwart..."
+            # Mudar o diretório padrão para lldap
+            cat <<EOF >> "$SCRIPT_DIR/stacks/mail/data/stalwart/etc/config.toml"
+
+[http]
+url = "https://mail.$DOMAIN"
+
+[server.http]
+url = "https://mail.$DOMAIN"
+
+[authentication.fallback-admin]
+user = "admin"
+secret = "$PASS_LLDAP"
+EOF
+            (cd "$SCRIPT_DIR/stacks/mail" && docker compose restart mail) || true
+            # Criar arquivo de domínio no SnappyMail
+            mkdir -p "$SCRIPT_DIR/stacks/mail/data/snappymail/_default_/domains"
+            cat <<EOF > "$SCRIPT_DIR/stacks/mail/data/snappymail/_default_/domains/$DOMAIN.ini"
+imap_host = "mail"
+imap_port = 993
+imap_secure = "ssl"
+imap_short_login = Off
+
+smtp_host = "mail"
+smtp_port = 587
+smtp_secure = "tls"
+smtp_short_login = Off
+smtp_auth = On
+EOF
+        fi
+    fi
     sleep 5
     docker exec -d ollama ollama pull llama3 2>/dev/null || true
 

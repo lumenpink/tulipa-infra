@@ -5,8 +5,10 @@ services:
     restart: always
     ports:
       - "127.0.0.1:17170:17170"
+      - "127.0.0.1:3890:3890"
     networks:
       - internal_net
+      - public_net
     environment:
       - LLDAP_JWT_SECRET=${JWT_SECRET}
       - LLDAP_LDAP_BASE_DN=${LDAP_BASE_DN}
@@ -22,17 +24,15 @@ services:
       - internal_net
       - public_net
     environment:
-      - AUTHELIA_JWT_SECRET=${JWT_SECRET}
-      - AUTHELIA_SESSION_SECRET=${SESSION_SECRET}
-      - AUTHELIA_STORAGE_ENCRYPTION_KEY=${JWT_SECRET}
-      - AUTHELIA_SESSION_COOKIES_0_DOMAIN=${DOMAIN}
-      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD=${LLDAP_ADMIN_PASSWORD}
-      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_BASE_DN=${LDAP_BASE_DN}
-      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_USER=uid=admin,ou=people,${LDAP_BASE_DN}
-      - AUTHELIA_AUTHENTICATION_BACKEND_LDAP_ADDRESS=ldap://ldap:3890
-      - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET=${JWT_SECRET}
+      - X_AUTHELIA_CONFIG_FILTERS=template
+      - DOMAIN=${DOMAIN}
+      - JWT_SECRET=${JWT_SECRET}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - LDAP_BASE_DN=${LDAP_BASE_DN}
+      - LLDAP_ADMIN_PASSWORD=${LLDAP_ADMIN_PASSWORD}
     volumes:
       - ./static/authelia/configuration.yml:/config/configuration.yml:ro
+      - ./static/authelia/oidc_key.pem:/config/oidc_key.pem:ro
       - ./data/authelia:/config/db
 
   redis:

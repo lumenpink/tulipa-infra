@@ -26,11 +26,13 @@ services:
     restart: always
     environment:
       - HOMEPAGE_ALLOWED_HOSTS=dash.${DOMAIN},localhost,127.0.0.1
+      - HOMEPAGE_VAR_DOMAIN=${DOMAIN}
     networks:
       - internal_net
       - public_net
     volumes:
       - ./static/homepage:/app/config:ro
+      - ./data/homepage/logs:/app/config/logs
 
   watchtower:
     image: containrrr/watchtower:latest

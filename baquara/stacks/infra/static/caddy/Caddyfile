@@ -1,34 +1,43 @@
-# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Split Horizon DNS via Cloudflare & Authelia SSO)
+# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Tailscale VPN & Authelia SSO)
 
 {
     email admin@{$DOMAIN:lohn.in}
     admin off
     
-    # Validação DNS-01 Challenge via Cloudflare API para Split Horizon / SSL Wildcard
+    # Validação DNS-01 Challenge via Cloudflare API para SSL Wildcard
     acme_dns cloudflare {$CF_TOKEN}
+}
+
+# Snippet reutilizável para restringir acesso apenas via VPN (Tailscale 100.64.0.0/10), Localhost e Redes Internas Docker
+(vpn_only) {
+    @blocked not remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 127.0.0.1/8 ::1 172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+    respond @blocked "Access Denied: Tailscale VPN or Localhost required." 403
 }
 
 # Snippet reutilizável para Forward Auth do Authelia com injeção de cabeçalhos SSO
 (authelia_auth) {
     forward_auth aaa:9091 {
-        uri /api/verify?type=authorization
+        uri /api/verify?rd=https://auth.{$DOMAIN:lohn.in}/
         copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
     }
 }
 
 # Authelia SSO (Portal de Autenticação)
 auth.{$DOMAIN:lohn.in} {
+    import vpn_only
     reverse_proxy aaa:9091
 }
 
 # Dashboard (Homepage)
 dash.{$DOMAIN:lohn.in} {
+    import vpn_only
     import authelia_auth
-    reverse_proxy dashboard:80
+    reverse_proxy dashboard:3000
 }
 
 # Home Assistant
 home.{$DOMAIN:lohn.in} {
+    import vpn_only
     reverse_proxy home:8123 {
         header_up Host {host}
         header_up X-Real-IP {remote_host}
@@ -39,39 +48,47 @@ home.{$DOMAIN:lohn.in} {
 
 # Open-WebUI (IA)
 ai.{$DOMAIN:lohn.in} {
+    import vpn_only
     reverse_proxy baquara_ui:8080
 }
 
 # Paperless-ngx (Documentos)
 docs.{$DOMAIN:lohn.in} {
+    import vpn_only
     import authelia_auth
     reverse_proxy docs:8000
 }
 
-# Webmail
+# Webmail (SnappyMail)
 mail.{$DOMAIN:lohn.in} {
-    reverse_proxy webmail:80
+    import vpn_only
+    import authelia_auth
+    reverse_proxy webmail:8888
 }
 
 # Headscale VPN UI
 vpn.{$DOMAIN:lohn.in} {
+    import vpn_only
     import authelia_auth
     reverse_proxy headscale-ui:9090
 }
 
 # Zotero WebDAV (SFTPGo integrado ao LLDAP)
 dav.{$DOMAIN:lohn.in} {
+    import vpn_only
     reverse_proxy webdav:8080
 }
 
 # OwnTracks Recorder (Rastreamento de Localização Protegido pelo Authelia)
 track.{$DOMAIN:lohn.in} {
+    import vpn_only
     import authelia_auth
     reverse_proxy ot_recorder:8083
 }
 
 # Dockge (Stack Manager Local)
 dockge.{$DOMAIN:lohn.in} {
+    import vpn_only
     import authelia_auth
     reverse_proxy dockge:5001
 }
