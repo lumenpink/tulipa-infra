@@ -6,7 +6,7 @@ compatibility_level = 3.6
 # Identificação
 myhostname = ${RELAY_HOSTNAME}
 mydomain = ${DOMAIN}
-myorigin = $mydomain
+myorigin = ${DOMAIN}
 
 # Nenhuma caixa postal é local nesta VPS
 mydestination =

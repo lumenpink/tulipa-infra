@@ -12,7 +12,7 @@ echo "  - Hostname: ${RELAY_HOSTNAME}"
 echo "  - Encaminhando para obizero: ${OBIZERO_TAILSCALE_IP}:${OBIZERO_MAIL_PORT}"
 
 # Renderizar main.cf a partir das variáveis de ambiente
-envsubst < /etc/postfix/main.cf.template > /etc/postfix/main.cf
+envsubst '${DOMAIN} ${RELAY_HOSTNAME} ${OBIZERO_TAILSCALE_IP} ${OBIZERO_MAIL_PORT}' < /etc/postfix/main.cf.template > /etc/postfix/main.cf
 
 # Garantir permissões corretas no spool de fila
 postfix check || true
