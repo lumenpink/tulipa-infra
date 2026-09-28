@@ -51,6 +51,7 @@ graph TD
    - **`blog`**: IndieInABox Web/Cron, Syncthing, Watcher de git sync automático, Gemini (Agate) e Gopher.
    - **`fuxico`**: File Vault e encurtador de URLs seguro com uploads de grande porte (512 MB).
    - **`joaju`**: Compilador e playground acadêmico com renderização vetorial e diagramas via gateway Kroki.
+   - **`tatupeba`**: Daemon de sincronização bibliográfica entre Zotero, Obsidian e Joaju (porta interna `3001`).
 
 ---
 
