@@ -46,11 +46,11 @@ graph TD
    Edge de borda pública HTTP/HTTPS (`80` / `443`). Atua como ponto de entrada web externo e encaminha de forma segura as requisições via VPN para o nó local.
 3. **✉️ `obitwo` (OCI VPS 2):**  
    Edge e nó de serviços de nuvem na OCI. Totalmente modularizado em stacks atômicas no Dockge conectadas via rede `public_net`:
-   - **`infra`**: Caddy Edge (`80`/`443`) e painel central Dockge (`5001`).
+   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático e painel central Dockge (`5001`).
    - **`mail-relay`**: SMTP Postfix Store-and-Forward na porta 25 pública com fila de 5 dias, encaminhando para o `obizero` via Tailscale.
    - **`blog`**: IndieInABox Web/Cron, Syncthing, Watcher de git sync automático, Gemini (Agate) e Gopher.
-   - **`fuxico`**: File Vault e encurtador de URLs seguro com uploads de grande porte.
-   - **`joaju`**: Compilador e playground acadêmico com gateway Kroki.
+   - **`fuxico`**: File Vault e encurtador de URLs seguro com uploads de grande porte (512 MB).
+   - **`joaju`**: Compilador e playground acadêmico com renderização vetorial e diagramas via gateway Kroki.
 
 ---
 
