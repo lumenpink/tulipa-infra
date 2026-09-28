@@ -1,0 +1,24 @@
+services:
+  mail_relay:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: baquara/mail-relay:latest
+    container_name: mail_relay
+    restart: unless-stopped
+    ports:
+      - "25:25"
+    environment:
+      - DOMAIN=${DOMAIN:-lohn.in}
+      - RELAY_HOSTNAME=${RELAY_HOSTNAME:-mail-relay.lohn.in}
+      - OBIZERO_TAILSCALE_IP=${OBIZERO_TAILSCALE_IP:-100.69.210.39}
+      - OBIZERO_MAIL_PORT=${OBIZERO_MAIL_PORT:-25}
+    volumes:
+      - ./data/spool:/var/spool/postfix
+      - ./data/mail_log:/var/log
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

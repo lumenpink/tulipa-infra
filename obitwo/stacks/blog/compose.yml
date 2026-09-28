@@ -1,0 +1,108 @@
+services:
+  web:
+    image: lumenpink/indieinabox:latest
+    container_name: indieinabox_web
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-example.com}
+      - XDG_CONFIG_HOME=/tmp/caddy_config
+      - XDG_DATA_HOME=/tmp/caddy_data
+    volumes:
+      - ./data/app:/app
+      - ./content:/content
+    depends_on:
+      - cron
+    networks:
+      - public_net
+
+  cron:
+    image: lumenpink/indieinabox:latest
+    container_name: indieinabox_cron
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    command: [ "cron" ]
+    environment:
+      - XDG_CONFIG_HOME=/tmp/caddy_config
+      - XDG_DATA_HOME=/tmp/caddy_data
+    volumes:
+      - ./data/app:/app
+      - ./content:/content
+    networks:
+      - public_net
+
+  gemini:
+    image: ghcr.io/mbrubeck/agate:latest
+    container_name: indieinabox_gemini
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    ports:
+      - "${GEMINI_PORT:-1965}:1965"
+    volumes:
+      - ./data/app:/app:ro
+      - ./data/gemini-certs:/certs
+    entrypoint: [ "agate" ]
+    command: [ "--content", "/app/public_gemini", "--certs", "/certs", "--addr", "[::]:1965", "--hostname", "${APP_DOMAIN:-example.com}" ]
+    networks:
+      - public_net
+
+  gopher:
+    image: prologic/go-gopher:latest
+    container_name: indieinabox_gopher
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    ports:
+      - "${GOPHER_PORT:-70}:7070"
+    volumes:
+      - ./data/app/public_gopher:/gopher:ro
+    command: [ "-bind", ":7070", "-host", "${APP_DOMAIN:-localhost}", "-root", "/gopher" ]
+    networks:
+      - public_net
+
+  syncthing:
+    image: syncthing/syncthing:latest
+    container_name: syncthing-blog
+    environment:
+      - PUID=${APP_UID:-1000}
+      - PGID=${APP_GID:-1000}
+    volumes:
+      - ./data/syncthing-config:/var/syncthing/config
+      - ./content:/var/syncthing/content
+    ports:
+      - "${SYNCTHING_GUI_PORT:-8384}:8384"
+      - "${SYNCTHING_SYNC_PORT:-22000}:${SYNCTHING_SYNC_PORT:-22000}/tcp"
+      - "${SYNCTHING_SYNC_PORT:-22000}:${SYNCTHING_SYNC_PORT:-22000}/udp"
+      - "${SYNCTHING_DISCOVERY_PORT:-21027}:${SYNCTHING_DISCOVERY_PORT:-21027}/udp"
+    restart: unless-stopped
+    networks:
+      - public_net
+
+  watcher:
+    build:
+      context: ./watcher
+    container_name: watcher
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    volumes:
+      - ./content:/content
+      - ./logs:/logs
+      - ./data/config:/config
+    environment:
+      - SYNCTHING_URL=http://syncthing-blog:8384
+      - SYNCTHING_API_KEY=${SYNCTHING_API_KEY}
+      - WEBHOOK_URL=http://indieinabox_web/api/webhook/rebuild
+      - CHECK_INTERVAL=${CHECK_INTERVAL:-60}
+      - IDLE_MINUTES=${IDLE_MINUTES:-15}
+      - GIT_USER_NAME=${GIT_USER_NAME:-Auto Sync Watcher}
+      - GIT_USER_EMAIL=${GIT_USER_EMAIL:-watcher@example.com}
+      - RCLONE_TARGET=${RCLONE_TARGET:-gdrive:target}
+    depends_on:
+      - syncthing
+    restart: unless-stopped
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

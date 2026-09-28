@@ -14,7 +14,10 @@ services:
       - ./data/caddy:/data
       - ./cache/caddy:/config
     environment:
-      - DOMAIN=${DOMAIN}
+      - DOMAIN=${DOMAIN:-lohn.in}
+      - APP_DOMAIN=${APP_DOMAIN:-lohn.in}
+      - FUXICO_DOMAIN=${FUXICO_DOMAIN:-fuxico.lohn.in}
+      - JOAJU_DOMAIN=${JOAJU_DOMAIN:-joaju.lohn.in}
 
   dockge:
     image: louislam/dockge:latest

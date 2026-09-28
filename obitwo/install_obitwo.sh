@@ -1,10 +1,10 @@
 #!/bin/bash
-# Instalador da instância OCI obitwo (Headscale Finder & Stalwart Mail Relay com Caddy Edge - Homelab-in-a-Box)
+# Instalador da instância OCI obitwo (Garden Infra & SMTP Store-and-Forward Relay - Baquara)
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "🚀 Iniciando instalação da instância OCI: obitwo..."
+echo "🚀 Iniciando provisionamento da instância OCI: obitwo..."
 
 # 1. Executar setup base OCI
 if [ -f "$SCRIPT_DIR/../shared/setup_base_oci.sh" ]; then
@@ -26,10 +26,16 @@ if [ -d "$BASE_STACKS" ]; then
     find "$BASE_STACKS" -mindepth 1 -maxdepth 1 -type d | while read stack; do
         mkdir -p "$stack/data" "$stack/cache"
         if [ ! -f "$stack/.env" ]; then
-            cat <<EOF > "$stack/.env"
+            if [ -f "$stack/.env.example" ]; then
+                cp "$stack/.env.example" "$stack/.env"
+            else
+                cat <<EOF > "$stack/.env"
 DOMAIN=${DOMAIN:-lohn.in}
-BAQUARA_MAIL_IP=${BAQUARA_MAIL_IP:-100.64.0.10}
+RELAY_HOSTNAME=mail-relay.${DOMAIN:-lohn.in}
+OBIZERO_TAILSCALE_IP=${OBIZERO_TAILSCALE_IP:-100.69.210.39}
+OBIZERO_MAIL_PORT=${OBIZERO_MAIL_PORT:-25}
 EOF
+            fi
         fi
         if [ -f "$stack/compose.yml" ]; then
             stack_name=$(basename "$stack")

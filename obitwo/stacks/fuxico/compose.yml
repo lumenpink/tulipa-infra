@@ -1,0 +1,22 @@
+services:
+  fuxico:
+    image: lumenpink/fuxico:latest
+    container_name: fuxico
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      - FUXICO_PUBLIC_MODE=${FUXICO_PUBLIC_MODE:-false}
+      - FUXICO_AUTH_TOKENS=${FUXICO_AUTH_TOKENS}
+      - FUXICO_BASE_URL=${FUXICO_BASE_URL:-https://${FUXICO_DOMAIN:-fuxico.example.com}}
+      - FUXICO_MAX_UPLOAD_SIZE=${FUXICO_MAX_UPLOAD_SIZE:-524288000}
+      - FUXICO_DATA_DIR=/data
+      - XDG_CONFIG_HOME=/tmp/caddy_config
+      - XDG_DATA_HOME=/tmp/caddy_data
+    volumes:
+      - ./data:/data
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

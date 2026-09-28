@@ -1,32 +1,40 @@
-# Caddyfile - obitwo Edge Reverse Proxy (Com Authelia SSO Global via VPN)
+# ==============================================================================
+# CADDY EDGE REVERSE PROXY - OBITWO
+# ==============================================================================
+# Gerencia certificados SSL/TLS automáticos (Let's Encrypt / ZeroSSL)
+# e roteia o tráfego HTTP/HTTPS para as stacks internas conectadas na public_net.
+# ==============================================================================
 
 {
     email admin@{$DOMAIN:lohn.in}
     admin off
 }
 
-# Snippet reutilizável para Forward Auth do Authelia via VPN com injeção de cabeçalhos SSO
-(authelia_global) {
-    forward_auth {$BAQUARA_VPN_IP:100.64.0.10}:9091 {
-        uri /api/verify?type=authorization
-        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+# Domínio Principal (Web / IndieInABox Blog)
+{$APP_DOMAIN:lohn.in} {
+    encode zstd gzip
+    reverse_proxy indieinabox_web:80
+}
+
+# Domínio do Fuxico (File Vault & URL Shortener)
+{$FUXICO_DOMAIN:fuxico.lohn.in} {
+    encode zstd gzip
+
+    request_body {
+        max_size 512MB
     }
+
+    reverse_proxy fuxico:8080
 }
 
-# Dockge Stack Manager em obitwo
+# Domínio do Joaju (Compilador & Playground de Diagramas)
+{$JOAJU_DOMAIN:joaju.lohn.in} {
+    encode zstd gzip
+    reverse_proxy joaju:3000
+}
+
+# Dockge (Gerenciador Visual de Stacks)
 dockge.{$DOMAIN:lohn.in} {
-    import authelia_global
+    encode zstd gzip
     reverse_proxy dockge:5001
-}
-
-# Interface Admin / UI do Headscale
-headscale.{$DOMAIN:lohn.in} {
-    import authelia_global
-    reverse_proxy headscale_finder:8080
-}
-
-# Painel Admin do Stalwart Mail Edge
-mail-admin.{$DOMAIN:lohn.in} {
-    import authelia_global
-    reverse_proxy stalwart_edge:8080
 }

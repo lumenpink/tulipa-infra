@@ -1,0 +1,26 @@
+services:
+  kroki:
+    image: yuzutech/kroki:0.32.1
+    container_name: kroki_gateway
+    restart: unless-stopped
+    networks:
+      - joaju_net
+
+  joaju:
+    image: lumenpink/joaju:latest
+    container_name: joaju
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - KROKI_HOST=http://kroki_gateway:8000
+    depends_on:
+      - kroki
+    networks:
+      - joaju_net
+      - public_net
+
+networks:
+  joaju_net:
+    driver: bridge
+  public_net:
+    external: true

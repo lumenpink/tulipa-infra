@@ -1,0 +1,51 @@
+# ==============================================================================
+# POSTFIX STORE-AND-FORWARD RELAY CONFIGURATION (obitwo)
+# ==============================================================================
+compatibility_level = 3.6
+
+# Identificação
+myhostname = ${RELAY_HOSTNAME}
+mydomain = ${DOMAIN}
+myorigin = $mydomain
+
+# Nenhuma caixa postal é local nesta VPS
+mydestination =
+
+# Domínios aceitos para repasse (Anti-Open Relay)
+relay_domains = ${DOMAIN}, *.${DOMAIN}
+
+# Rota de encaminhamento via Tailscale para o obizero
+relay_transport = smtp:[${OBIZERO_TAILSCALE_IP}]:${OBIZERO_MAIL_PORT}
+
+# Redes confiáveis locais (Docker bridge)
+mynetworks = 127.0.0.0/8 [::1]/128 172.16.0.0/12 10.0.0.0/8 192.168.0.0/16 100.64.0.0/10
+
+# Regras estritas: Rejeita e-mails com destino fora de relay_domains
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
+
+# Banner ESMTP genérico
+smtpd_banner = $myhostname ESMTP
+
+# Resiliência de Fila (Store-and-Forward se obizero estiver offline)
+maximal_queue_lifetime = 5d
+bounce_queue_lifetime = 5d
+queue_run_delay = 300s
+minimal_backoff_time = 300s
+maximal_backoff_time = 1800s
+
+# Limite de tamanho de mensagens (50 MB)
+message_size_limit = 52428800
+
+# TLS Oportunista
+smtpd_tls_security_level = may
+smtp_tls_security_level = may
+smtpd_tls_received_header = yes
+
+# Desativação de recursos desnecessários
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+recipient_delimiter = +
+inet_interfaces = all
+inet_protocols = all
