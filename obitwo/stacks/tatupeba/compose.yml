@@ -1,0 +1,23 @@
+services:
+  tatupeba:
+    image: garden_infra-tatupeba:latest
+    container_name: tatupeba
+    restart: unless-stopped
+    ports:
+      - "${TATUPEBA_BIND_IP:-100.90.43.39}:3001:3001"
+    environment:
+      - PORT=3001
+      - ZOTERO_USER_ID=${ZOTERO_USER_ID}
+      - ZOTERO_API_KEY=${ZOTERO_API_KEY}
+      - OBSIDIAN_REFS_DIR=/content/03_referencia
+      - JOAJU_BIB_PATH=/data/joaju/referencias.bib
+      - SYNC_INTERVAL_HOURS=2
+    volumes:
+      - ../blog/content:/content
+      - ../joaju/data:/data/joaju
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true
