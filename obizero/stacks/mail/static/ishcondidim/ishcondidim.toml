@@ -1,0 +1,19 @@
+[server]
+listen = "inet:0.0.0.0:8898"
+
+[storage]
+keys_dir = "/var/lib/ishcondidim/keys"
+peers_dir = "/var/lib/ishcondidim/peers"
+
+[default]
+prefer_encrypt = "mutual"
+auto_generate_keys = true
+auto_add_header = true
+auto_collect_peers = true
+encryption_mode = "opportunistic"
+decrypt_incoming = true
+security_word = "BaquaraSegredoPrivado"
+
+[domains."lohn.in"]
+prefer_encrypt = "mutual"
+security_word = "LohnPrivacidade"

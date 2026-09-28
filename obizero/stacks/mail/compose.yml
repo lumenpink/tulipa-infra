@@ -1,0 +1,78 @@
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:latest
+    container_name: mailserver
+    hostname: mail.${DOMAIN:-lohn.in}
+    restart: unless-stopped
+    ports:
+      - "25:25"       # SMTP (Store-and-forward do obitwo e tráfego LAN)
+      - "587:587"     # Submission (STARTTLS clientes autenticados)
+      - "465:465"     # SMTPS (SSL/TLS direto)
+      - "993:993"     # IMAPS (Acesso seguro de caixas de entrada)
+    volumes:
+      - ./data/dms/mail-data/:/var/mail/
+      - ./data/dms/mail-state/:/var/mail-state/
+      - ./data/dms/mail-logs/:/var/log/mail/
+      - ./static/dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - OVERRIDE_HOSTNAME=mail.${DOMAIN:-lohn.in}
+      - DMS_SSL=manual
+      - ENABLE_FAIL2BAN=1
+      - ENABLE_POSTGREY=0
+      - ENABLE_SPAMASSASSIN=0
+      - ENABLE_CLAMAV=0
+      - ONE_DIR=1
+      - POSTMASTER_ADDRESS=postmaster@${DOMAIN:-lohn.in}
+      - PERMIT_DOCKER=network
+      - RELAY_NETWORKS=100.64.0.0/10 127.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+    cap_add:
+      - NET_ADMIN
+    networks:
+      - mail_net
+      - public_net
+      - internal_net
+    depends_on:
+      - papeli
+      - ishcondidim
+
+  papeli:
+    build:
+      context: ./docker/papeli
+    container_name: mail_papeli
+    restart: unless-stopped
+    volumes:
+      - ./static/papeli/papeli.toml:/etc/papeli/papeli.toml:ro
+      - ./static/papeli/templates:/etc/papeli/templates:ro
+    networks:
+      - mail_net
+
+  ishcondidim:
+    build:
+      context: ./docker/ishcondidim
+    container_name: mail_ishcondidim
+    restart: unless-stopped
+    volumes:
+      - ./static/ishcondidim/ishcondidim.toml:/etc/ishcondidim/ishcondidim.toml:ro
+      - ./data/ishcondidim/keys:/var/lib/ishcondidim/keys
+      - ./data/ishcondidim/peers:/var/lib/ishcondidim/peers
+    networks:
+      - mail_net
+
+  webmail:
+    image: djmaze/snappymail:latest
+    container_name: webmail
+    restart: unless-stopped
+    volumes:
+      - ./data/snappymail:/var/lib/snappymail/data
+    networks:
+      - mail_net
+      - public_net
+
+networks:
+  mail_net:
+    driver: bridge
+  public_net:
+    external: true
+  internal_net:
+    external: true

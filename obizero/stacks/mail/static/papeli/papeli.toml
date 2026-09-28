@@ -1,0 +1,15 @@
+[server]
+listen = "inet:0.0.0.0:8899"
+templates_dir = "/etc/papeli/templates"
+
+[default]
+company_name = "Baquara"
+logo_url = "https://lohn.in/logo.png"
+template_html = "default.mjml"
+template_txt = "default.txt.j2"
+disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+
+[domains."lohn.in"]
+company_name = "Lohn Studio"
+logo_url = "https://lohn.in/assets/logo.png"
+disclaimer = "Mensagem protegida pela política de privacidade e segurança da informação."

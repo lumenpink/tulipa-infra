@@ -1,0 +1,20 @@
+# ==============================================================================
+# POSTFIX CUSTOM CONFIGURATION (DOCKER-MAILSERVER + MILTERS)
+# ==============================================================================
+# Integrado aos filtros Milter desenvolvidos em Rust:
+# 1. Papeli (Porta 8899): Envelopamento responsivo MJML e assinaturas inteligentes
+# 2. Ishcondidim (Porta 8898): Criptografia Autocrypt Level 1 e OpenPGP server-side
+# ==============================================================================
+
+# Cadeia de Milters aplicada no recebimento e submissão
+smtpd_milters = inet:papeli:8899, inet:ishcondidim:8898
+non_smtpd_milters = inet:papeli:8899, inet:ishcondidim:8898
+
+# Ação padrão em caso de indisponibilidade de um milter
+milter_default_action = accept
+
+# Protocolo Milter Postfix
+milter_protocol = 6
+
+# Confia nas redes privadas (Tailscale, Docker, LAN)
+mynetworks = 127.0.0.0/8, [::1]/128, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/16

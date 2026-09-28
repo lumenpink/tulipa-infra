@@ -1,0 +1,22 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{ subject | default("Mensagem") }}</mj-title>
+    <mj-attributes>
+      <mj-all font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f4f6f8">
+    <mj-section background-color="#ffffff" padding="24px 20px" border-radius="6px">
+      <mj-column>
+        {% if logo_url %}
+        <mj-image src="{{ logo_url }}" width="140px" align="left" padding="0 0 16px 0" />
+        {% endif %}
+        <mj-text font-size="14px" line-height="22px" color="#2d3748" padding="0">
+          <mj-raw>{{ content_html }}</mj-raw>
+        </mj-text>
+        <mj-divider border-color="#e2e8f0" border-width="1px" padding="20px 0" />
+        <mj-raw>{{ signature_html }}</mj-raw>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
