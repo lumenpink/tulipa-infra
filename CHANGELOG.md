@@ -1,0 +1,38 @@
+# Changelog
+
+## [Unreleased]
+
+### Features
+  - (mail,sso) implement transparent SSO for SnappyMail and update milter configs
+  - (obitwo) adicionar stack tatupeba para sincronizacao zotero (#5)
+  - (obizero) implantar docker-mailserver com milters papeli e ishcondidim (#4)
+  - (obitwo) modularizar stacks em composicoes atomicas no dockge (#3)
+  - (meta) gerar card oficial de opengraph e banner social (closes #1)
+  - (scripts) add baquara_tags and install_docker utility scripts
+  - (stacks) parameterize authelia configs and add homepage dashboard widgets
+  - (infra) atualizar instalador e configurar serviços de autenticação, DNS e dashboard
+  - (install) adicionar tema visual dark mode ao whiptail
+  - (baquara) adiciona bootstrap automatico do Technitium DNS e utilitario baquara-dns
+  - (auth) adicionar bootstrapping automatico de usuarios no LLDAP
+  - (install) adiciona suporte a senha configuravel para o Technitium DNS
+  - (infra) adiciona suporte a Authelia SSO nos Caddyfiles
+  - (infra) migrar gerenciamento para Dockge e atualizar painel da homepage
+  - (install) otimização do script de instalação do Baquara
+  - (infra) adiciona stack de rastreamento com OwnTracks e Mosquitto
+  - (storage) migrar servidor WebDAV do bytemark para SFTPGo
+
+### Bug Fixes
+  - (mail-relay) restringir envsubst para preservar variaveis internas postfix (#3)
+  - (baquara) corrige fluxo de entrada do nome do host no modo interativo
+fix headscale derp file
+fix install sunshine
+fix install offline headscale
+fix command
+fix internal
+fix
+fix
+fix
+fix
+
+## Previous Releases
+
