@@ -15,29 +15,13 @@
 
 # Dockge Stack Manager em obione
 dockge.{$DOMAIN:lohn.in} {
-    import authelia_global
+    encode zstd gzip
     reverse_proxy dockge:5001
 }
 
-# Área de Admin do Blog protegida por Authelia SSO
-blog.{$DOMAIN:lohn.in}/admin* {
-    import authelia_global
-    reverse_proxy blog_web:80
-}
-
-blog.{$DOMAIN:lohn.in}/wp-admin* {
-    import authelia_global
-    reverse_proxy blog_web:80
-}
-
-# Blog Público (sem exigência de login)
-blog.{$DOMAIN:lohn.in} {
-    reverse_proxy blog_web:80
-}
-
-# Demais serviços -> Encaminhados via VPN para o Caddy do Baquara
-*.{$DOMAIN:lohn.in} {
-    reverse_proxy {$BAQUARA_VPN_IP:100.64.0.10}:80 {
+# Demais serviços -> Encaminhados via VPN para o Caddy do Obizero
+*.{$DOMAIN:lohn.in}, {$DOMAIN:lohn.in} {
+    reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:80 {
         header_up Host {host}
         header_up X-Real-IP {remote_host}
         header_up X-Forwarded-For {remote_host}

@@ -12,8 +12,20 @@ auto_add_header = true
 auto_collect_peers = true
 encryption_mode = "opportunistic"
 decrypt_incoming = true
-security_word = "BaquaraSegredoPrivado"
+security_word = "Mafagaf0s"
 
 [domains."lohn.in"]
 prefer_encrypt = "mutual"
-security_word = "LohnPrivacidade"
+security_word = "Mafagaf0s"
+
+[domains."lumen.pink"]
+prefer_encrypt = "mutual"
+security_word = "Mafagaf0s"
+
+[domains."2lp.in"]
+prefer_encrypt = "mutual"
+security_word = "Mafagaf0s"
+
+[domains."whostyles.org"]
+prefer_encrypt = "mutual"
+security_word = "Mafagaf0s"

@@ -2,13 +2,17 @@ services:
   sftpgo:
     image: drakkan/sftpgo:latest
     container_name: webdav
-    restart: always
+    restart: unless-stopped
+    ports:
+      - "8081:8081"          # SFTPGo WebAdmin UI & WebClient
+      - "127.0.0.1:1880:8080" # WebDAV endpoint para o Zotero / Cloudflare Tunnel
     environment:
       - SFTPGO_LOG_LEVEL=info
+      - SFTPGO_HTTPD__BINDINGS__0__PORT=8081
       - SFTPGO_WEBDAVD__BINDINGS__0__PORT=8080
+      - SFTPGO_WEBDAVD__BINDINGS__0__ENABLE_WEB_DAV=true
     volumes:
-      - ./static/sftpgo/sftpgo.json:/etc/sftpgo/sftpgo.json:ro
-      - ./data/zotero:/srv/sftpgo
+      - ./data/zotero:/srv/sftpgo/data
       - ./data/sftpgo_db:/var/lib/sftpgo
     networks:
       - internal_net

@@ -1,0 +1,26 @@
+# ==============================================================================
+# DOVECOT FULL-TEXT SEARCH (FTS) FLATCURVE (XAPIAN) CONFIGURATION
+# ==============================================================================
+# Indexação instantânea estilo Gmail/Google sem sobrecarga de memória (Dovecot 2.4+).
+# ==============================================================================
+
+mail_plugins {
+  fts = yes
+  fts_flatcurve = yes
+}
+
+fts_autoindex = yes
+
+language_filters = normalizer-icu snowball stopwords
+
+language_tokenizers = generic email-address
+language_tokenizer_generic_algorithm = simple
+
+language en {
+  default = yes
+  filters = lowercase snowball english-possessive stopwords
+}
+
+fts flatcurve {
+  substring_search = yes
+}

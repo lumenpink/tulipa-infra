@@ -13,3 +13,15 @@ disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
 company_name = "Lohn Studio"
 logo_url = "https://lohn.in/assets/logo.png"
 disclaimer = "Mensagem protegida pela política de privacidade e segurança da informação."
+
+[domains."lumen.pink"]
+company_name = "Lumen"
+disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+
+[domains."2lp.in"]
+company_name = "2LP"
+disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+
+[domains."whostyles.org"]
+company_name = "WhoStyles"
+disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."

@@ -12,10 +12,12 @@ services:
       - public_net
       - internal_net
       - tunnel_conn
+      - media_net
     volumes:
       - ./static/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy:/data
       - ./cache/caddy:/config
+      - /home/lumen/stacks/media/caddy/www:/srv/media-www:ro
     environment:
       - DOMAIN=${DOMAIN}
       - CF_TOKEN=${CF_TOKEN}
@@ -47,14 +49,7 @@ services:
     networks:
       - internal_net
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared
-    restart: unless-stopped
-    networks:
-      - tunnel_conn
-      - public_net
-    command: tunnel run --token ${CF_TOKEN}
+# cloudflared já roda nativo via systemd (cloudflared.service) no obizero
 
 networks:
   public_net:
@@ -62,4 +57,6 @@ networks:
   tunnel_conn:
     external: true
   internal_net:
+    external: true
+  media_net:
     external: true

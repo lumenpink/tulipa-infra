@@ -1,11 +1,14 @@
-# Caddyfile - Baquara Homelab Reverse Proxy (Com suporte a Tailscale VPN & Authelia SSO)
+# Caddyfile - Baquara Homelab Reverse Proxy (Tailscale VPN & Authelia SSO)
 
 {
     email admin@{$DOMAIN:lohn.in}
     admin off
     
-    # Validação DNS-01 Challenge via Cloudflare API para SSL Wildcard
-    acme_dns cloudflare {$CF_TOKEN}
+    # Validação DNS-01 Challenge via Cloudflare API com resolvedores públicos
+    cert_issuer acme {
+        dns cloudflare {$CF_TOKEN}
+        resolvers 1.1.1.1 8.8.8.8
+    }
 }
 
 # Snippet reutilizável para restringir acesso apenas via VPN (Tailscale 100.64.0.0/10), Localhost e Redes Internas Docker
@@ -14,18 +17,28 @@
     respond @blocked "Access Denied: Tailscale VPN or Localhost required." 403
 }
 
-# Snippet reutilizável para Forward Auth do Authelia com injeção de cabeçalhos SSO
+# Snippet reutilizável para Forward Auth do Authelia com injeção de cabeçalhos SSO e redirecionamento
 (authelia_auth) {
     forward_auth aaa:9091 {
-        uri /api/verify?rd=https://auth.{$DOMAIN:lohn.in}/
+        uri /api/authz/forward-auth
         copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+    }
+    handle_errors {
+        @unauthorized expression `{err.status_code} == 401`
+        redir @unauthorized https://auth.lohn.in/?rd={scheme}://{host}{uri}
     }
 }
 
 # Authelia SSO (Portal de Autenticação)
-auth.{$DOMAIN:lohn.in} {
+auth.{$DOMAIN:lohn.in}, auth.lumen.pink {
     import vpn_only
     reverse_proxy aaa:9091
+}
+
+# LLDAP Web Admin (Gestão de Usuários e Senhas)
+ldap.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy ldap:17170
 }
 
 # Dashboard (Homepage)
@@ -35,60 +48,66 @@ dash.{$DOMAIN:lohn.in} {
     reverse_proxy dashboard:3000
 }
 
-# Home Assistant
-home.{$DOMAIN:lohn.in} {
-    import vpn_only
-    reverse_proxy home:8123 {
-        header_up Host {host}
-        header_up X-Real-IP {remote_host}
-        header_up Upgrade {http.upgrade}
-        header_up Connection {http.connection}
-    }
-}
-
-# Open-WebUI (IA)
-ai.{$DOMAIN:lohn.in} {
-    import vpn_only
-    reverse_proxy baquara_ui:8080
-}
-
-# Paperless-ngx (Documentos)
-docs.{$DOMAIN:lohn.in} {
-    import vpn_only
-    import authelia_auth
-    reverse_proxy docs:8000
-}
-
-# Webmail (SnappyMail)
-mail.{$DOMAIN:lohn.in} {
+# Webmail (SnappyMail) - Suporta tanto mail.lohn.in quanto mail.lumen.pink
+mail.{$DOMAIN:lohn.in}, mail.lumen.pink {
     import vpn_only
     import authelia_auth
     reverse_proxy webmail:8888
 }
 
-# Headscale VPN UI
-vpn.{$DOMAIN:lohn.in} {
+# Media Center Landing Page
+media.{$DOMAIN:lohn.in} {
     import vpn_only
-    import authelia_auth
-    reverse_proxy headscale-ui:9090
+    root * /srv/media-www
+    file_server
+    encode gzip zstd
 }
 
-# Zotero WebDAV (SFTPGo integrado ao LLDAP)
+# Serviços de Mídia (Acesso direto por subdomínio com SSL)
+jellyfin.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy jellyfin:8096
+}
+
+seerr.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy jellyseerr:5055
+}
+
+torrents.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy qbittorrent:8181
+}
+
+radarr.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy radarr:7878
+}
+
+sonarr.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy sonarr:8989
+}
+
+prowlarr.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy prowlarr:9696
+}
+
+unmanic.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy unmanic:8888
+}
+
+# Gerenciador de Arquivos (FileBrowser)
+files.{$DOMAIN:lohn.in} {
+    import vpn_only
+    import authelia_auth
+    reverse_proxy filebrowser:80
+}
+
+# Zotero WebDAV (SFTPGo)
 dav.{$DOMAIN:lohn.in} {
     import vpn_only
     reverse_proxy webdav:8080
-}
-
-# OwnTracks Recorder (Rastreamento de Localização Protegido pelo Authelia)
-track.{$DOMAIN:lohn.in} {
-    import vpn_only
-    import authelia_auth
-    reverse_proxy ot_recorder:8083
-}
-
-# Dockge (Stack Manager Local)
-dockge.{$DOMAIN:lohn.in} {
-    import vpn_only
-    import authelia_auth
-    reverse_proxy dockge:5001
 }

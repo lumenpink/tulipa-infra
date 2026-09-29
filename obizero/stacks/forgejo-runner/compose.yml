@@ -1,0 +1,11 @@
+services:
+  forgejo-runner:
+    image: code.forgejo.org/forgejo/runner:12.13.0
+    container_name: forgejo-runner
+    restart: unless-stopped
+    user: "0:0"
+    command: ["/bin/forgejo-runner", "daemon", "--config", "/config.yaml"]
+    volumes:
+      - ./config.yaml:/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./cache:/cache

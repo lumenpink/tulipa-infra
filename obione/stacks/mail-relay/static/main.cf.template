@@ -12,7 +12,7 @@ myorigin = ${DOMAIN}
 mydestination =
 
 # Domínios aceitos para repasse (Anti-Open Relay)
-relay_domains = ${DOMAIN}, *.${DOMAIN}
+relay_domains = ${RELAY_DOMAINS}
 
 # Rota de encaminhamento via Tailscale para o obizero
 relay_transport = smtp:[${OBIZERO_TAILSCALE_IP}]:${OBIZERO_MAIL_PORT}

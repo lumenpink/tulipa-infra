@@ -14,8 +14,8 @@ services:
       - ./data/caddy:/data
       - ./cache/caddy:/config
     environment:
-      - DOMAIN=${DOMAIN}
-      - BAQUARA_VPN_IP=${BAQUARA_VPN_IP}
+      - DOMAIN=${DOMAIN:-lohn.in}
+      - OBIZERO_TAILSCALE_IP=${OBIZERO_TAILSCALE_IP:-100.69.210.39}
 
   dockge:
     image: louislam/dockge:latest
