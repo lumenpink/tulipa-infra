@@ -15,9 +15,13 @@ services:
       - ./data/dms/mail-logs/:/var/log/mail/
       - ./static/dms/config/:/tmp/docker-mailserver/
       - /etc/localtime:/etc/localtime:ro
+      - /home/lumen/stacks/infra/data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory:/etc/caddy-certs:ro
     environment:
       - OVERRIDE_HOSTNAME=mail.${DOMAIN:-lumen.pink}
-      - DMS_SSL=self-signed
+      - SSL_TYPE=manual
+      - SSL_CERT_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.crt
+      - SSL_KEY_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.key
+      - TLS_LEVEL=intermediate
       - ENABLE_FAIL2BAN=1
       - ENABLE_POSTGREY=0
       - ENABLE_SPAMASSASSIN=0

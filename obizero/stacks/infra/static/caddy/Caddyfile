@@ -25,7 +25,7 @@
     }
     handle_errors {
         @unauthorized expression `{err.status_code} == 401`
-        redir @unauthorized https://auth.lohn.in/?rd={scheme}://{host}{uri}
+        redir @unauthorized https://auth.{labels.1}.{labels.0}/?rd={scheme}://{host}{uri}
     }
 }
 
@@ -110,4 +110,11 @@ files.{$DOMAIN:lohn.in} {
 dav.{$DOMAIN:lohn.in} {
     import vpn_only
     reverse_proxy webdav:8080
+}
+
+# Interface de IA (Open WebUI)
+ai.{$DOMAIN:lohn.in} {
+    import vpn_only
+    import authelia_auth
+    reverse_proxy baquara_ui:8080
 }

@@ -1,14 +1,22 @@
 services:
   ollama:
     container_name: ollama
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.5.4
     restart: always
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_KEEP_ALIVE=5m
+      - OLLAMA_FLASH_ATTENTION=1
     deploy:
       resources:
         reservations:
-          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     networks:
       - internal_net
+      - public_net
     volumes:
       - ./data/ollama:/root/.ollama
 
@@ -16,14 +24,15 @@ services:
     container_name: baquara_ui
     image: ghcr.io/open-webui/open-webui:main
     restart: always
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_AUTH=True
+      - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Remote-Email
+      - WEBUI_AUTH_TRUSTED_NAME_HEADER=Remote-Name
+      - ENABLE_HOME_ASSISTANT=False
     networks:
       - internal_net
       - public_net
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-      - ENABLE_HOME_ASSISTANT=True
-      - HOME_ASSISTANT_URL=http://home:8123
-      - HOME_ASSISTANT_API_KEY=${HA_API_KEY}
     volumes:
       - ./data/openwebui:/app/backend/data
 

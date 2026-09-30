@@ -30,3 +30,4 @@ stacks-backup/
 *.sqlite
 *.sqlite3
 *.db
+.antigravity/

@@ -16,5 +16,8 @@ milter_default_action = accept
 # Protocolo Milter Postfix
 milter_protocol = 6
 
-# Confia nas redes privadas (Tailscale, Docker, LAN)
+# Confia nas redes privadas para tráfego local/interno
 mynetworks = 127.0.0.0/8, [::1]/128, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/16
+
+# Exige autenticação SASL para qualquer relay externo (Zero Trust: bloqueia envio não-autenticado mesmo da LAN/Docker/Tailscale)
+smtpd_relay_restrictions = permit_sasl_authenticated, reject_unauth_destination

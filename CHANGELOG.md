@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (ai,mail,media) implantar stack de IA com GPU, isolar QuickSync e aplicar hardening de relay
   - (mail,sso) implement transparent SSO for SnappyMail and update milter configs
   - (obitwo) adicionar stack tatupeba para sincronizacao zotero (#5)
   - (obizero) implantar docker-mailserver com milters papeli e ishcondidim (#4)
