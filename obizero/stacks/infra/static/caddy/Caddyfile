@@ -110,8 +110,8 @@ manga.{$DOMAIN:lohn.in} {
     reverse_proxy komga:25600
 }
 
-# Download e Monitoramento de Mangás (Suwayomi-Server)
-suwayomi.{$DOMAIN:lohn.in} {
+# Download e Monitoramento de Mangás (Mangarr / Suwayomi-Server)
+mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in} {
     import vpn_only
     import authelia_auth
     reverse_proxy suwayomi:4567

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Baquara Media Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-card: rgba(22, 27, 46, 0.7);
+      --bg-card-hover: rgba(30, 38, 66, 0.85);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --border-card-hover: rgba(99, 102, 241, 0.4);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .badge-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      color: #4ade80;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-node .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-card-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.7rem;
+    }
+
+    .card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .card-port {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-family: ui-monospace, monospace;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .network-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 1.25rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .net-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .net-item code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-family: ui-monospace, monospace;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-node">
+        <span class="dot"></span>
+        <span id="host-name">baquara</span> &bull; Tailscale Ativo
+      </div>
+      <h1>Baquara Media Center</h1>
+      <p class="subtitle">Acesso direto a todos os serviços da central multimídia sem precisar lembrar portas.</p>
+    </header>
+
+    <div class="grid">
+      <!-- Jellyfin -->
+      <a href="https://jellyfin.lohn.in" rel="noreferrer" data-sub="jellyfin" class="card dynamic-link" style="--card-accent: #aa5cc3;">
+        <div class="icon-box" style="background: rgba(170, 92, 195, 0.12); border-color: rgba(170, 92, 195, 0.25);">🎬</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Jellyfin</span>
+            <span class="card-port">jellyfin.lohn.in</span>
+          </div>
+          <p class="card-desc">Transmissão e reprodução de filmes, séries e animes na rede local e Tailscale.</p>
+        </div>
+      </a>
+
+      <!-- Jellyseerr -->
+      <a href="https://seerr.lohn.in" rel="noreferrer" data-sub="seerr" class="card dynamic-link" style="--card-accent: #38bdf8;">
+        <div class="icon-box" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25);">🍿</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Jellyseerr</span>
+            <span class="card-port">seerr.lohn.in</span>
+          </div>
+          <p class="card-desc">Descoberta de lançamentos, trailers e solicitação de novos filmes e séries.</p>
+        </div>
+      </a>
+
+      <!-- qBittorrent -->
+      <a href="https://torrents.lohn.in" rel="noreferrer" data-sub="torrents" class="card dynamic-link" style="--card-accent: #3b82f6;">
+        <div class="icon-box" style="background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.25);">⬇️</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">qBittorrent</span>
+            <span class="card-port">torrents.lohn.in</span>
+          </div>
+          <p class="card-desc">Gerenciador de downloads torrent com velocidade e fila automáticas.</p>
+        </div>
+      </a>
+
+      <!-- Radarr -->
+      <a href="https://radarr.lohn.in" rel="noreferrer" data-sub="radarr" class="card dynamic-link" style="--card-accent: #f59e0b;">
+        <div class="icon-box" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.25);">🎥</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Radarr</span>
+            <span class="card-port">radarr.lohn.in</span>
+          </div>
+          <p class="card-desc">Gerenciamento automático, monitoramento e qualidade de filmes.</p>
+        </div>
+      </a>
+
+      <!-- Sonarr -->
+      <a href="https://sonarr.lohn.in" rel="noreferrer" data-sub="sonarr" class="card dynamic-link" style="--card-accent: #0ea5e9;">
+        <div class="icon-box" style="background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.25);">📺</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Sonarr</span>
+            <span class="card-port">sonarr.lohn.in</span>
+          </div>
+          <p class="card-desc">Monitoramento contínuo de episódios e temporadas de séries de TV.</p>
+        </div>
+      </a>
+
+      <!-- Prowlarr -->
+      <a href="https://prowlarr.lohn.in" rel="noreferrer" data-sub="prowlarr" class="card dynamic-link" style="--card-accent: #f97316;">
+        <div class="icon-box" style="background: rgba(249, 115, 22, 0.12); border-color: rgba(249, 115, 22, 0.25);">🔍</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Prowlarr</span>
+            <span class="card-port">prowlarr.lohn.in</span>
+          </div>
+          <p class="card-desc">Gestão e integração centralizada de indexadores Usenet e Torrent.</p>
+        </div>
+      </a>
+
+      <!-- Unmanic -->
+      <a href="https://unmanic.lohn.in" rel="noreferrer" data-sub="unmanic" class="card dynamic-link" style="--card-accent: #10b981;">
+        <div class="icon-box" style="background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.25);">⚙️</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Unmanic</span>
+            <span class="card-port">unmanic.lohn.in</span>
+          </div>
+          <p class="card-desc">Transcodificação automática e otimização de bibliotecas para Direct Play na GPU.</p>
+        </div>
+      </a>
+
+      <!-- Komga -->
+      <a href="https://manga.lohn.in" rel="noreferrer" data-sub="manga" class="card dynamic-link" style="--card-accent: #e11d48;">
+        <div class="icon-box" style="background: rgba(225, 29, 72, 0.12); border-color: rgba(225, 29, 72, 0.25);">📖</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Komga</span>
+            <span class="card-port">manga.lohn.in</span>
+          </div>
+          <p class="card-desc">Servidor e leitor de mangás e quadrinhos com leitura oriental e suporte a tablet.</p>
+        </div>
+      </a>
+
+      <!-- Mangarr -->
+      <a href="https://mangarr.lohn.in" rel="noreferrer" data-sub="mangarr" class="card dynamic-link" style="--card-accent: #ec4899;">
+        <div class="icon-box" style="background: rgba(236, 72, 153, 0.12); border-color: rgba(236, 72, 153, 0.25);">⛩️</div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-title">Mangarr</span>
+            <span class="card-port">mangarr.lohn.in</span>
+          </div>
+          <p class="card-desc">Download, monitoramento e busca automática de capítulos de mangás em PT-BR.</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="network-bar">
+      <div class="net-item">
+        <span>🔗 <strong>Compartilhamento SMB:</strong></span>
+        <code>\\baquara\mediacenter</code>
+      </div>
+      <div class="net-item">
+        <span>🌐 <strong>Tailscale MagicDNS:</strong></span>
+        <code>baquara.ide-gondola.ts.net</code>
+      </div>
+    </div>
+
+    <footer>
+      Baquara Media Center &bull; Hospedado localmente com Caddy & Docker
+    </footer>
+  </div>
+
+  <script>
+    // Ajusta dinamicamente os domínios com base no host atual (ex: media.lohn.in -> lohn.in)
+    const host = window.location.hostname;
+    const isIp = /^[0-9.]+$/.test(host) || host.includes(':');
+    const baseDomain = (!isIp && host.includes('.')) ? host.replace(/^media\./, '') : 'lohn.in';
+    const proto = window.location.protocol.startsWith('http') ? window.location.protocol : 'https:';
+
+    document.getElementById('host-name').textContent = host || 'media.lohn.in';
+
+    document.querySelectorAll('.dynamic-link').forEach(link => {
+      const sub = link.getAttribute('data-sub');
+      if (sub) {
+        const targetHost = `${sub}.${baseDomain}`;
+        link.href = `${proto}//${targetHost}`;
+        const badge = link.querySelector('.card-port');
+        if (badge) {
+          badge.textContent = targetHost;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
