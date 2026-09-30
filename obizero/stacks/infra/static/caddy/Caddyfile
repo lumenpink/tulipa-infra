@@ -76,27 +76,45 @@ seerr.{$DOMAIN:lohn.in} {
 
 torrents.{$DOMAIN:lohn.in} {
     import vpn_only
+    import authelia_auth
     reverse_proxy qbittorrent:8181
 }
 
 radarr.{$DOMAIN:lohn.in} {
     import vpn_only
+    import authelia_auth
     reverse_proxy radarr:7878
 }
 
 sonarr.{$DOMAIN:lohn.in} {
     import vpn_only
+    import authelia_auth
     reverse_proxy sonarr:8989
 }
 
 prowlarr.{$DOMAIN:lohn.in} {
     import vpn_only
+    import authelia_auth
     reverse_proxy prowlarr:9696
 }
 
 unmanic.{$DOMAIN:lohn.in} {
     import vpn_only
     reverse_proxy unmanic:8888
+}
+
+# Servidor de Mangás (Komga)
+manga.{$DOMAIN:lohn.in} {
+    import vpn_only
+    import authelia_auth
+    reverse_proxy komga:25600
+}
+
+# Download e Monitoramento de Mangás (Suwayomi-Server)
+suwayomi.{$DOMAIN:lohn.in} {
+    import vpn_only
+    import authelia_auth
+    reverse_proxy suwayomi:4567
 }
 
 # Gerenciador de Arquivos (FileBrowser)

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (media) enable true Authelia SSO for arr stack and add Suwayomi + Komga manga pipeline
   - (ai) expor porta local 11434 para Ollama e adicionar script pull-models
   - (home) deploy home stack with Authelia OIDC, Wyoming voice pipeline, Paperless-ngx
   - (ai,mail,media) implantar stack de IA com GPU, isolar QuickSync e aplicar hardening de relay
