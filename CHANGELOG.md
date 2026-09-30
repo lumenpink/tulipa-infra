@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (home) deploy home stack with Authelia OIDC, Wyoming voice pipeline, Paperless-ngx
   - (ai,mail,media) implantar stack de IA com GPU, isolar QuickSync e aplicar hardening de relay
   - (mail,sso) implement transparent SSO for SnappyMail and update milter configs
   - (obitwo) adicionar stack tatupeba para sincronizacao zotero (#5)

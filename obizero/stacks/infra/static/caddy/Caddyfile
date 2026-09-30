@@ -118,3 +118,17 @@ ai.{$DOMAIN:lohn.in} {
     import authelia_auth
     reverse_proxy baquara_ui:8080
 }
+
+# Home Assistant
+home.{$DOMAIN:lohn.in} {
+    import vpn_only
+    reverse_proxy home:8123
+}
+
+# Gestão Documental (Paperless-ngx)
+docs.{$DOMAIN:lohn.in} {
+    import vpn_only
+    import authelia_auth
+    reverse_proxy docs:8000
+}
+

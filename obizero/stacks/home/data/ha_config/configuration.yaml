@@ -1,0 +1,31 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Reverse proxy support for Caddy
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.16.0.0/12
+    - 10.0.0.0/8
+    - 192.168.0.0/16
+    - 127.0.0.1
+    - ::1
+
+# Authelia OIDC Configuration
+auth_oidc:
+  client_id: "homeassistant"
+  discovery_url: "https://auth.lohn.in/.well-known/openid-configuration"
+  display_name: "Authelia"
+  features:
+    force_https: true
+    automatic_user_linking: true
+

@@ -46,3 +46,28 @@ access_control:
       policy: one_factor
     - domain: '*.lumen.pink'
       policy: one_factor
+
+identity_providers:
+  oidc:
+    jwks:
+      - key: {{ secret "/config/oidc_key.pem" | mindent 10 "|" | msquote }}
+    clients:
+      - client_id: 'homeassistant'
+        client_name: 'Home Assistant'
+        public: true
+        authorization_policy: 'one_factor'
+        redirect_uris:
+          - 'https://home.lohn.in/auth/oidc/callback'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+          - 'groups'
+        grant_types:
+          - 'authorization_code'
+        response_types:
+          - 'code'
+        response_modes:
+          - 'form_post'
+          - 'query'
+

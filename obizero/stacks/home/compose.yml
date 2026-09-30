@@ -22,17 +22,13 @@ services:
 
   aendub:
     container_name: aendub
-    image: lscr.io/linuxserver/faster-whisper:gpu
+    image: lscr.io/linuxserver/faster-whisper:latest
     restart: always
     environment:
       - PUID=1000
       - PGID=1000
       - WHISPER_MODEL=small
       - WHISPER_LANG=pt
-    deploy:
-      resources:
-        reservations:
-          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
     volumes:
       - ./data/wyoming_whisper:/config
     networks:
@@ -49,6 +45,7 @@ services:
     environment:
       - PAPERLESS_URL=https://docs.${DOMAIN}
       - PAPERLESS_SECRET_KEY=${SESSION_SECRET}
+      - PAPERLESS_REDIS=redis://auth_cache:6379/1
     volumes:
       - ./data/paperless/data:/usr/src/paperless/data
       - ./data/paperless/media:/usr/src/paperless/media
