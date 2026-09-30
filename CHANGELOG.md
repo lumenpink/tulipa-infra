@@ -24,6 +24,7 @@
   - (storage) migrar servidor WebDAV do bytemark para SFTPGo
 
 ### Bug Fixes
+  - (home) remove auth_oidc YAML block — migrado para UI do HA
   - (home) remove deprecated http: YAML block from configuration.yaml
   - (mail-relay) restringir envsubst para preservar variaveis internas postfix (#3)
   - (baquara) corrige fluxo de entrada do nome do host no modo interativo

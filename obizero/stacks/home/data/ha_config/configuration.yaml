@@ -10,12 +10,3 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-# Authelia OIDC Configuration
-auth_oidc:
-  client_id: "homeassistant"
-  discovery_url: "https://auth.lohn.in/.well-known/openid-configuration"
-  display_name: "Authelia"
-  features:
-    force_https: true
-    automatic_user_linking: true
-
