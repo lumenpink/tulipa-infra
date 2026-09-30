@@ -22,22 +22,6 @@ services:
     volumes:
       - ./data/ollama:/root/.ollama
 
-  ui:
-    container_name: baquara_ui
-    image: ghcr.io/open-webui/open-webui:main
-    restart: always
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-      - WEBUI_AUTH=True
-      - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Remote-Email
-      - WEBUI_AUTH_TRUSTED_NAME_HEADER=Remote-Name
-      - ENABLE_HOME_ASSISTANT=False
-    networks:
-      - internal_net
-      - public_net
-    volumes:
-      - ./data/openwebui:/app/backend/data
-
 networks:
   internal_net:
     external: true
