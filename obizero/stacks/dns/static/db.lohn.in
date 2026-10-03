@@ -1,9 +1,0 @@
-$ORIGIN lohn.in.
-$TTL 3600
-@    IN SOA ns1.lohn.in. admin.lohn.in. ( 2026072201 3600 600 86400 3600 )
-@    IN NS  ns1.lohn.in.
-ns1  IN A   100.69.210.39
-
-; Wildcard: qualquer subdomínio *.lohn.in resolve para o IP da Tailscale do baquara (100.69.210.39)
-*    IN A   100.69.210.39
-@    IN A   100.69.210.39

@@ -190,7 +190,6 @@ if [ -f "$SECRETS_FILE" ]; then
 else
     PASS_LLDAP=$(openssl rand -hex 16)
     PASS_MYSQL=$(openssl rand -hex 16)
-    PASS_DNS=$(openssl rand -hex 16)
     JWT_SECRET=$(openssl rand -base64 32)
     HA_API_KEY=$(openssl rand -hex 32)
     SESSION_SECRET=$(openssl rand -hex 32)
@@ -203,7 +202,6 @@ HA_API_KEY="$HA_API_KEY"
 MYSQL_ROOT_PASS="$PASS_MYSQL"
 PASS_MYSQL="$PASS_MYSQL"
 PASS_LLDAP="$PASS_LLDAP"
-PASS_DNS="$PASS_DNS"
 SESSION_SECRET="$SESSION_SECRET"
 WEBDAV_USER="$WEBDAV_USER"
 WEBDAV_PASS="$WEBDAV_PASS"
@@ -217,7 +215,6 @@ cat <<EOF > "$CREDENTIALS_FILE"
 ==================================================
 [LLDAP ADMIN]    admin / $PASS_LLDAP
 [DATABASE]       root  / $PASS_MYSQL
-[TECHNITIUM DNS] admin / $PASS_DNS (http://IP_DO_SERVIDOR:5380)
 
 --- USUÁRIOS SSO (LLDAP) ---
 [USER 1 (Admin)] $USER1_NAME / $USER1_PASS
@@ -260,16 +257,6 @@ fi
 
 # --- 4. CORE ---
 if [[ $CHOICES == *"CORE"* ]]; then
-    if systemctl is-active --quiet systemd-resolved 2>/dev/null; then
-        if grep -q "DNSStubListener=yes" /etc/systemd/resolved.conf 2>/dev/null || grep -q "#DNSStubListener=yes" /etc/systemd/resolved.conf 2>/dev/null; then
-            log "Liberando porta 53 para o servidor DNS Docker..."
-            sed -i 's/#DNSStubListener=yes/DNSStubListener=no/' /etc/systemd/resolved.conf
-            sed -i 's/DNSStubListener=yes/DNSStubListener=no/' /etc/systemd/resolved.conf
-            sed -i 's/#DNS=/DNS=1.1.1.1 8.8.8.8/' /etc/systemd/resolved.conf
-            systemctl restart systemd-resolved || true
-        fi
-    fi
-
     if [ -f "$SCRIPT_DIR/../shared/install_docker.sh" ]; then
         bash "$SCRIPT_DIR/../shared/install_docker.sh"
     fi
@@ -308,7 +295,6 @@ JWT_SECRET=$JWT_SECRET
 HA_API_KEY=$HA_API_KEY
 MYSQL_ROOT_PASS=$PASS_MYSQL
 LLDAP_ADMIN_PASSWORD=$PASS_LLDAP
-PASS_DNS=$PASS_DNS
 LDAP_BASE_DN=$LDAP_BASE_DN
 SESSION_SECRET=$SESSION_SECRET
 WEBDAV_USER=$WEBDAV_USER
@@ -420,52 +406,6 @@ EOF
         # Cadastra Usuário 2 como User (Grupo ID 2)
         bootstrap_lldap_user "$USER2_NAME" "$USER2_EMAIL" "$USER2_PASS" 2
     fi
-
-    # --- BOOTSTRAP DO TECHNITIUM DNS ---
-    log "Aguardando inicialização do Technitium DNS..."
-    for i in {1..30}; do
-        if curl -s -o /dev/null http://127.0.0.1:5380; then
-            log "Technitium DNS está pronto!"
-            break
-        fi
-        sleep 2
-    done
-
-    if curl -s -o /dev/null http://127.0.0.1:5380; then
-        log " 🌐 Configurando zona DNS wildcard automática (*.$DOMAIN)..."
-        DNS_TOKEN=$(curl -s "http://127.0.0.1:5380/api/user/login?user=admin&pass=$PASS_DNS" | jq -r '.token' 2>/dev/null || echo "")
-        
-        if [ -n "$DNS_TOKEN" ] && [ "$DNS_TOKEN" != "null" ]; then
-            # Criar Zona Primária
-            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/create?token=$DNS_TOKEN&zone=$DOMAIN&type=Primary" || true
-              
-            # Instalar o App Split Horizon no Technitium
-            log " Instalação do App Split Horizon no Technitium..."
-            curl -s -o /dev/null -X POST "http://127.0.0.1:5380/api/apps/downloadAndInstall?token=$DNS_TOKEN&name=Split%20Horizon&url=https://download.technitium.com/dns/apps/SplitHorizonApp-v10.zip" || true
-
-            # Detectar IP Local da placa física
-            HOST_IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' || ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || hostname -I | awk '{print $1}')
-            
-            # Detectar IP do nó VPN do Tailscale
-            VPN_IP=$(ip addr show dev tailscale0 2>/dev/null | grep -oP 'inet \K[\d.]+' || ip addr show dev wg0 2>/dev/null | grep -oP 'inet \K[\d.]+' || echo "100.64.0.10")
-
-            # Remover registros A estáticos antigos (se existirem) para evitar conflitos de precedência com a regra APP
-            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/delete?token=$DNS_TOKEN&zone=$DOMAIN&domain=$DOMAIN&type=A&ipAddress=$HOST_IP" || true
-            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/delete?token=$DNS_TOKEN&zone=$DOMAIN&domain=*.$DOMAIN&type=A&ipAddress=$HOST_IP" || true
-
-            # Montar e codificar os dados JSON para o app Split Horizon (MAPEANDO SUBREDES DIRETAMENTE)
-            RECORD_DATA="{\"100.64.0.0/10\":[\"$VPN_IP\"],\"192.168.0.0/16\":[\"$HOST_IP\"],\"127.0.0.0/8\":[\"$HOST_IP\"],\"public\":[\"$HOST_IP\"]}"
-            ENCODED_DATA=$(jq -rn --arg rd "$RECORD_DATA" '$rd | @uri')
-
-            # Adicionar wildcard (*.domain) e raiz (domain) como registros APP do Split Horizon
-            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/add?token=$DNS_TOKEN&zone=$DOMAIN&domain=*.$DOMAIN&type=APP&appName=Split%20Horizon&classPath=SplitHorizon.SimpleAddress&recordData=$ENCODED_DATA&overwrite=true" || true
-            curl -s -o /dev/null "http://127.0.0.1:5380/api/zones/records/add?token=$DNS_TOKEN&zone=$DOMAIN&domain=$DOMAIN&type=APP&appName=Split%20Horizon&classPath=SplitHorizon.SimpleAddress&recordData=$ENCODED_DATA&overwrite=true" || true
-              
-            log "Zona primária '$DOMAIN' e registros Split Horizon wildcard (*.$DOMAIN) configurados com sucesso! (LAN: $HOST_IP | VPN: $VPN_IP)"
-        else
-            warn "Não foi possível obter token da API do Technitium para bootstrap DNS."
-        fi
-    fi
 fi
 
 # --- 6. APPS ---
@@ -535,61 +475,8 @@ EOF
 chmod +x /usr/local/bin/baquara-updater.sh
 (crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 4 * * * /usr/local/bin/baquara-updater.sh") | crontab -
 
-# DNS Toggle Script
-cat << 'EOF' > /usr/local/bin/baquara-dns
-#!/bin/bash
-# Baquara DNS Toggle Utility
-
-if [ "$EUID" -ne 0 ]; then
-    echo "Execute como root (sudo)."
-    exit 1
-fi
-
-MODE=$1
-RESOLVED_CONF="/etc/systemd/resolved.conf"
-
-if [ "$MODE" = "local" ]; then
-    echo "Configurando DNS para Technitium Local (127.0.0.1) com Fallbacks..."
-    if [ -f "$RESOLVED_CONF" ]; then
-        sed -i 's/^#\?DNS=.*/DNS=127.0.0.1/' "$RESOLVED_CONF"
-        sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
-        if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=127.0.0.1" >> "$RESOLVED_CONF"; fi
-        if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
-        systemctl restart systemd-resolved || true
-    else
-        # Fallback direto em resolv.conf caso o host não use systemd-resolved
-        echo -e "nameserver 127.0.0.1\nnameserver 1.1.1.1\nnameserver 8.8.8.8" > /etc/resolv.conf
-    fi
-    echo "✅ DNS local configurado (127.0.0.1) com redundância externa (1.1.1.1 / 8.8.8.8)!"
-elif [ "$MODE" = "external" ]; then
-    echo "Configurando DNS direto para Cloudflare/Google (Bypass local)..."
-    if [ -f "$RESOLVED_CONF" ]; then
-        sed -i 's/^#\?DNS=.*/DNS=1.1.1.1 8.8.8.8/' "$RESOLVED_CONF"
-        sed -i 's/^#\?FallbackDNS=.*/FallbackDNS=1.0.0.1 8.8.4.4/' "$RESOLVED_CONF"
-        if ! grep -q "^DNS=" "$RESOLVED_CONF"; then echo "DNS=1.1.1.1 8.8.8.8" >> "$RESOLVED_CONF"; fi
-        if ! grep -q "^FallbackDNS=" "$RESOLVED_CONF"; then echo "FallbackDNS=1.0.0.1 8.8.4.4" >> "$RESOLVED_CONF"; fi
-        systemctl restart systemd-resolved || true
-    else
-        # Fallback direto em resolv.conf caso o host não use systemd-resolved
-        echo -e "nameserver 1.1.1.1\nnameserver 8.8.8.8" > /etc/resolv.conf
-    fi
-    echo "✅ DNS externo configurado diretamente!"
-else
-    echo "Uso: baquara-dns [local|external]"
-    echo "  local    - Usa o Technitium local (127.0.0.1) com fallback externo automático em caso de falha."
-    echo "  external - Ignora o Technitium e envia requisições direto para DNSs externos públicos."
-fi
-EOF
-chmod +x /usr/local/bin/baquara-dns
-
-# Ativar DNS local automaticamente na instalação
-if [[ $CHOICES == *"HOMELAB"* ]]; then
-    /usr/local/bin/baquara-dns local || true
-fi
-
 success "Operação Concluída com Sucesso!"
 echo -e "${CYAN}---------------------------------------------${NC}"
 echo -e "Senhas salvas em: $CREDENTIALS_FILE"
 echo -e "Domínio Base:     https://$DOMAIN"
-echo -e "DNS Toggle:       baquara-dns [local|external]"
 echo -e "${CYAN}---------------------------------------------${NC}"

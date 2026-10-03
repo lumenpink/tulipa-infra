@@ -19,7 +19,8 @@ fi
 # 3. Criar rede Docker public_net
 docker network create public_net >/dev/null 2>&1 || true
 
-# 4. Gerar .env e subir stacks
+# 4. Detectar IP Tailscale, gerar .env e subir stacks
+TAILSCALE_IP=$(tailscale ip -4 2>/dev/null || echo "100.124.111.43")
 BASE_STACKS="$SCRIPT_DIR/stacks"
 
 if [ -d "$BASE_STACKS" ]; then
@@ -29,7 +30,12 @@ if [ -d "$BASE_STACKS" ]; then
             cat <<EOF > "$stack/.env"
 DOMAIN=${DOMAIN:-lohn.in}
 BAQUARA_VPN_IP=${BAQUARA_VPN_IP:-100.64.0.10}
+TAILSCALE_IP=${TAILSCALE_IP}
 EOF
+        else
+            if ! grep -q "^TAILSCALE_IP=" "$stack/.env"; then
+                echo "TAILSCALE_IP=${TAILSCALE_IP}" >> "$stack/.env"
+            fi
         fi
         if [ -f "$stack/compose.yml" ]; then
             stack_name=$(basename "$stack")

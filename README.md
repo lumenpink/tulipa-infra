@@ -43,7 +43,10 @@ graph TD
    - **`ishcondidim`**: Autocrypt Level 1 server-side com OpenPGP transparente (Ed25519/X25519) e decriptação automática.
    - **`webmail`**: Interface web ultraleve via SnappyMail.
 2. **🌐 `obione` (OCI VPS 1):**  
-   Edge de borda pública HTTP/HTTPS (`80` / `443`). Atua como ponto de entrada web externo e encaminha de forma segura as requisições via VPN para o nó local.
+   Edge de borda pública HTTP/HTTPS (`80` / `443`), blog e **Servidor Split-Horizon DNS (`dnsmasq`)** autoritativo da malha:
+   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático e Dockge (`5001`).
+   - **`dns`**: Container `dnsmasq` escutando na interface Tailscale (`100.124.111.43:53`), resolvendo os domínios `lohn.in`, `2lp.in` e `lumen.pink` para nós da VPN e repassando requisições externas para `1.1.1.1`/`8.8.8.8`.
+   - **`mail-relay`**: Postfix Relay e encaminhamentos seguros.
 3. **✉️ `obitwo` (OCI VPS 2):**  
    Edge e nó de serviços de nuvem na OCI. Totalmente modularizado em stacks atômicas no Dockge conectadas via rede `public_net`:
    - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático e painel central Dockge (`5001`).
@@ -138,24 +141,16 @@ Durante a primeira execução do `install_obizero.sh`, ocorrem as seguintes auto
 
 1. **Cadastro Automático de Usuários LLDAP:**
    O instalador pergunta os dados de dois usuários e faz login via API GraphQL no LLDAP para registrá-los. O **Usuário 1** é inserido no grupo administrativo (`admins`) e o **Usuário 2** no grupo de usuários comuns (`users`).
-2. **Bootstrap do DNS Technitium:**
-   O script faz login na API do Technitium DNS recém-iniciado, cria a zona DNS primária para o seu domínio (ex: `lohn.in`) e insere registros wildcard (`*.lohn.in`) apontando para o IP de rede local real do servidor físico.
-
 ---
 
-## 🌐 Gerenciamento de DNS no Host (`baquara-dns`)
+## 🌐 Arquitetura Split-Horizon DNS no `obione`
 
-Para que as aplicações resolvam localmente via HTTPS, o DNS do host é modificado para apontar para `127.0.0.1` (o Technitium local) com redundância automática externa (`FallbackDNS` em `1.1.1.1` e `8.8.8.8`). Se o Technitium parar por qualquer motivo, o host não perde a rede.
+O cluster utiliza **Split-Horizon DNS** provido pelo container `dnsmasq` rodando no nó **`obione`** (`100.124.111.43`):
 
-Se você precisar alterar isso manualmente, o instalador disponibiliza a ferramenta:
-
-```bash
-# Usar o resolvedor DNS local do Technitium (Recomendado)
-sudo baquara-dns local
-
-# Ignorar o DNS local e usar servidores de internet públicos diretamente
-sudo baquara-dns external
-```
+* **Privacidade e Isolamento:** O `dnsmasq` escuta exclusivamente no IP de Tailscale (`100.124.111.43:53`), não expondo a porta 53 para a internet pública e mantendo conformidade com a *Regra do Zero Exposed Ports*.
+* **Resolução Local da Malha:** Mapeia todos os subdomínios dos nós internos (`lohn.in`, `2lp.in`, `lumen.pink`) para seus respectivos IPs da VPN Tailscale.
+* **Encaminhamento Recursivo Upstream:** Qualquer domínio fora da malha corporativa (ex: `google.com`, `github.com`) é repassado automaticamente para os servidores públicos `1.1.1.1` e `8.8.8.8`.
+* **Tailscale Split DNS:** As regras de Split DNS no Tailscale direcionam consultas de `lohn.in`, `2lp.in` e `lumen.pink` diretamente para o `obione`. Dessa forma, mesmo que o homelab local (`obizero`) esteja desligado ou em manutenção, a resolução de nomes da VPN e o acesso aos demais nós da nuvem nunca são interrompidos.
 
 ---
 
