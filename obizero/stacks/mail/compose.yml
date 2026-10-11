@@ -74,6 +74,24 @@ services:
       - mail_net
       - public_net
 
+  lauda-server:
+    image: lumenpink/lauda-server:latest
+    container_name: lauda-server
+    restart: unless-stopped
+    environment:
+      - LAUDA_LISTEN_ADDR=0.0.0.0:8432
+      - LAUDA_MAILDIR_PATH=/var/mail/lumen.pink/hi
+      - LAUDA_JWT_SECRET=${JWT_SECRET:-lauda_production_mail_secret_change_in_prod}
+    volumes:
+      - ./data/dms/mail-data/:/var/mail:rw
+      - /etc/localtime:/etc/localtime:ro
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - mail_net
+      - public_net
+      - internal_net
+
 networks:
   mail_net:
     driver: bridge
