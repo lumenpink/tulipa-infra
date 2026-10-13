@@ -9,6 +9,7 @@ services:
       - "587:587"     # Submission (STARTTLS clientes autenticados)
       - "465:465"     # SMTPS (SSL/TLS direto)
       - "993:993"     # IMAPS (Acesso seguro de caixas de entrada)
+      - "4190:4190"   # ManageSieve (RFC 5804)
     volumes:
       - ./data/dms/mail-data/:/var/mail/
       - ./data/dms/mail-state/:/var/mail-state/
@@ -22,6 +23,7 @@ services:
       - SSL_CERT_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.crt
       - SSL_KEY_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.key
       - TLS_LEVEL=intermediate
+      - ENABLE_MANAGESIEVE=1
       - ENABLE_FAIL2BAN=1
       - ENABLE_POSTGREY=0
       - ENABLE_SPAMASSASSIN=0
