@@ -32,14 +32,20 @@ assert_regex() {
 }
 
 echo "==> [TEST] Verificando limites de 100MB no Postfix (obizero)..."
-assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*message_size_limit[[:space:]]*=[[:space:]]*104857600' "message_size_limit = 104857600 configurado no obizero"
-assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*mailbox_size_limit[[:space:]]*=[[:space:]]*0' "mailbox_size_limit = 0 configurado no obizero"
+assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*message_size_limit[[:space:]]*=[[:space:]]*104857600([[:space:]]|$)' "message_size_limit estritamente 104857600 no obizero"
+assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*mailbox_size_limit[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "mailbox_size_limit estritamente 0 no obizero"
 
 echo "==> [TEST] Verificando limites no Dovecot (obizero)..."
-assert_regex "$DOVECOT_OBIZERO" 'quota_max_mail_size[[:space:]]*=[[:space:]]*100M' "quota_max_mail_size = 100M configurado no Dovecot"
+if awk '/plugin[[:space:]]*\{/,/\}/' "$DOVECOT_OBIZERO" | grep -Eq '^[[:space:]]*quota_max_mail_size[[:space:]]*=[[:space:]]*100M([[:space:]]|$)'; then
+    echo "  [OK] quota_max_mail_size = 100M delimitado dentro do bloco plugin no Dovecot"
+else
+    echo "  [ERRO] quota_max_mail_size = 100M ausente ou fora do bloco plugin em $DOVECOT_OBIZERO"
+    ERRORS=$((ERRORS + 1))
+fi
 
 echo "==> [TEST] Verificando limites no Postfix Relay (obione)..."
-assert_regex "$RELAY_OBIONE" '^[[:space:]]*message_size_limit[[:space:]]*=[[:space:]]*104857600' "message_size_limit = 104857600 configurado no obione relay"
+assert_regex "$RELAY_OBIONE" '^[[:space:]]*message_size_limit[[:space:]]*=[[:space:]]*104857600([[:space:]]|$)' "message_size_limit estritamente 104857600 no obione relay"
+assert_regex "$RELAY_OBIONE" '^[[:space:]]*mailbox_size_limit[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "mailbox_size_limit estritamente 0 no obione relay"
 
 echo "=============================================================================="
 if [ "$ERRORS" -gt 0 ]; then
