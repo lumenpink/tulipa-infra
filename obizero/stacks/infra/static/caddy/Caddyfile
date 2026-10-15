@@ -153,3 +153,10 @@ docs.{$DOMAIN:lohn.in} {
 git.2lp.in, git.lumen.pink, git.{$DOMAIN:lohn.in} {
 	reverse_proxy forgejo:3000
 }
+
+# Lacraia Music Player / Scrobbler
+lacraia.{$DOMAIN:lohn.in} {
+	import vpn_only
+	reverse_proxy lacraia:2011
+}
+

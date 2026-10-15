@@ -1,0 +1,28 @@
+services:
+  lacraia:
+    image: lumenpink/lacraia:latest
+    container_name: lacraia
+    restart: unless-stopped
+    ports:
+      - "2011:2011"
+    environment:
+      - PORT=2011
+      - HOST=0.0.0.0
+      - LACRAIA_MASTER_KEY=${LACRAIA_MASTER_KEY:-2011}
+      - LASTFM_API_KEY=${LASTFM_API_KEY:-da2da4f74b847952244990b26ee6808c}
+      - LASTFM_SHARED_SECRET=${LASTFM_SHARED_SECRET:-fbe68aaafe4e830391a6c62ad4a914c6}
+      - LACRAIA_DB_PATH=/app/data/lacraia.sqlite
+      - LACRAIA_CACHE_DIR=/app/cache
+      - LACRAIA_SITE_DIR=/app/site
+    volumes:
+      - ./data:/app/data
+      - ./cache:/app/cache
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - public_net
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  public_net:
+    external: true
