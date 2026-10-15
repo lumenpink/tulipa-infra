@@ -27,11 +27,6 @@
     reverse_proxy fuxico:8080
 }
 
-# Domínio do Joaju (Compilador & Playground de Diagramas)
-{$JOAJU_DOMAIN:joaju.lohn.in} {
-    encode zstd gzip
-    reverse_proxy joaju:3000
-}
 
 # Dockge (Gerenciador Visual de Stacks)
 dockge.{$DOMAIN:lohn.in} {

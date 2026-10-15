@@ -159,3 +159,9 @@ lacraia.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy lacraia:2011
 }
+
+# Joaju Academic Compiler & Diagram Renderer
+joaju.{$DOMAIN:lohn.in} {
+	import vpn_only
+	reverse_proxy joaju:3000
+}
