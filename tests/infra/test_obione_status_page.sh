@@ -26,20 +26,43 @@ else
         FAILED=1
     fi
 
+    if ! grep -qi '<meta charset="utf-8">' "$HTML_FILE"; then
+        echo "FALHA: Meta charset UTF-8 ausente no HTML."
+        FAILED=1
+    fi
+
+    if ! grep -qi 'name="viewport"' "$HTML_FILE"; then
+        echo "FALHA: Meta viewport responsiva ausente no HTML."
+        FAILED=1
+    fi
+
     if ! grep -q "System Operational" "$HTML_FILE"; then
         echo "FALHA: Mensagem 'System Operational' ausente no HTML."
         FAILED=1
     fi
 
     # 3. Barreira Estrita de Não-Vazamento (Obscuridade Total)
-    SENSITIVE_TERMS=("obione" "obizero" "obitwo" "baquara" "lohn" "lumen" "postfix" "dnsmasq" "dockge" "caddy")
+    SENSITIVE_TERMS=("obione" "obizero" "obitwo" "baquara" "lohn" "lumen" "postfix" "dnsmasq" "dockge" "caddy" "tailscale")
     for term in "${SENSITIVE_TERMS[@]}"; do
         if grep -qi "$term" "$HTML_FILE"; then
             echo "FALHA DE SEGURANÇA: Termo sensível '$term' vazado no arquivo $HTML_FILE."
             FAILED=1
         fi
     done
-    echo "OK: Verificação de obscuridade total aprovada no HTML."
+
+    # Mutante: Proibir vazamento de endereços IP no HTML
+    if grep -qE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" "$HTML_FILE"; then
+        echo "FALHA DE SEGURANÇA: Endereço IP encontrado no HTML."
+        FAILED=1
+    fi
+
+    # Mutante: Proibir carregamento de recursos externos (CDNs, scripts remotos)
+    if grep -qiE "(https?://|<script)" "$HTML_FILE"; then
+        echo "FALHA DE SEGURANÇA: Dependência externa ou tag <script> encontrada no HTML."
+        FAILED=1
+    fi
+
+    echo "OK: Verificação de obscuridade total e segurança aprovada no HTML."
 fi
 
 # 4. Validar montagem do volume no compose.yml
@@ -53,6 +76,15 @@ if ! grep -qE "\./static/www:/usr/share/caddy:ro" "$COMPOSE_FILE"; then
     FAILED=1
 else
     echo "OK: Volume estático montado como somente leitura no compose.yml."
+fi
+
+if command -v docker >/dev/null 2>&1; then
+    if docker compose -f "$COMPOSE_FILE" config >/dev/null 2>&1; then
+        echo "OK: Sintaxe do compose.yml validada com 'docker compose config'."
+    else
+        echo "FALHA: docker compose config falhou ao validar $COMPOSE_FILE."
+        FAILED=1
+    fi
 fi
 
 # 5. Validar declaração de rota e cabeçalhos no Caddyfile
@@ -88,14 +120,28 @@ fi
 if ! grep -q "X-Content-Type-Options" "$CADDYFILE" || ! grep -q "X-Frame-Options" "$CADDYFILE"; then
     echo "FALHA: Cabeçalhos de segurança (X-Content-Type-Options / X-Frame-Options) ausentes no Caddyfile."
     FAILED=1
+fi
+
+if ! grep -q "Referrer-Policy" "$CADDYFILE" || ! grep -q "Content-Security-Policy" "$CADDYFILE"; then
+    echo "FALHA: Cabeçalhos Referrer-Policy ou CSP ausentes no Caddyfile."
+    FAILED=1
 else
-    echo "OK: Cabeçalhos de segurança declarados no Caddyfile."
+    echo "OK: Cabeçalhos estritos de segurança declarados no Caddyfile."
+fi
+
+if command -v docker >/dev/null 2>&1; then
+    if docker run --rm -v "$CADDYFILE:/etc/caddy/Caddyfile" caddy:alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+        echo "OK: Sintaxe do Caddyfile validada via 'caddy validate'."
+    else
+        echo "FALHA: 'caddy validate' falhou ao validar $CADDYFILE."
+        FAILED=1
+    fi
 fi
 
 if [[ $FAILED -eq 1 ]]; then
-    echo "==> STATUS: RED (Falhas detectadas conforme esperado antes da implementação)"
+    echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as asserções passaram com sucesso)"
+echo "==> STATUS: GREEN (Todas as asserções e mutações passaram com sucesso)"
 exit 0
