@@ -1,7 +1,7 @@
 # Especificação Técnica: Remoção do Serviço Dockge do Nó de Borda Obione
 
 - **Ticket**: [#9](https://github.com/lumenpink/baquara/issues/9)
-- **Status**: Em Implementação
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-15
 - **Autor**: Lumen Pink & Antigravity
 

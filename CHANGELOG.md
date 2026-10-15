@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Removed
+  - (obione) remover servico dockge e rotas associadas do obione (closes #9)
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
