@@ -46,6 +46,14 @@ else
     echo "OK: Variável JOAJU_DOMAIN limpa do compose infra do obitwo."
 fi
 
+OBITWO_FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yml"
+if ! grep -q "FUXICO_JOAJU_URL=.*100\.69\.210\.39:3000" "$OBITWO_FUXICO_COMPOSE"; then
+    echo "FALHA: FUXICO_JOAJU_URL não aponta para a instância do obizero (100.69.210.39:3000)."
+    FAILED=1
+else
+    echo "OK: Fuxico configurado para consumir instância interna do Joaju no obizero."
+fi
+
 # ------------------------------------------------------------------------------
 # 2. Modularização e Versionamento no obizero
 # ------------------------------------------------------------------------------
