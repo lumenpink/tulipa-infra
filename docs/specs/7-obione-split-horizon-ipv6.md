@@ -1,7 +1,7 @@
 # Especificação Técnica: Split-Horizon DNS com Wildcard e Suporte IPv6 no Obione
 
 - **Ticket**: [#7](https://github.com/lumenpink/baquara/issues/7)
-- **Status**: Proposto / Em Especificação
+- **Status**: Implementado e Validado
 - **Data**: 2026-10-15
 - **Autor**: Lumen Pink & Antigravity
 
