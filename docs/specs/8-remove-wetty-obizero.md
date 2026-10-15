@@ -1,7 +1,7 @@
 # Especificação Técnica: Remoção do Serviço Obsoleto WeTTY (web-terminal) no Obizero
 
 - **Ticket**: [#8](https://github.com/lumenpink/baquara/issues/8)
-- **Status**: Proposto / Em Especificação
+- **Status**: Implementado e Validado
 - **Data**: 2026-10-15
 - **Autor**: Lumen Pink & Antigravity
 

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Removed
+  - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
+
 ### Features
   - (mail-relay) implementar suporte autocontido a TLS no Postfix do obione via Caddy Edge (closes #5)
   - (dns) implementar split-horizon com wildcard e ipv6 no obione (closes #7)
