@@ -1,7 +1,7 @@
 # Especificação Técnica: Limite de Tamanho de E-mails para 100MB
 
 - **Ticket**: [#6](https://github.com/lumenpink/baquara/issues/6)
-- **Status**: Proposto / Em Especificação
+- **Status**: Implementado e Validado
 - **Data**: 2026-10-15
 - **Autor**: Lumen Pink & Antigravity
 

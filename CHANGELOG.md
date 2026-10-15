@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (mail) elevar limite de tamanho de e-mails para 100MB no Postfix e Dovecot (closes #6)
   - (media) add mangarr.lohn.in alias and update media landing page with Komga and Mangarr
   - (media) enable true Authelia SSO for arr stack and add Suwayomi + Komga manga pipeline
   - (ai) expor porta local 11434 para Ollama e adicionar script pull-models
