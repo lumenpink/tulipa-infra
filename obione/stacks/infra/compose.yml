@@ -17,19 +17,6 @@ services:
       - DOMAIN=${DOMAIN:-lohn.in}
       - OBIZERO_TAILSCALE_IP=${OBIZERO_TAILSCALE_IP:-100.69.210.39}
 
-  dockge:
-    image: louislam/dockge:latest
-    container_name: dockge
-    restart: always
-    environment:
-      - DOCKGE_STACKS_DIR=/app/stacks
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./data/dockge:/app/data
-      - ../../:/app/stacks
-    networks:
-      - public_net
-
 networks:
   public_net:
     external: true
