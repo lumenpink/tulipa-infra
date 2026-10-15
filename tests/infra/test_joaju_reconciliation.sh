@@ -87,8 +87,18 @@ else
     fi
 
     # Configuração de rede e dependências
-    if ! grep -q "KROKI_MERMAID_HOST=kroki-mermaid" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: KROKI_MERMAID_HOST=kroki-mermaid não configurado no kroki_gateway."
+    if ! grep -q "KROKI_MERMAID_HOST=kroki-mermaid" "$OBIZERO_JOAJU_COMPOSE" || ! grep -q "KROKI_MERMAID_PORT=8002" "$OBIZERO_JOAJU_COMPOSE"; then
+        echo "FALHA: KROKI_MERMAID_HOST ou KROKI_MERMAID_PORT não configurado no kroki_gateway."
+        FAILED=1
+    fi
+
+    if ! grep -q "KROKI_HOST=http://kroki_gateway:8000" "$OBIZERO_JOAJU_COMPOSE"; then
+        echo "FALHA: KROKI_HOST não aponta para kroki_gateway no serviço joaju."
+        FAILED=1
+    fi
+
+    if ! grep -q "depends_on:" "$OBIZERO_JOAJU_COMPOSE" || ! grep -q "kroki-mermaid" "$OBIZERO_JOAJU_COMPOSE"; then
+        echo "FALHA: Relação de dependência explícita (depends_on) ausente."
         FAILED=1
     fi
 
@@ -162,11 +172,11 @@ fi
 # ------------------------------------------------------------------------------
 # 4. Resolução DNS no obione
 # ------------------------------------------------------------------------------
-if ! grep -qE "host-record=joaju\.lumen\.pink,100\.69\.210\.39" "$OBIONE_DNSMASQ"; then
-    echo "FALHA: joaju.lumen.pink não aponta para o IP do obizero (100.69.210.39) no dnsmasq.conf."
+if ! grep -qE "host-record=joaju\.lumen\.pink,100\.69\.210\.39,fd7a:115c:a1e0::b432:d227" "$OBIONE_DNSMASQ"; then
+    echo "FALHA: joaju.lumen.pink não aponta para o IPv4 e IPv6 do obizero no dnsmasq.conf."
     FAILED=1
 else
-    echo "OK: joaju.lumen.pink aponta para o obizero no dnsmasq."
+    echo "OK: joaju.lumen.pink aponta para o obizero (IPv4 e IPv6) no dnsmasq."
 fi
 
 if command -v docker >/dev/null 2>&1; then
