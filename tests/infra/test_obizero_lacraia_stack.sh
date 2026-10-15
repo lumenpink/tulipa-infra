@@ -46,10 +46,25 @@ else
         echo "OK: Volumes de dados e cache declarados no compose."
     fi
 
-    # 4. Validar integração à rede public_net
+    # 4. Validar integração à rede public_net e variáveis
     if ! grep -q "public_net:" "$LACRAIA_COMPOSE"; then
         echo "FALHA: Rede public_net ausente no compose da Lacraia."
         FAILED=1
+    fi
+
+    if ! grep -q "LACRAIA_DB_PATH" "$LACRAIA_COMPOSE" || ! grep -q "LASTFM_API_KEY" "$LACRAIA_COMPOSE"; then
+        echo "FALHA: Variáveis de ambiente da Lacraia incompletas no compose."
+        FAILED=1
+    fi
+
+    # Mutante: validar sintaxe via docker compose config
+    if command -v docker >/dev/null 2>&1; then
+        if docker compose -f "$LACRAIA_COMPOSE" config >/dev/null 2>&1; then
+            echo "OK: Sintaxe do compose.yml da Lacraia validada com 'docker compose config'."
+        else
+            echo "FALHA: docker compose config falhou ao validar $LACRAIA_COMPOSE."
+            FAILED=1
+        fi
     fi
 fi
 
@@ -79,7 +94,7 @@ if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
     exit 1
 fi
 
-if ! grep -qE "lacraia\.\{\$DOMAIN:lohn\.in\}" "$OBIZERO_CADDYFILE"; then
+if ! grep -qF "lacraia.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
     echo "FALHA: Bloco lacraia.{\$DOMAIN:lohn.in} ausente no Caddyfile do obizero."
     FAILED=1
 else
@@ -91,17 +106,26 @@ if ! grep -q "reverse_proxy lacraia:2011" "$OBIZERO_CADDYFILE"; then
     FAILED=1
 fi
 
-if awk '/lacraia/{flag=1} flag; /}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+if awk '/lacraia/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
     echo "OK: Restrição 'import vpn_only' configurada para a rota da Lacraia."
 else
     echo "FALHA: Rota da Lacraia deve conter 'import vpn_only'."
     FAILED=1
 fi
 
+if command -v docker >/dev/null 2>&1; then
+    if docker run --rm -e CF_TOKEN=0000000000000000000000000000000000000000 -v "$OBIZERO_CADDYFILE:/etc/caddy/Caddyfile" caddy:custom-cloudflare caddy adapt --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+        echo "OK: Sintaxe do Caddyfile do obizero validada via 'caddy adapt'."
+    else
+        echo "FALHA: caddy adapt falhou para $OBIZERO_CADDYFILE."
+        FAILED=1
+    fi
+fi
+
 if [[ $FAILED -eq 1 ]]; then
-    echo "==> STATUS: RED (Falhas detectadas conforme esperado antes da implementação)"
+    echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as asserções passaram com sucesso)"
+echo "==> STATUS: GREEN (Todas as asserções e validações de mutação passaram com sucesso)"
 exit 0
