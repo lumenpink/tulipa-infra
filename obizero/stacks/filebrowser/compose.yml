@@ -1,3 +1,6 @@
+# ==============================================================================
+# FILEBROWSER - GERENCIADOR WEB DE ARQUIVOS (obizero)
+# ==============================================================================
 services:
   filebrowser:
     image: filebrowser/filebrowser:latest
