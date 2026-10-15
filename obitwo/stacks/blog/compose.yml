@@ -30,6 +30,7 @@ services:
     volumes:
       - ./data/app:/app
       - ./content:/content
+    # Sobrescrita do healthcheck HTTP da imagem base: valida processo ativo do cron
     healthcheck:
       test: [ "CMD-SHELL", "pgrep -f cron > /dev/null || exit 1" ]
       interval: 30s
