@@ -1,0 +1,33 @@
+services:
+  forgejo:
+    image: code.forgejo.org/forgejo/forgejo:10.0.1
+    container_name: forgejo
+    restart: unless-stopped
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    networks:
+      - internal_net
+      - public_net
+    ports:
+      - "3030:3000"
+      - "2222:22"
+    volumes:
+      - type: bind
+        source: /media/hd2/forgejo
+        target: /mnt/hd/forgejo
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /media/hd2/forgejo/custom
+        target: /data/gitea
+        bind:
+          create_host_path: false
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+networks:
+  internal_net:
+    external: true
+  public_net:
+    external: true
