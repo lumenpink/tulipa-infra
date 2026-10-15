@@ -11,16 +11,3 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-
-  terminal:
-    image: wettyoss/wetty:latest
-    container_name: web-terminal
-    restart: unless-stopped
-    ports:
-      - "3002:3000"
-    environment:
-      - SSHHOST=host.docker.internal
-      - SSHPORT=22
-      - SSHUSER=lumen
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
