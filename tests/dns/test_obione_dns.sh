@@ -56,14 +56,26 @@ assert_regex "$DNS_COMPOSE" '\[fd7a:115c:a1e0::a934:6f2c\]:53:53/udp' "Porta 53/
 assert_regex "$DNS_COMPOSE" '\[fd7a:115c:a1e0::a934:6f2c\]:53:53/tcp' "Porta 53/tcp exposta em IPv6 da Tailscale"
 
 echo "==> [TEST] Verificando diretivas wildcard no dnsmasq.conf..."
-assert_regex "$DNS_CONF" '^address=/\.lohn\.in/100\.69\.210\.39' "Wildcard .lohn.in para IPv4 do obizero"
-assert_regex "$DNS_CONF" '^address=/\.lohn\.in/fd7a:115c:a1e0::b432:d227' "Wildcard .lohn.in para IPv6 do obizero"
+assert_regex "$DNS_CONF" '^address=/\.lohn\.in/100\.69\.210\.39$' "Wildcard .lohn.in estritamente para IPv4 do obizero"
+assert_regex "$DNS_CONF" '^address=/\.lohn\.in/fd7a:115c:a1e0::b432:d227$' "Wildcard .lohn.in estritamente para IPv6 do obizero"
 
 echo "==> [TEST] Verificando exceções de maior precedência no dnsmasq.conf..."
-assert_regex "$DNS_CONF" '^host-record=dockge\.lohn\.in,100\.124\.111\.43,fd7a:115c:a1e0::a934:6f2c' "Exceção dockge.lohn.in no obione preservada"
+assert_regex "$DNS_CONF" '^host-record=dockge\.lohn\.in,100\.124\.111\.43,fd7a:115c:a1e0::a934:6f2c$' "Exceção dockge.lohn.in no obione preservada"
+
+echo "==> [TEST] Verificando upstreams de DNS público..."
+assert_regex "$DNS_CONF" '^server=1\.1\.1\.1$' "Upstream Cloudflare primário ativo"
+assert_regex "$DNS_CONF" '^server=8\.8\.8\.8$' "Upstream Google secundário ativo"
 
 echo "==> [TEST] Verificando saneamento do Caddyfile no obione..."
 assert_not_regex "$CADDYFILE" '\*\.\{\$DOMAIN:lohn\.in\}' "Bloco wildcard inválido ausente do Caddyfile"
+
+echo "==> [TEST] Validando sintaxe da configuração do dnsmasq via container..."
+if docker run --rm -v "$DNS_CONF:/etc/dnsmasq.conf:ro" strm/dnsmasq:latest --test 2>&1 | grep -q 'syntax check OK'; then
+    echo "  [OK] Sintaxe do dnsmasq validada com sucesso pelo binário oficial"
+else
+    echo "  [ERRO] Validação sintática do dnsmasq falhou"
+    ERRORS=$((ERRORS + 1))
+fi
 
 echo "=============================================================================="
 if [ "$ERRORS" -gt 0 ]; then
