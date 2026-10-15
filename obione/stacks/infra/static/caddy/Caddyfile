@@ -12,6 +12,21 @@
 	}
 }
 
+# Servidor de status estático genérico e minimalista
+:80 {
+	root * /usr/share/caddy
+	file_server
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "interest-cohort=()"
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'"
+	}
+}
+
 # Endpoint para emissão e renovação ACME do Hostname MX
 mx.2lp.in {
 	respond "OK" 200
