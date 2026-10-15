@@ -30,6 +30,12 @@ services:
     volumes:
       - ./data/app:/app
       - ./content:/content
+    healthcheck:
+      test: [ "CMD-SHELL", "pgrep -f cron > /dev/null || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - public_net
 

@@ -34,15 +34,16 @@ assert_regex "$COMPOSE_FILE" '^[[:space:]]*cron:' "Serviço cron declarado"
 assert_regex "$COMPOSE_FILE" 'container_name:[[:space:]]*indieinabox_cron' "Container indieinabox_cron declarado"
 
 echo "==> [TEST] Verificando sobrescrita de healthcheck para o cron..."
-# Extrai o bloco do serviço cron e verifica a presença da seção healthcheck e do comando pgrep
-if awk '/^[[:space:]]*cron:/,/^[[:space:]]*[a-zA-Z0-9_-]+:/' "$COMPOSE_FILE" | grep -Eq '^[[:space:]]*healthcheck:'; then
+CRON_BLOCK="$(awk '/^[[:space:]]{2}cron:/{flag=1; next} /^[[:space:]]{2}[a-zA-Z0-9_-]+:/{flag=0} flag' "$COMPOSE_FILE")"
+
+if echo "$CRON_BLOCK" | grep -Eq '^[[:space:]]*healthcheck:'; then
     echo "  [OK] Seção healthcheck presente no serviço cron"
 else
     echo "  [ERRO] Seção healthcheck ausente no serviço cron em $COMPOSE_FILE"
     ERRORS=$((ERRORS + 1))
 fi
 
-if awk '/^[[:space:]]*cron:/,/^[[:space:]]*[a-zA-Z0-9_-]+:/' "$COMPOSE_FILE" | grep -Eq 'pgrep -f cron'; then
+if echo "$CRON_BLOCK" | grep -Eq 'pgrep -f cron'; then
     echo "  [OK] Healthcheck configurado com comando nativo pgrep -f cron"
 else
     echo "  [ERRO] Comando pgrep -f cron ausente no healthcheck do cron"
