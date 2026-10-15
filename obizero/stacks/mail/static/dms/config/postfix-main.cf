@@ -21,3 +21,7 @@ mynetworks = 127.0.0.0/8, [::1]/128, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/1
 
 # Exige autenticação SASL para qualquer relay externo (Zero Trust: bloqueia envio não-autenticado mesmo da LAN/Docker/Tailscale)
 smtpd_relay_restrictions = permit_sasl_authenticated, reject_unauth_destination
+
+# Limite de tamanho de mensagens e anexos (100 MB)
+message_size_limit = 104857600
+mailbox_size_limit = 0

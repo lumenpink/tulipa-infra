@@ -34,8 +34,9 @@ queue_run_delay = 300s
 minimal_backoff_time = 300s
 maximal_backoff_time = 1800s
 
-# Limite de tamanho de mensagens (50 MB)
-message_size_limit = 52428800
+# Limite de tamanho de mensagens (100 MB)
+message_size_limit = 104857600
+mailbox_size_limit = 0
 
 # TLS Oportunista
 smtpd_tls_security_level = may

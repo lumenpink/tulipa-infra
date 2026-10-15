@@ -24,3 +24,10 @@ language en {
 fts flatcurve {
   substring_search = yes
 }
+
+# ==============================================================================
+# QUOTA & MESSAGE SIZE CONFIGURATION (100 MB)
+# ==============================================================================
+plugin {
+  quota_max_mail_size = 100M
+}
