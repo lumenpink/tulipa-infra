@@ -7,6 +7,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (forgejo) modularizar stack e roteamento de borda com resiliencia (closes #13)
   - (obione) criar pagina generica de status com protecao por obscuridade (closes #10)
   - (mail-relay) implementar suporte autocontido a TLS no Postfix do obione via Caddy Edge (closes #5)
   - (dns) implementar split-horizon com wildcard e ipv6 no obione (closes #7)
