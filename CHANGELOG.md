@@ -33,6 +33,7 @@
   - (storage) migrar servidor WebDAV do bytemark para SFTPGo
 
 ### Bug Fixes
+  - (blog) corrigir healthcheck do container indieinabox_cron no obitwo (closes #12)
   - (home) remove auth_oidc YAML block — migrado para UI do HA
   - (home) remove deprecated http: YAML block from configuration.yaml
   - (mail-relay) restringir envsubst para preservar variaveis internas postfix (#3)
