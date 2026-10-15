@@ -6,6 +6,8 @@ services:
     ports:
       - "${TAILSCALE_IP:-100.124.111.43}:53:53/udp"
       - "${TAILSCALE_IP:-100.124.111.43}:53:53/tcp"
+      - "[fd7a:115c:a1e0::a934:6f2c]:53:53/udp"
+      - "[fd7a:115c:a1e0::a934:6f2c]:53:53/tcp"
     volumes:
       - ./static/dnsmasq.conf:/etc/dnsmasq.conf:ro
     cap_add:

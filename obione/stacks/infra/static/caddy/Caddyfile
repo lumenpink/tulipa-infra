@@ -18,13 +18,3 @@ dockge.{$DOMAIN:lohn.in} {
     encode zstd gzip
     reverse_proxy dockge:5001
 }
-
-# Demais serviços -> Encaminhados via VPN para o Caddy do Obizero
-*.{$DOMAIN:lohn.in}, {$DOMAIN:lohn.in} {
-    reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:80 {
-        header_up Host {host}
-        header_up X-Real-IP {remote_host}
-        header_up X-Forwarded-For {remote_host}
-        header_up X-Forwarded-Proto {scheme}
-    }
-}
