@@ -32,12 +32,13 @@ else
         FAILED=1
     fi
 
-    # 3. Validar resiliência com create_host_path: false
-    if ! grep -q "create_host_path:\s*false" "$FORGEJO_COMPOSE"; then
-        echo "FALHA: Diretiva 'create_host_path: false' ausente no compose do Forgejo."
+    # 3. Validar resiliência com create_host_path: false para ambos os mounts em /media/hd2
+    HD_MOUNTS_COUNT=$(grep -c "create_host_path:\s*false" "$FORGEJO_COMPOSE" || true)
+    if [[ "$HD_MOUNTS_COUNT" -lt 2 ]]; then
+        echo "FALHA: Esperado ao menos 2 diretivas 'create_host_path: false' para os mounts de hd2, encontrado $HD_MOUNTS_COUNT."
         FAILED=1
     else
-        echo "OK: Diretiva 'create_host_path: false' presente para proteção de desconexão de HD."
+        echo "OK: Diretiva 'create_host_path: false' presente para proteção de desconexão de HD ($HD_MOUNTS_COUNT mounts protegidos)."
     fi
 
     # 4. Validar portas e redes
@@ -49,6 +50,16 @@ else
     if ! grep -q "internal_net:" "$FORGEJO_COMPOSE" || ! grep -q "public_net:" "$FORGEJO_COMPOSE"; then
         echo "FALHA: Redes internal_net ou public_net ausentes no compose."
         FAILED=1
+    fi
+
+    # Mutante: validar sintaxe oficial do compose
+    if command -v docker >/dev/null 2>&1; then
+        if docker compose -f "$FORGEJO_COMPOSE" config >/dev/null 2>&1; then
+            echo "OK: Sintaxe do compose.yml do Forgejo validada com 'docker compose config'."
+        else
+            echo "FALHA: docker compose config falhou ao validar $FORGEJO_COMPOSE."
+            FAILED=1
+        fi
     fi
 fi
 
@@ -68,6 +79,23 @@ else
         echo "FALHA: Diretiva 'reverse_proxy forgejo:3000' ausente no Caddyfile do obizero."
         FAILED=1
     fi
+
+    # Mutante: garantir que git.2lp.in NÃO possui restrição 'import vpn_only'
+    if sed -n '/git\.2lp\.in/,/}/p' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+        echo "FALHA: git.2lp.in no obizero não deve conter 'import vpn_only' para permitir acesso público."
+        FAILED=1
+    else
+        echo "OK: git.2lp.in configurado sem restrição vpn_only para permitir acesso público."
+    fi
+
+    if command -v docker >/dev/null 2>&1; then
+        if docker run --rm -e CF_TOKEN=0000000000000000000000000000000000000000 -v "$OBIZERO_CADDYFILE:/etc/caddy/Caddyfile" caddy:custom-cloudflare caddy adapt --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+            echo "OK: Sintaxe do Caddyfile do obizero validada via 'caddy adapt'."
+        else
+            echo "FALHA: caddy adapt falhou para $OBIZERO_CADDYFILE."
+            FAILED=1
+        fi
+    fi
 fi
 
 # 6. Validar Caddyfile do Obione (Proxy Edge Público)
@@ -86,6 +114,15 @@ else
         echo "FALHA: reverse_proxy para IP Tailscale do obizero ausente no obione."
         FAILED=1
     fi
+
+    if command -v docker >/dev/null 2>&1; then
+        if docker run --rm -v "$OBIONE_CADDYFILE:/etc/caddy/Caddyfile" caddy:alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+            echo "OK: Sintaxe do Caddyfile do obione validada via 'caddy validate'."
+        else
+            echo "FALHA: caddy validate falhou para $OBIONE_CADDYFILE."
+            FAILED=1
+        fi
+    fi
 fi
 
 # 7. Validar Split-Horizon DNS
@@ -99,12 +136,28 @@ else
     else
         echo "OK: Resolução interna de git.2lp.in configurada no dnsmasq."
     fi
+
+    if ! grep -qE "host-record=git\.lumen\.pink,100\.69\.210\.39" "$DNSMASQ_CONF"; then
+        echo "FALHA: Registro host-record para git.lumen.pink ausente em dnsmasq.conf."
+        FAILED=1
+    else
+        echo "OK: Resolução interna de git.lumen.pink configurada no dnsmasq."
+    fi
+
+    if command -v docker >/dev/null 2>&1; then
+        if docker run --rm -v "$DNSMASQ_CONF:/etc/dnsmasq.conf:ro" strm/dnsmasq:latest --test 2>&1 | grep -q 'syntax check OK'; then
+            echo "OK: Sintaxe do dnsmasq.conf validada via container oficial."
+        else
+            echo "FALHA: Validação sintática do dnsmasq falhou."
+            FAILED=1
+        fi
+    fi
 fi
 
 if [[ $FAILED -eq 1 ]]; then
-    echo "==> STATUS: RED (Falhas detectadas conforme esperado antes da implementação)"
+    echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as verificações passaram com sucesso)"
+echo "==> STATUS: GREEN (Todas as verificações e validações de mutação passaram com sucesso)"
 exit 0
