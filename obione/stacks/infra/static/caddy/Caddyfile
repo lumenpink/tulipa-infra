@@ -1,19 +1,18 @@
 # Caddyfile - obione Edge Reverse Proxy (Com Authelia SSO Global via VPN)
-
 {
-    email admin@{$DOMAIN:lohn.in}
-    admin off
+	email admin@{$DOMAIN:lohn.in}
+	admin off
 }
 
 # Snippet reutilizável para Forward Auth do Authelia via VPN com injeção de cabeçalhos SSO
 (authelia_global) {
-    forward_auth {$BAQUARA_VPN_IP:100.64.0.10}:9091 {
-        uri /api/verify?type=authorization
-        copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
-    }
+	forward_auth {$BAQUARA_VPN_IP:100.64.0.10}:9091 {
+		uri /api/verify?type=authorization
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
 }
 
 # Endpoint para emissão e renovação ACME do Hostname MX
 mx.2lp.in {
-    respond "OK" 200
+	respond "OK" 200
 }
