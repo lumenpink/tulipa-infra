@@ -28,8 +28,8 @@ smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
 smtpd_banner = $myhostname ESMTP
 
 # Resiliência de Fila (Store-and-Forward se obizero estiver offline)
-maximal_queue_lifetime = 5d
-bounce_queue_lifetime = 5d
+maximal_queue_lifetime = 0
+bounce_queue_lifetime = 0
 queue_run_delay = 300s
 minimal_backoff_time = 300s
 maximal_backoff_time = 1800s
@@ -38,10 +38,16 @@ maximal_backoff_time = 1800s
 message_size_limit = 104857600
 mailbox_size_limit = 0
 
-# TLS Oportunista
+# TLS Oportunista (Inbound & Outbound)
 smtpd_tls_security_level = may
 smtp_tls_security_level = may
+smtpd_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtpd_tls_mandatory_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtpd_tls_ciphers = medium
+smtpd_tls_loglevel = 1
 smtpd_tls_received_header = yes
+smtpd_tls_cert_file = /etc/postfix/certs/mx.2lp.in.crt
+smtpd_tls_key_file = /etc/postfix/certs/mx.2lp.in.key
 
 # Desativação de recursos desnecessários
 biff = no

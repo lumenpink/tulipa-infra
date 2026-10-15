@@ -18,3 +18,8 @@ dockge.{$DOMAIN:lohn.in} {
     encode zstd gzip
     reverse_proxy dockge:5001
 }
+
+# Endpoint para emissão e renovação ACME do Hostname MX
+mx.2lp.in {
+    respond "OK" 200
+}

@@ -10,13 +10,14 @@ services:
       - "25:25"
     environment:
       - DOMAIN=${DOMAIN:-lohn.in}
-      - RELAY_HOSTNAME=${RELAY_HOSTNAME:-mail-relay.lohn.in}
+      - RELAY_HOSTNAME=${RELAY_HOSTNAME:-mx.2lp.in}
       - OBIZERO_TAILSCALE_IP=${OBIZERO_TAILSCALE_IP:-100.69.210.39}
       - OBIZERO_MAIL_PORT=${OBIZERO_MAIL_PORT:-25}
       - RELAY_DOMAINS=${RELAY_DOMAINS}
     volumes:
       - ./data/spool:/var/spool/postfix
       - ./data/mail_log:/var/log
+      - ../infra/data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mx.2lp.in:/etc/postfix/certs:ro
     networks:
       - public_net
 
