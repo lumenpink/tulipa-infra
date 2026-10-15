@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (mail-relay) implementar suporte autocontido a TLS no Postfix do obione via Caddy Edge (closes #5)
   - (dns) implementar split-horizon com wildcard e ipv6 no obione (closes #7)
   - (mail) elevar limite de tamanho de e-mails para 100MB no Postfix e Dovecot (closes #6)
   - (media) add mangarr.lohn.in alias and update media landing page with Komga and Mangarr
