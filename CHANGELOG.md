@@ -3,10 +3,12 @@
 ## [Unreleased]
 
 ### Removed
+  - (joaju) descomissionar instancia do joaju na borda (obitwo) e rota do caddy (ref #16)
   - (obione) remover servico dockge e rotas associadas do obione (closes #9)
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (joaju) reconciliar e consolidar joaju e kroki no obizero com rota vpn_only (closes #16) (ref #15)
   - (lacraia) modularizar stack e adicionar rota no caddy (closes #14)
   - (forgejo) modularizar stack e roteamento de borda com resiliencia (closes #13)
   - (obione) criar pagina generica de status com protecao por obscuridade (closes #10)
