@@ -50,6 +50,36 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+if echo "$CRON_BLOCK" | grep -Eq 'interval:[[:space:]]*[0-9]+s'; then
+    echo "  [OK] Intervalo de healthcheck declarado"
+else
+    echo "  [ERRO] Intervalo de healthcheck ausente ou inválido no cron"
+    ERRORS=$((ERRORS + 1))
+fi
+
+if echo "$CRON_BLOCK" | grep -Eq 'retries:[[:space:]]*[0-9]+'; then
+    echo "  [OK] Número de tentativas (retries) declarado"
+else
+    echo "  [ERRO] Número de retries ausente no cron"
+    ERRORS=$((ERRORS + 1))
+fi
+
+echo "==> [TEST] Verificando dependências do serviço web..."
+if grep -A 2 'depends_on:' "$COMPOSE_FILE" | grep -Eq -- '- cron'; then
+    echo "  [OK] Serviço web depende do serviço cron"
+else
+    echo "  [ERRO] Dependência do serviço cron ausente em $COMPOSE_FILE"
+    ERRORS=$((ERRORS + 1))
+fi
+
+echo "==> [TEST] Validando sintaxe da composição com docker compose config..."
+if docker compose -f "$COMPOSE_FILE" config --quiet 2>&1; then
+    echo "  [OK] Sintaxe do compose válida segundo a engine Docker"
+else
+    echo "  [ERRO] Falha de validação estrutural do compose"
+    ERRORS=$((ERRORS + 1))
+fi
+
 echo "=============================================================================="
 if [ "$ERRORS" -gt 0 ]; then
     echo "RESULTADO: $ERRORS erro(s) encontrado(s). Teste FALHOU (RED)."
