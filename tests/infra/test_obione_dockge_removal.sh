@@ -34,7 +34,15 @@ else
     echo "OK: Imagem 'louislam/dockge' ausente de compose.yml."
 fi
 
-# 3. Validar que caddy_edge permanece íntegro
+# Mutante: porta 5001 não pode constar em nenhum lugar do compose nem do Caddyfile
+if grep -q "5001" "$COMPOSE_FILE"; then
+    echo "FALHA: Porta 5001 ainda referenciada em $COMPOSE_FILE."
+    FAILED=1
+else
+    echo "OK: Porta 5001 ausente de compose.yml."
+fi
+
+# 3. Validar que caddy_edge permanece íntegro e sintaxe compose é válida
 if ! grep -qE "^\s*caddy_edge:" "$COMPOSE_FILE"; then
     echo "FALHA: Serviço 'caddy_edge' não encontrado em $COMPOSE_FILE."
     FAILED=1
@@ -49,13 +57,36 @@ else
     echo "OK: Portas 80 e 443 configuradas em caddy_edge."
 fi
 
-# 4. Validar que a rota do dockge foi removida do Caddyfile
+if command -v docker >/dev/null 2>&1; then
+    if docker compose -f "$COMPOSE_FILE" config >/dev/null 2>&1; then
+        echo "OK: Sintaxe do compose.yml validada com 'docker compose config'."
+    else
+        echo "FALHA: docker compose config falhou ao validar $COMPOSE_FILE."
+        FAILED=1
+    fi
+fi
+
+# 4. Validar que a rota do dockge foi removida do Caddyfile e sintaxe do Caddyfile é válida
 if [[ -f "$CADDYFILE" ]]; then
     if grep -q "reverse_proxy dockge:5001" "$CADDYFILE" || grep -qE "dockge\.\{\$DOMAIN" "$CADDYFILE"; then
         echo "FALHA: Rota reverse_proxy do dockge ainda está presente em $CADDYFILE."
         FAILED=1
     else
         echo "OK: Rota do dockge ausente do Caddyfile."
+    fi
+
+    if grep -q "5001" "$CADDYFILE"; then
+        echo "FALHA: Porta 5001 ainda referenciada no Caddyfile."
+        FAILED=1
+    fi
+
+    if command -v docker >/dev/null 2>&1; then
+        if docker run --rm -v "$CADDYFILE:/etc/caddy/Caddyfile" caddy:alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+            echo "OK: Sintaxe do Caddyfile validada com sucesso via 'caddy validate'."
+        else
+            echo "FALHA: caddy validate falhou para $CADDYFILE."
+            FAILED=1
+        fi
     fi
 else
     echo "ERRO: Caddyfile não encontrado em $CADDYFILE."
@@ -76,9 +107,9 @@ else
 fi
 
 if [[ $FAILED -eq 1 ]]; then
-    echo "==> STATUS: RED (Falhas detectadas conforme esperado antes da implementação)"
+    echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as verificações passaram com sucesso)"
+echo "==> STATUS: GREEN (Todas as verificações e validações de mutação passaram com sucesso)"
 exit 0
