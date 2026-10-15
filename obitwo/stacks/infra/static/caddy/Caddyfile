@@ -4,32 +4,30 @@
 # Gerencia certificados SSL/TLS automáticos (Let's Encrypt / ZeroSSL)
 # e roteia o tráfego HTTP/HTTPS para as stacks internas conectadas na public_net.
 # ==============================================================================
-
 {
-    email admin@{$DOMAIN:lohn.in}
-    admin off
+	email admin@{$DOMAIN:lohn.in}
+	admin off
 }
 
 # Domínio Principal (Web / IndieInABox Blog)
 {$APP_DOMAIN:lohn.in} {
-    encode zstd gzip
-    reverse_proxy indieinabox_web:80
+	encode zstd gzip
+	reverse_proxy indieinabox_web:80
 }
 
 # Domínio do Fuxico (File Vault & URL Shortener)
 {$FUXICO_DOMAIN:fuxico.lohn.in} {
-    encode zstd gzip
+	encode zstd gzip
 
-    request_body {
-        max_size 512MB
-    }
+	request_body {
+		max_size 512MB
+	}
 
-    reverse_proxy fuxico:8080
+	reverse_proxy fuxico:8080
 }
-
 
 # Dockge (Gerenciador Visual de Stacks)
 dockge.{$DOMAIN:lohn.in} {
-    encode zstd gzip
-    reverse_proxy dockge:5001
+	encode zstd gzip
+	reverse_proxy dockge:5001
 }
