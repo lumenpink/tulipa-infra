@@ -98,6 +98,17 @@ else
 fi
 rm -f "$MUTANT_SCRIPT_2"
 
+# Mutante 3: Omissão de pull_requests: true no script
+MUTANT_SCRIPT_3=$(mktemp)
+sed 's/"pull_requests": true/"pull_requests": false/' "$MIGRATE_SCRIPT" > "$MUTANT_SCRIPT_3"
+if grep -q '"pull_requests": false' "$MUTANT_SCRIPT_3"; then
+    echo "OK: Mutante 3 (omissão de pull requests na migração) detectável."
+else
+    echo "FALHA: Mutante 3 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_SCRIPT_3"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
