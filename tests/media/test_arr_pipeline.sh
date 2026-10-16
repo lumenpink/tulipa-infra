@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # TESTE: Restabelecimento e Alinhamento do Pipeline Arr no Obizero (#18)
+#
+# Topologia auditada:
+# - Radarr: Porta 7878, bind /media/hd1/mediacenter_data -> /data (hardlinks)
+# - Sonarr: Porta 8989, bind /media/hd1/mediacenter_data -> /data (hardlinks)
+# - Prowlarr: Porta 9696, indexação centralizada
+# - Jellyseerr: Porta 5055, portal de requisições de mídia
+# - Flaresolverr: Porta 8191, bypass de desafios Cloudflare
+# Rede: media_net (comunicação direta inter-container)
+# Proxy Reverso: Caddy no obizero com VPN Tailscale e Authelia SSO
 # ==============================================================================
 set -euo pipefail
 
