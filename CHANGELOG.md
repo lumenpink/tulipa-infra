@@ -8,6 +8,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (ai) redefinir stack de ia, gateway de rotas predefinidas e biometria (closes #22)
   - (joaju) reconciliar e consolidar joaju e kroki no obizero com rota vpn_only (closes #16) (ref #15)
   - (lacraia) modularizar stack e adicionar rota no caddy (closes #14)
   - (forgejo) modularizar stack e roteamento de borda com resiliencia (closes #13)
