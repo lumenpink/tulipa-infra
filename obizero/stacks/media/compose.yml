@@ -154,7 +154,11 @@ services:
       - "992"
     volumes:
       - ./config/unmanic:/config
-      - /media/hd1/mediacenter_data/media:/library
+      - type: bind
+        source: /media/hd1/mediacenter_data/media
+        target: /library
+        bind:
+          create_host_path: false
       - /tmp/unmanic:/tmp/unmanic
     ports:
       - 8888:8888

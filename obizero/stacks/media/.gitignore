@@ -1,0 +1,4 @@
+# Configurações de runtime das aplicações de mídia
+config/
+data/
+.env
