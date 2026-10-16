@@ -68,12 +68,35 @@ else
         echo "OK: Bind do Jellyfin protegido contra desconexão de HD."
     fi
 
+    if ! grep -q "992" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Grupo de renderização 992 ausente no Jellyfin."
+        FAILED=1
+    fi
+
+    if ! grep -q "WEBUI_PORT=8181" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Variável WEBUI_PORT=8181 ausente no qBittorrent."
+        FAILED=1
+    fi
+
+    if ! grep -qE "^\s*media_net:" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Rede media_net não declarada no compose."
+        FAILED=1
+    fi
+
     QBIT_BIND_PROTECTED=$(awk '/qbittorrent:/{flag=1} /prowlarr:/{flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
     if [[ "$QBIT_BIND_PROTECTED" -lt 1 ]]; then
         echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do qBittorrent."
         FAILED=1
     else
         echo "OK: Bind do qBittorrent protegido contra desconexão de HD."
+    fi
+
+    UNMANIC_BIND_PROTECTED=$(awk '/unmanic:/{flag=1} /komga:/{flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
+    if [[ "$UNMANIC_BIND_PROTECTED" -lt 1 ]]; then
+        echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do Unmanic."
+        FAILED=1
+    else
+        echo "OK: Bind do Unmanic protegido contra desconexão de HD."
     fi
 
     # Mutante: validar sintaxe via docker compose config
