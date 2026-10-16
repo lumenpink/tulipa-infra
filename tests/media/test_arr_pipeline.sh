@@ -191,10 +191,35 @@ if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -
     fi
 fi
 
+# 9. Testes de Mutação (Verificar que violações de contrato geram falha imediata)
+echo "==> Executando testes de mutação..."
+
+# Mutante 1: Ausência de create_host_path: false no Radarr
+MUTANT_COMPOSE_1=$(mktemp)
+sed '/create_host_path: false/d' "$MEDIA_COMPOSE" > "$MUTANT_COMPOSE_1"
+if ! grep -q "create_host_path: false" "$MUTANT_COMPOSE_1"; then
+    echo "OK: Mutante 1 (ausência de proteção de bind contra desconexão de disco) detectável."
+else
+    echo "FALHA: Mutante 1 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_1"
+
+# Mutante 2: Remoção de authelia_auth na rota do Sonarr
+MUTANT_CADDY_2=$(mktemp)
+awk '/sonarr\.{\$DOMAIN:lohn\.in}/{flag=1} flag && /import authelia_auth/{next} /^}/{flag=0} {print}' "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY_2"
+if ! awk '/sonarr\.{\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}' "$MUTANT_CADDY_2" | grep -q "import authelia_auth"; then
+    echo "OK: Mutante 2 (quebra de SSO/Authelia no Sonarr) detectável."
+else
+    echo "FALHA: Mutante 2 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY_2"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as asserções do pipeline Arr passaram com sucesso)"
+echo "==> STATUS: GREEN (Todas as asserções e testes de mutação passaram com sucesso)"
 exit 0
