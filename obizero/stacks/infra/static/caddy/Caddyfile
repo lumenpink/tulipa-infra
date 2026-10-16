@@ -199,3 +199,16 @@ joaju.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy joaju:3000
 }
+
+# Mocambo Sovereign Storage & WebDAV
+vault.{$DOMAIN:lohn.in} {
+	@public_share path /s/*
+	handle @public_share {
+		reverse_proxy mocambo:8080
+	}
+
+	handle {
+		import vpn_only
+		reverse_proxy mocambo:8080
+	}
+}
