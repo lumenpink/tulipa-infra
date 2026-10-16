@@ -1,7 +1,7 @@
 # Especificação Técnica: Restabelecimento e Alinhamento do Pipeline Arr no Obizero
 
 - **Ticket**: [#18](https://github.com/lumenpink/baquara/issues/18)
-- **Status**: Em Desenvolvimento
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -103,9 +103,10 @@ prowlarr.{$DOMAIN:lohn.in} {
 ---
 
 ## 3. Critérios de Verificação Automatizada (Testes)
-- [ ] O arquivo `obizero/stacks/media/compose.yml` deve declarar os 5 serviços: `radarr`, `sonarr`, `prowlarr`, `jellyseerr`, `flaresolverr`.
-- [ ] As portas expostas devem corresponder a `7878` (radarr), `8989` (sonarr), `9696` (prowlarr), `5055` (jellyseerr) e `8191` (flaresolverr).
-- [ ] Os binds de dados em `radarr` e `sonarr` devem usar a diretiva de proteção `create_host_path: false`.
-- [ ] Todos os 5 serviços devem estar vinculados à rede `media_net`.
-- [ ] As rotas reversas do Caddyfile devem estar declaradas para `seerr`, `radarr`, `sonarr` e `prowlarr` com suas devidas restrições de segurança (`vpn_only` e `authelia_auth`).
-- [ ] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
+- [x] O arquivo `obizero/stacks/media/compose.yml` deve declarar os 5 serviços: `radarr`, `sonarr`, `prowlarr`, `jellyseerr`, `flaresolverr`.
+- [x] As portas expostas devem corresponder a `7878` (radarr), `8989` (sonarr), `9696` (prowlarr), `5055` (jellyseerr) e `8191` (flaresolverr).
+- [x] Os binds de dados em `radarr` e `sonarr` devem usar a diretiva de proteção `create_host_path: false`.
+- [x] Todos os 5 serviços devem estar vinculados à rede `media_net`.
+- [x] As rotas reversas do Caddyfile devem estar declaradas para `seerr`, `radarr`, `sonarr` e `prowlarr` com suas devidas restrições de segurança (`vpn_only` e `authelia_auth`).
+- [x] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
+- [x] Testes de mutação rejeitando ausência de binds protegidos e falhas de autenticação SSO devem ser validados.
