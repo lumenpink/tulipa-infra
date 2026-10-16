@@ -104,6 +104,17 @@ else
 fi
 rm -f "$MUTANT_SPEC_3"
 
+# Mutante 4: Omissão do domínio apps/
+MUTANT_SPEC_4=$(mktemp)
+grep -v "apps/" "$SPEC_FILE" > "$MUTANT_SPEC_4"
+if ! grep -qF "apps/" "$MUTANT_SPEC_4"; then
+    echo "OK: Mutante 4 (omissão do domínio apps/) detectável."
+else
+    echo "FALHA: Mutante 4 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_SPEC_4"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
