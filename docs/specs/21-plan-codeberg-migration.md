@@ -1,7 +1,7 @@
 # Especificação Técnica: Planejamento e Migração do Repositório para o Codeberg
 
 - **Ticket**: [#21](https://github.com/lumenpink/baquara/issues/21)
-- **Status**: Em Desenvolvimento
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -75,10 +75,10 @@ git push --set-upstream origin main
 ---
 
 ## 4. Critérios de Verificação Automatizada (Testes)
-- [ ] O script de migração `scripts/migrate_to_codeberg.sh` deve existir e ter permissão de execução.
-- [ ] O payload de migração deve conter obrigatoriamente `"private": true` para garantir confidencialidade.
-- [ ] O payload deve habilitar explicitamente `"issues": true` e `"pull_requests": true` para paridade de tickets.
-- [ ] O serviço de origem deve ser configurado como `"service": "github"`.
-- [ ] O repositório de destino deve ser formalmente nomeado como `baquara-infra`.
-- [ ] Testes de mutação rejeitando migrações públicas ou sem importação de tickets devem ser validados.
-- [ ] Conformidade Gosplan no `cccp check --strict`.
+- [x] O script de migração `scripts/migrate_to_codeberg.sh` deve existir e ter permissão de execução.
+- [x] O payload de migração deve conter obrigatoriamente `"private": true` para garantir confidencialidade.
+- [x] O payload deve habilitar explicitamente `"issues": true` e `"pull_requests": true` para paridade de tickets.
+- [x] O serviço de origem deve ser configurado como `"service": "github"`.
+- [x] O repositório de destino deve ser formalmente nomeado como `baquara-infra`.
+- [x] Testes de mutação rejeitando migrações públicas ou sem importação de tickets devem ser validados.
+- [x] Conformidade Gosplan no `cccp check --strict`.
