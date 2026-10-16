@@ -4,7 +4,8 @@
 set -euo pipefail
 
 echo "==> [Baquara AI] Garantindo modelos no Ollama..."
-docker exec ollama ollama pull qwen2.5-coder:3b
+docker exec ollama ollama pull llama3.2:3b
+docker exec ollama ollama pull moondream
 docker exec ollama ollama pull nomic-embed-text
 
 echo "==> [Baquara AI] Modelos instalados com sucesso na GPU:"

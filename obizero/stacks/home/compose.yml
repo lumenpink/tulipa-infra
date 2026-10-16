@@ -50,6 +50,16 @@ services:
       - ./data/paperless/data:/usr/src/paperless/data
       - ./data/paperless/media:/usr/src/paperless/media
 
+  compreface:
+    container_name: compreface
+    image: exadel/compreface:latest
+    restart: always
+    networks:
+      - internal_net
+      - public_net
+    volumes:
+      - ./data/compreface:/app/data
+
 networks:
   internal_net:
     external: true

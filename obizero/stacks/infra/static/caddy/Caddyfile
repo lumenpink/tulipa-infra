@@ -129,11 +129,45 @@ dav.{$DOMAIN:lohn.in} {
 	reverse_proxy webdav:8080
 }
 
-# Interface de IA (Open WebUI)
+# Gateway de IA Soberana (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
 ai.{$DOMAIN:lohn.in} {
 	import vpn_only
-	import authelia_auth
-	reverse_proxy baquara_ui:8080
+
+	# 1. Rotas de Texto e Modelos (Ollama na GPU GTX 1050)
+	handle /v1/chat/completions* {
+		reverse_proxy ollama:11434
+	}
+	handle /v1/models* {
+		reverse_proxy ollama:11434
+	}
+	handle /api/* {
+		reverse_proxy ollama:11434
+	}
+
+	# 2. Rota de Transcrição de Áudio (STT via Faster-Whisper / Wyoming)
+	handle /v1/audio/transcriptions* {
+		reverse_proxy aendub:9000
+	}
+
+	# 3. Rota de Síntese de Voz (TTS via Piper / Wyoming)
+	handle /v1/audio/speech* {
+		reverse_proxy nheengatu:10200
+	}
+
+	# 4. Rota de Biometria Vocal (Identificação de Locutor)
+	handle /v1/audio/identify-speaker* {
+		reverse_proxy voiceprint:8000
+	}
+
+	# 5. Rota de Reconhecimento Facial de Pessoas (CompreFace)
+	handle /v1/faces/* {
+		reverse_proxy compreface:8000
+	}
+
+	# Fallback padrão para API nativa do Ollama
+	handle {
+		reverse_proxy ollama:11434
+	}
 }
 
 # Home Assistant
