@@ -191,6 +191,17 @@ else
 fi
 rm -f "$MUTANT_CADDY_3"
 
+# Mutante 4: Remoção do grupo de renderização 992
+MUTANT_COMPOSE_4=$(mktemp)
+sed '/unmanic:/,/komga:/ { /992/d }' "$MEDIA_COMPOSE" > "$MUTANT_COMPOSE_4"
+if ! awk '/unmanic:/{flag=1} /komga:/{flag=0} flag' "$MUTANT_COMPOSE_4" | grep -q "992"; then
+    echo "OK: Mutante 4 (remoção do grupo 992 de renderização) detectável."
+else
+    echo "FALHA: Mutante 4 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_4"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
