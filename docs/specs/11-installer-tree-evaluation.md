@@ -1,7 +1,7 @@
 # Especificação Técnica: Avaliação da Árvore Canônica de Instaladores e Unificação do Setup
 
 - **Ticket**: [#11](https://github.com/lumenpink/baquara/issues/11)
-- **Status**: Em Desenvolvimento
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -99,9 +99,9 @@ installers/
 ---
 
 ## 5. Critérios de Aceitação e Verificação Automatizada
-- [ ] Mapeamento comparativo de duplicações documentado na especificação técnica.
-- [ ] Taxonomia modular em 4 domínios (`shared/`, `server/`, `client/`, `apps/`) formalizada.
-- [ ] Adoção do modelo de 3 trilhas (`common`, `debian`, `termux`) para o domínio `client/`.
-- [ ] Plano de resgate do `baquara-cleaner` e aposentadoria de `baquara-install` detalhado.
-- [ ] Criação de suíte de testes automatizada `tests/arch/test_installer_tree_evaluation.sh` para validar o contrato arquitetural.
-- [ ] Aprovação de 100% no Quality Gate GOST (`cccp check --strict`).
+- [x] Mapeamento comparativo de duplicações documentado na especificação técnica.
+- [x] Taxonomia modular em 4 domínios (`shared/`, `server/`, `client/`, `apps/`) formalizada.
+- [x] Adoção do modelo de 3 trilhas (`common`, `debian`, `termux`) para o domínio `client/`.
+- [x] Plano de resgate do `baquara-cleaner` e aposentadoria de `baquara-install` detalhado.
+- [x] Criação de suíte de testes automatizada `tests/arch/test_installer_tree_evaluation.sh` para validar o contrato arquitetural.
+- [x] Aprovação de 100% no Quality Gate GOST (`cccp check --strict`).
