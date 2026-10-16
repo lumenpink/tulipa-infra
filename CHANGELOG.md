@@ -40,6 +40,7 @@
   - (storage) migrar servidor WebDAV do bytemark para SFTPGo
 
 ### Bug Fixes
+  - (media) restabelecer pipeline de leitura e manga no obizero (closes #19)
   - (media) restabelecer e alinhar pipeline arr no obizero (closes #18)
   - (media) auditar e restabelecer jellyfin e qbittorrent no obizero (closes #17)
   - (blog) corrigir healthcheck do container indieinabox_cron no obitwo (closes #12)
