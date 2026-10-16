@@ -1,7 +1,7 @@
 # Especificação Técnica: Restabelecimento do Pipeline de Leitura e Mangás no Obizero
 
 - **Ticket**: [#19](https://github.com/lumenpink/baquara/issues/19)
-- **Status**: Em Desenvolvimento
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -71,10 +71,10 @@ mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in} {
 ---
 
 ## 3. Critérios de Verificação Automatizada (Testes)
-- [ ] O arquivo `obizero/stacks/media/compose.yml` deve declarar os serviços `komga` e `suwayomi`.
-- [ ] O serviço `komga` deve expor a porta `25600`, usar bind protegido com `create_host_path: false` e integrar à rede `media_net`.
-- [ ] O serviço `suwayomi` deve expor a porta `4567`, usar bind protegido com `create_host_path: false`, declarar integração com Flaresolverr e pertencer à rede `media_net`.
-- [ ] As pastas de configuração `./config/komga` e `./config/suwayomi` devem ter integridade de permissões.
-- [ ] O Caddyfile do `obizero` deve declarar rotas para `manga.{$DOMAIN:lohn.in}` e `mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in}` com proteção dupla (`vpn_only` e `authelia_auth`).
-- [ ] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
-- [ ] Testes de mutação rejeitando falta de autenticação Authelia ou falta de binds protegidos devem ser validados.
+- [x] O arquivo `obizero/stacks/media/compose.yml` deve declarar os serviços `komga` e `suwayomi`.
+- [x] O serviço `komga` deve expor a porta `25600`, usar bind protegido com `create_host_path: false` e integrar à rede `media_net`.
+- [x] O serviço `suwayomi` deve expor a porta `4567`, usar bind protegido com `create_host_path: false`, declarar integração com Flaresolverr e pertencer à rede `media_net`.
+- [x] As pastas de configuração `./config/komga` e `./config/suwayomi` devem ter integridade de permissões.
+- [x] O Caddyfile do `obizero` deve declarar rotas para `manga.{$DOMAIN:lohn.in}` e `mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in}` com proteção dupla (`vpn_only` e `authelia_auth`).
+- [x] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
+- [x] Testes de mutação rejeitando falta de autenticação Authelia ou falta de binds protegidos devem ser validados.
