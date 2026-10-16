@@ -222,7 +222,16 @@ else
     echo "FALHA: Mutante 2 falhou ao reproduzir mutação."
     FAILED=1
 fi
-rm -f "$MUTANT_CADDY_2"
+# Mutante 3: Ausência de create_host_path: false no Suwayomi
+MUTANT_COMPOSE_3=$(mktemp)
+sed '/suwayomi:/,$ s/create_host_path: false//' "$MEDIA_COMPOSE" > "$MUTANT_COMPOSE_3"
+if ! awk '/suwayomi:/{flag=1} flag' "$MUTANT_COMPOSE_3" | grep -q "create_host_path: false"; then
+    echo "OK: Mutante 3 (remoção de bind protegido no Suwayomi) detectável."
+else
+    echo "FALHA: Mutante 3 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_3"
 
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
