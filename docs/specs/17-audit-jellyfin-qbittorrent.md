@@ -1,7 +1,7 @@
 # Especificação Técnica: Auditoria e Restabelecimento do Jellyfin e qBittorrent
 
 - **Ticket**: [#17](https://github.com/lumenpink/baquara/issues/17)
-- **Status**: Em Implementação
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 

@@ -40,6 +40,7 @@
   - (storage) migrar servidor WebDAV do bytemark para SFTPGo
 
 ### Bug Fixes
+  - (media) auditar e restabelecer jellyfin e qbittorrent no obizero (closes #17)
   - (blog) corrigir healthcheck do container indieinabox_cron no obitwo (closes #12)
   - (home) remove auth_oidc YAML block — migrado para UI do HA
   - (home) remove deprecated http: YAML block from configuration.yaml
