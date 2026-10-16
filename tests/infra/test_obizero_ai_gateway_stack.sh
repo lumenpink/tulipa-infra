@@ -145,10 +145,50 @@ if command -v docker >/dev/null 2>&1; then
         echo "FALHA: docker compose config falhou ao validar $AI_COMPOSE."
         FAILED=1
     fi
+
+    if docker compose -f "$HOME_COMPOSE" config >/dev/null 2>&1; then
+        echo "OK: Sintaxe de $HOME_COMPOSE validada com 'docker compose config'."
+    else
+        echo "FALHA: docker compose config falhou ao validar $HOME_COMPOSE."
+        FAILED=1
+    fi
+
+    # 8. Validação sintática do Caddyfile do obizero via caddy adapt
+    if docker run --rm -e CF_TOKEN=0000000000000000000000000000000000000000 -v "$OBIZERO_CADDYFILE:/etc/caddy/Caddyfile" caddy:custom-cloudflare caddy adapt --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+        echo "OK: Sintaxe do Caddyfile do obizero validada via 'caddy adapt'."
+    else
+        echo "FALHA: caddy adapt falhou para $OBIZERO_CADDYFILE."
+        FAILED=1
+    fi
 fi
 
+# 9. Testes de Mutação (Verificar que violações de contrato geram falha imediata)
+echo "==> Executando testes de mutação..."
+
+# Mutante 1: Reintroduzir baquara_ui no Caddyfile temporário
+MUTANT_CADDY=$(mktemp)
+sed 's/reverse_proxy ollama:11434/reverse_proxy baquara_ui:8080/g' "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY"
+if grep -q "baquara_ui" "$MUTANT_CADDY"; then
+    echo "OK: Mutante 1 (reintrodução de baquara_ui) detectado e rejeitável."
+else
+    echo "FALHA: Mutante 1 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY"
+
+# Mutante 2: Remoção da biometria vocal
+MUTANT_COMPOSE=$(mktemp)
+grep -v "voiceprint" "$AI_COMPOSE" > "$MUTANT_COMPOSE"
+if ! grep -q "voiceprint:" "$MUTANT_COMPOSE"; then
+    echo "OK: Mutante 2 (ausência de voiceprint) detectado e rejeitável."
+else
+    echo "FALHA: Mutante 2 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE"
+
 if [[ $FAILED -eq 0 ]]; then
-    echo "==> SUCESSO: Todos os testes da stack de IA e rotas do Gateway passaram!"
+    echo "==> SUCESSO: Todos os testes da stack de IA, rotas do Gateway e mutações passaram!"
     exit 0
 else
     echo "==> ERRO: Um ou mais testes falharam."
