@@ -1,7 +1,7 @@
 # Especificação Técnica: Restabelecimento do Otimizador de Transcodificação Unmanic no Obizero
 
 - **Ticket**: [#20](https://github.com/lumenpink/baquara/issues/20)
-- **Status**: Em Desenvolvimento
+- **Status**: Concluído / Validado
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -58,11 +58,11 @@ unmanic.{$DOMAIN:lohn.in} {
 ---
 
 ## 3. Critérios de Verificação Automatizada (Testes)
-- [ ] O arquivo `obizero/stacks/media/compose.yml` deve declarar o serviço `unmanic` com a imagem `josh5/unmanic:latest`.
-- [ ] O serviço deve mapear a porta `8888:8888` e pertencer à rede `media_net`.
-- [ ] O dispositivo de aceleração `/dev/dri/renderD128` e o grupo `992` devem estar configurados.
-- [ ] O bind da biblioteca `/library` deve apontar para `/media/hd1/mediacenter_data/media` com `create_host_path: false`.
-- [ ] O volume temporário `/tmp/unmanic` deve estar montado.
-- [ ] A rota `unmanic.{$DOMAIN:lohn.in}` deve estar declarada no Caddyfile com `import vpn_only`.
-- [ ] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
-- [ ] Testes de mutação rejeitando falta de aceleração de hardware e ausência de binds protegidos devem ser validados.
+- [x] O arquivo `obizero/stacks/media/compose.yml` deve declarar o serviço `unmanic` com a imagem `josh5/unmanic:latest`.
+- [x] O serviço deve mapear a porta `8888:8888` e pertencer à rede `media_net`.
+- [x] O dispositivo de aceleração `/dev/dri/renderD128` e o grupo `992` devem estar configurados.
+- [x] O bind da biblioteca `/library` deve apontar para `/media/hd1/mediacenter_data/media` com `create_host_path: false`.
+- [x] O volume temporário `/tmp/unmanic` deve estar montado.
+- [x] A rota `unmanic.{$DOMAIN:lohn.in}` deve estar declarada no Caddyfile com `import vpn_only`.
+- [x] Validações sintáticas via `docker compose config` e `caddy adapt` devem passar com sucesso.
+- [x] Testes de mutação rejeitando falta de aceleração de hardware e ausência de binds protegidos devem ser validados.
