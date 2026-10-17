@@ -158,3 +158,16 @@ O cluster utiliza **Split-Horizon DNS** provido pelo container `dnsmasq` rodando
 Substituímos o antigo Portainer pelo **Dockge** em todas as máquinas.
 - O Dockge é ultraleve (~15MB RAM) e edita arquivos `compose.yml` diretamente do disco.
 - Ao abrir o Dockge no `obizero`, você pode adicionar os nós `obione` e `obitwo` usando a opção **"+ Add Server"**. Isso permite monitorar e atualizar as stacks de todas as VPS e do Homelab em uma única tela unificada.
+
+---
+
+## 📄 Licença
+
+Este projeto é software livre e de código aberto distribuído sob a licença **GPL-3.0-or-later**:
+
+| Componente | Licença | Arquivo |
+| :--- | :--- | :--- |
+| **Infraestrutura e Automações** | GPL-3.0-or-later | [`LICENSE`](LICENSE) |
+| **Logotipos e Identidade** | CC-BY-ND-4.0 | [`LICENSE-LOGO`](LICENSE-LOGO) |
+| **Mídias e Ilustrações** | CC-BY-SA-4.0 | [`LICENSE-MEDIA`](LICENSE-MEDIA) |
+
