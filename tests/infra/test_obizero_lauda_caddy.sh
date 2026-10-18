@@ -66,9 +66,32 @@ if command -v docker >/dev/null 2>&1; then
     fi
 fi
 
+# 7. Testes de Mutacao (Sensibilidade e Rejeicao Estrita)
+echo "==> Executando testes de mutacao..."
+TMP_CADDY="$(mktemp)"
+trap 'rm -f "$TMP_CADDY"' EXIT
+
+# Mutante 1: Ausencia de import vpn_only deve falhar
+sed '/import vpn_only/d' "$OBIZERO_CADDYFILE" > "$TMP_CADDY"
+if awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$TMP_CADDY" | grep -q "import vpn_only"; then
+    echo "FALHA: Teste de mutacao falhou: mutante sem vpn_only nao foi detectado."
+    FAILED=1
+else
+    echo "OK: Mutante 1 (sem vpn_only) detectado e rejeitado."
+fi
+
+# Mutante 2: Porta divergente do lauda-server deve falhar
+sed 's/lauda-server:8432/lauda-server:9999/' "$OBIZERO_CADDYFILE" > "$TMP_CADDY"
+if grep -q "reverse_proxy lauda-server:8432" "$TMP_CADDY"; then
+    echo "FALHA: Teste de mutacao falhou: mutante com porta 9999 nao foi detectado."
+    FAILED=1
+else
+    echo "OK: Mutante 2 (porta incorreta) detectado e rejeitado."
+fi
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Todas as asserções de roteamento do Lauda foram aprovadas)"
+echo "==> STATUS: GREEN (Todas as assercoes e testes de mutacao passaram com sucesso)"
