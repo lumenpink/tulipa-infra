@@ -199,3 +199,22 @@ joaju.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy joaju:3000
 }
+
+# Smolclient & Servidor de Email/Calendario (Lauda)
+lauda.{$DOMAIN:lohn.in} {
+	import vpn_only
+
+	# Rotas do Servidor Lauda (API, SSE, CalDAV, CardDAV)
+	@server path /api/* /auth/* /events /contacts* /mailboxes* /messages* /rules* /compose /caldav* /carddav* /.well-known/*
+	handle @server {
+		reverse_proxy lauda-server:8432
+	}
+
+	# Aplicacao Web e Ativos Estaticos
+	handle {
+		root * /srv/lauda-app
+		file_server
+		try_files {path} /index.html
+	}
+}
+

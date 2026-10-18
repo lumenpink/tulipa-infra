@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Bug Fixes
+  - (caddy) declarar vhost lauda.lohn.in e roteamento no obizero (closes #24)
+
 ### Removed
   - (joaju) descomissionar instancia do joaju na borda (obitwo) e rota do caddy (ref #16)
   - (obione) remover servico dockge e rotas associadas do obione (closes #9)
