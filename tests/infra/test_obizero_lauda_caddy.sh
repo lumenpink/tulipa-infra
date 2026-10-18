@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TESTE: Vhost e Roteamento Lauda no Caddy do Obizero (#24)
+# TESTE: Vhost e Roteamento Lauda no Caddy do Obizero (#24, #25)
 # ==============================================================================
 set -euo pipefail
 
@@ -9,7 +9,7 @@ OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 
 FAILED=0
 
-echo "==> Executando testes de roteamento Caddy para o Lauda no Obizero..."
+echo "==> Executando testes de roteamento Caddy para o Lauda no Obizero (#25)..."
 
 # 1. Validar existência do Caddyfile
 if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
@@ -25,35 +25,38 @@ else
     echo "OK: Bloco 'lauda.{\$DOMAIN:lohn.in}' presente no Caddyfile."
 fi
 
+# Extrair conteudo do bloco lauda
+LAUDA_BLOCK="$(awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE")"
+
 # 3. Validar isolamento e segurança com vpn_only
-if awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+if echo "$LAUDA_BLOCK" | grep -q "import vpn_only"; then
     echo "OK: Restrição 'import vpn_only' configurada para o vhost do Lauda."
 else
     echo "FALHA: Vhost do Lauda deve conter 'import vpn_only'."
     FAILED=1
 fi
 
-# 4. Validar encaminhamento de proxy para lauda-server:8432
-if ! grep -q "reverse_proxy lauda-server:8432" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: 'reverse_proxy lauda-server:8432' ausente no Caddyfile."
-    FAILED=1
+# 4. Validar encaminhamento de proxy reverso direto para lauda-server:8432
+if echo "$LAUDA_BLOCK" | grep -qE "^[[:space:]]+reverse_proxy lauda-server:8432"; then
+    echo "OK: Proxy reverso direto 'reverse_proxy lauda-server:8432' declarado."
 else
-    echo "OK: 'reverse_proxy lauda-server:8432' declarado."
+    echo "FALHA: 'reverse_proxy lauda-server:8432' direto ausente no bloco do Lauda."
+    FAILED=1
 fi
 
-# 5. Validar raiz e arquivos estáticos da SPA
-if ! grep -q "root \* /srv/lauda-app" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: Diretório raiz 'root * /srv/lauda-app' ausente no Caddyfile."
+# 5. Validar expurgo de configuracoes legadas (SPA agora embutida no container via #79)
+if echo "$LAUDA_BLOCK" | grep -q "/srv/lauda-app"; then
+    echo "FALHA: Diretiva legada '/srv/lauda-app' ainda presente no vhost do Lauda."
     FAILED=1
 else
-    echo "OK: Diretório raiz '/srv/lauda-app' declarado."
+    echo "OK: Nenhuma referencia a '/srv/lauda-app' no vhost."
 fi
 
-if ! grep -q "try_files {path} /index.html" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: Fallback de SPA 'try_files {path} /index.html' ausente no Caddyfile."
+if echo "$LAUDA_BLOCK" | grep -q "@server path"; then
+    echo "FALHA: Matcher legado '@server path' ainda presente no vhost do Lauda."
     FAILED=1
 else
-    echo "OK: Fallback de SPA 'try_files {path} /index.html' declarado."
+    echo "OK: Nenhum matcher granular legado no vhost."
 fi
 
 # 6. Validar sintaxe do Caddyfile via docker / caddy adapt
@@ -73,8 +76,9 @@ trap 'rm -f "$TMP_CADDY"' EXIT
 
 # Mutante 1: Ausencia de import vpn_only deve falhar
 sed '/import vpn_only/d' "$OBIZERO_CADDYFILE" > "$TMP_CADDY"
-if awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$TMP_CADDY" | grep -q "import vpn_only"; then
-    echo "FALHA: Teste de mutacao falhou: mutante sem vpn_only nao foi detectado."
+MUT1="$(awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$TMP_CADDY")"
+if echo "$MUT1" | grep -q "import vpn_only"; then
+    echo "FALHA: Mutante 1 (sem vpn_only) nao foi detectado."
     FAILED=1
 else
     echo "OK: Mutante 1 (sem vpn_only) detectado e rejeitado."
@@ -82,11 +86,22 @@ fi
 
 # Mutante 2: Porta divergente do lauda-server deve falhar
 sed 's/lauda-server:8432/lauda-server:9999/' "$OBIZERO_CADDYFILE" > "$TMP_CADDY"
-if grep -q "reverse_proxy lauda-server:8432" "$TMP_CADDY"; then
-    echo "FALHA: Teste de mutacao falhou: mutante com porta 9999 nao foi detectado."
+MUT2="$(awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$TMP_CADDY")"
+if echo "$MUT2" | grep -qE "^[[:space:]]+reverse_proxy lauda-server:8432"; then
+    echo "FALHA: Mutante 2 (porta incorreta) nao foi detectado."
     FAILED=1
 else
     echo "OK: Mutante 2 (porta incorreta) detectado e rejeitado."
+fi
+
+# Mutante 3: Reintroducao de /srv/lauda-app deve falhar
+sed 's/reverse_proxy lauda-server:8432/reverse_proxy lauda-server:8432\n\troot * \/srv\/lauda-app/' "$OBIZERO_CADDYFILE" > "$TMP_CADDY"
+MUT3="$(awk '/lauda\.\{\$DOMAIN:lohn\.in\}/{flag=1} flag; /^}/{if(flag) exit}' "$TMP_CADDY")"
+if ! echo "$MUT3" | grep -q "/srv/lauda-app"; then
+    echo "FALHA: Mutante 3 (/srv/lauda-app) nao foi detectado."
+    FAILED=1
+else
+    echo "OK: Mutante 3 (/srv/lauda-app) detectado e rejeitado."
 fi
 
 if [[ $FAILED -eq 1 ]]; then
