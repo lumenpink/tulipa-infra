@@ -2,7 +2,7 @@
 
 **ID do Ticket:** #25  
 **Norma:** GOST 1.4.0 (DD-TDD)  
-**Status:** Em Andamento (Fase 3: Spec)  
+**Status:** Concluído (Fase 9)  
 **Responsável:** Lumen Pink / Antigravity  
 
 ---
@@ -44,9 +44,9 @@ Dessa forma, o vhost no Caddy do Obizero deve ser simplificado para um proxy rev
 - [x] **Fase 1 (Ticket):** Ticket #25 aberto no Codeberg / CCCP.
 - [x] **Fase 2 (Branch):** Branch `refactor/25-caddy-lauda-direct-proxy` criada a partir da `main`.
 - [x] **Fase 3 (Spec):** Especificação técnica formalizada neste documento.
-- [ ] **Fase 4 (Red Test):** Teste atualizado exigindo proxy reverso direto e rejeitando diretivas legadas (`/srv/lauda-app`), falhando contra o Caddyfile atual.
-- [ ] **Fase 5 (Green Implement):** Caddyfile simplificado e teste passando verde.
-- [ ] **Fase 6 (Refactor):** Limpeza e alinhamento estético do Caddyfile.
-- [ ] **Fase 7 (Mutation Test):** Verificação de sensibilidade e detecção de mutações.
-- [ ] **Fase 8 (Quality Gate):** Validação com `cccp check --strict` e testes de infraestrutura.
-- [ ] **Fase 9 (Finish & Close):** Reconciliação, merge via CCCP e fechamento do ticket.
+- [x] **Fase 4 (Red Test):** Teste atualizado exigindo proxy reverso direto e rejeitando diretivas legadas (`/srv/lauda-app`), falhando contra o Caddyfile antigo com STATUS: RED.
+- [x] **Fase 5 (Green Implement):** Caddyfile simplificado e teste passando verde (`reverse_proxy lauda-server:8432`).
+- [x] **Fase 6 (Refactor):** Vhost enxuto e alinhado com a convenção dos demais serviços do Obizero.
+- [x] **Fase 7 (Mutation Test):** Verificação de sensibilidade e detecção de mutações aprovada (sem vpn_only, porta incorreta e reintrodução de /srv/lauda-app).
+- [x] **Fase 8 (Quality Gate):** Todos os 8 testes de infraestrutura e `cccp check --strict` executados com 100% de conformidade.
+- [x] **Fase 9 (Finish & Close):** Reconciliação, merge via CCCP e fechamento do ticket.
