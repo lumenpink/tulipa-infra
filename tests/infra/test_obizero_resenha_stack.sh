@@ -49,17 +49,31 @@ else
     fi
 fi
 
-# 5. Validar vhost e roteamento no Caddyfile do Obizero
+# 5. Validar vhost estrito na VPN e ausência de vhosts públicos
 if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
     echo "ERRO: Arquivo $OBIZERO_CADDYFILE não encontrado."
     exit 1
 fi
 
-if ! grep -q "resenha.2lp.in" "$OBIZERO_CADDYFILE" || ! grep -q "resenha.lumen.pink" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: Vhost resenha.2lp.in / resenha.lumen.pink ausente no Caddyfile."
+if grep -q "resenha.2lp.in" "$OBIZERO_CADDYFILE" || grep -q "resenha.lumen.pink" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: Vhosts públicos (2lp.in/lumen.pink) encontrados para resenha no Caddyfile."
     FAILED=1
 else
-    echo "OK: Vhost resenha declarado no Caddyfile."
+    echo "OK: Nenhum vhost público exposto para resenha."
+fi
+
+if ! grep -q "resenha.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: Vhost privado resenha.{\$DOMAIN:lohn.in} ausente no Caddyfile."
+    FAILED=1
+else
+    echo "OK: Vhost privado resenha.{\$DOMAIN:lohn.in} declarado no Caddyfile."
+fi
+
+if ! sed -n '/resenha\./,/^}/p' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+    echo "FALHA: Bloco do resenha não contém 'import vpn_only'."
+    FAILED=1
+else
+    echo "OK: Resenha restrito a VPN com 'import vpn_only'."
 fi
 
 if ! grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
