@@ -206,3 +206,9 @@ lauda.{$DOMAIN:lohn.in} {
 	reverse_proxy lauda-server:8432
 }
 
+# Destilador Editorial & Extrator Tipográfico na Borda (Resenha)
+resenha.2lp.in, resenha.lumen.pink, resenha.{$DOMAIN:lohn.in} {
+	reverse_proxy resenha:3030
+}
+
+
