@@ -20,8 +20,6 @@ services:
       - /etc/localtime:/etc/localtime:ro
     networks:
       - public_net
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
 
 networks:
   public_net:

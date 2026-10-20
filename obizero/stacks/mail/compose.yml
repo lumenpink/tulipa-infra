@@ -87,8 +87,6 @@ services:
     volumes:
       - ./data/dms/mail-data/:/var/mail:rw
       - /etc/localtime:/etc/localtime:ro
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
     networks:
       - mail_net
       - public_net

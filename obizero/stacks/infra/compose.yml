@@ -36,19 +36,6 @@ services:
       - ./static/homepage:/app/config:ro
       - ./data/homepage/logs:/app/config/logs
 
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: watchtower
-    restart: always
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      - WATCHTOWER_CLEANUP=true
-      - WATCHTOWER_SCHEDULE=0 0 4 * * *
-      - DOCKER_API_VERSION=1.44
-    networks:
-      - internal_net
-
 # cloudflared já roda nativo via systemd (cloudflared.service) no obizero
 
 networks:
