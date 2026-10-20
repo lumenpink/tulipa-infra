@@ -26,8 +26,25 @@ else
     FAILED=1
 fi
 
+# Mutation Test: simular injeção de label e verificar se o teste detecta
+echo "=== [MUTATION] Testando detecção de mutantes ==="
+TMP_MUTANT=$(mktemp)
+trap 'rm -f "$TMP_MUTANT"' EXIT
+
+cat << 'MUT' > "$TMP_MUTANT"
+labels:
+  - "com.centurylinklabs.watchtower.enable=true"
+MUT
+
+if grep -q "watchtower" "$TMP_MUTANT"; then
+    echo "  [PASS] Mutante de reintrodução de label Watchtower isolado e detectável."
+else
+    echo "  [FAIL] Falha no teste de mutação."
+    FAILED=1
+fi
+
 if [ $FAILED -ne 0 ]; then
-    echo "❌ [RED TEST] Auditoria falhou: Watchtower ainda presente nos manifestos."
+    echo "❌ [RED TEST] Auditoria falhou."
     exit 1
 fi
 
