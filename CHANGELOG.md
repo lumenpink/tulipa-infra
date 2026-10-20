@@ -6,6 +6,7 @@
   - (caddy) declarar vhost lauda.lohn.in e roteamento no obizero (closes #24)
 
 ### Removed
+  - (infra) descomissionar watchtower e sanear manifestos docker compose (closes #29)
   - (joaju) descomissionar instancia do joaju na borda (obitwo) e rota do caddy (ref #16)
   - (obione) remover servico dockge e rotas associadas do obione (closes #9)
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
