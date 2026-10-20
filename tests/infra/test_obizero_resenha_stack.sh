@@ -47,6 +47,23 @@ else
         echo "FALHA: Healthcheck na rota /healthz ausente no compose."
         FAILED=1
     fi
+
+    # 4.5. Validar variável de ambiente FUXICO_API_URL
+    if ! grep -q "FUXICO_API_URL" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Variável FUXICO_API_URL ausente no compose da Resenha."
+        FAILED=1
+    fi
+fi
+
+# 5. Validar integração bidirecional na stack do Fuxico (obitwo)
+FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yml"
+if [[ -f "$FUXICO_COMPOSE" ]]; then
+    if ! grep -q "RESENHA_API_URL" "$FUXICO_COMPOSE"; then
+        echo "FALHA: Variável RESENHA_API_URL ausente no compose do Fuxico."
+        FAILED=1
+    else
+        echo "OK: Variável RESENHA_API_URL configurada no compose do Fuxico."
+    fi
 fi
 
 # 5. Validar vhost estrito na VPN e ausência de vhosts públicos
