@@ -12,6 +12,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (stacks) elevar timeout da resenha e fuxico para 90s e registrar template do runner (closes #31)
   - (meta) planejar migracao do repositorio e tickets para o codeberg (closes #21)
   - (arch) avaliar integracao e arvore unica de instaladores (closes #11)
   - (ai) redefinir stack de ia, gateway de rotas predefinidas e biometria (closes #22)
