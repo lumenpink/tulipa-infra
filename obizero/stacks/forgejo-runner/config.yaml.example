@@ -1,0 +1,52 @@
+log:
+  level: info
+  job_level: info
+runner:
+  file: .runner
+  capacity: 1
+  envs: null
+  env_file: .env
+  timeout: 3h
+  shutdown_timeout: 3h
+  insecure: false
+  fetch_timeout: 30s
+  fetch_interval: 2s
+  report_interval: 1s
+  labels:
+  - debian:docker://docker.io/library/node:lts
+  - ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-22.04
+cache:
+  enabled: true
+  port: 0
+  dir: ''
+  external_server: ''
+  secret: ''
+  secret_url: ''
+  host: ''
+  proxy_port: 0
+  actions_cache_url_override: ''
+container:
+  network: ''
+  enable_ipv6: false
+  privileged: false
+  options: --cpus=2.0 --memory=3.5g --memory-swap=3.5g -v /home/lumen/.config/.wrangler/config/default.toml:/root/.config/.wrangler/config/default.toml:rw
+    -v /home/lumen/.android:/root/.android:ro
+    -v /home/lumen/.ssh/id_ed25519:/root/.ssh/id_obitwo:ro
+    -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
+  workdir_parent: null
+  valid_volumes:
+  - /home/lumen/.config/.wrangler/config/default.toml
+  - /home/lumen/.android
+  - /home/lumen/.ssh/id_ed25519
+  - /home/lumen/stacks/resenha
+  docker_host: automount
+  force_pull: false
+  force_rebuild: false
+host:
+  workdir_parent: null
+server:
+  connections:
+    local:
+      url: https://git.2lp.in
+      uuid: <runner-uuid>
+      token: <runner-token>
