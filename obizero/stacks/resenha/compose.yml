@@ -8,6 +8,7 @@ services:
     environment:
       - RESENHA_PORT=3030
       - RESENHA_BIND=0.0.0.0
+      - RESENHA_TIMEOUT_SECS=${RESENHA_TIMEOUT_SECS:-90}
       - RUST_LOG=info
       - FUXICO_API_URL=${FUXICO_API_URL:-https://2lp.in}
       - FUXICO_AUTH_TOKEN=${FUXICO_AUTH_TOKEN:-}

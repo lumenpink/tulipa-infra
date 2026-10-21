@@ -1460,7 +1460,13 @@ canonical_url: "https://gostlumen.2lp.in/profile.md"
 * **Perfil Pai:** `https://kollontai.2lp.in/profile.md` (Kollontai)
 * **Precedência:** Qualquer regra explicitada neste documento tem precedência estrita sobre o perfil pai. Todas as regras não mencionadas aqui são herdadas automaticamente do Kollontai e da norma central GOST.
 * **Domínio Canônico:** `https://gostlumen.2lp.in`
-* **Forja Primária:** Codeberg (`https://codeberg.org/lumenpink/gost-profile-lumen`)
+* **Forja Primária Soberana:** Forgejo em `git.2lp.in` (`https://git.2lp.in/lumen/<repo>`)
+* **Remote Git SSH Padrão:** `git@git.2lp.in:lumen/<repo>.git` (Porta 22 padrão via SSH shim do host).
+* **Política de Push Mirrors Duplos (Vitrine Aberta):**
+  - Todo repositório público hospedado no `git.2lp.in` opera com **Push Mirror** automatizado imediato a cada commit (`sync_on_commit: true`) para:
+    1. **Espelho FOSS:** Codeberg (`https://codeberg.org/lumenpink/<repo>`)
+    2. **Espelho Comunitário:** GitHub (`https://github.com/lumenpink/<repo>`)
+  - O desenvolvedor realiza commits e pushes locais exclusivamente para o `origin` (`git@git.2lp.in:lumen/<repo>.git`). A replicação para os espelhos externos é responsabilidade da forja soberana.
 
 ---
 
@@ -1588,6 +1594,9 @@ auto_check = true
 
 # Intervalo mínimo em horas entre consultas remotas de rede (padrão: 24 horas)
 check_interval_hours = 24
+
+# Auto-atualização transparente em segundo plano para a próxima execução (padrão: false)
+auto_update = false
 ```
 
 #### Precedência de Resolução de Canal:
@@ -1641,6 +1650,18 @@ Todo aplicativo sob o perfil Lumen DEVE fornecer os seguintes subcomandos:
 - `<app> config pin [<version>]`
 - `<app> config unpin`
 - `<app> config set-auto-check <true|false>`
+- `<app> config set-auto-update <true|false>`
+
+### 7.7 Mecanismo de Auto-Atualização Transparente (auto_update)
+
+1. **Consentimento Estrito:** Desabilitado por padrão (`auto_update = false`). Nenhuma atualização automática ocorre sem ativação explícita.
+2. **Salvaguarda de Pinning:** Caso `pinned = true` ou se houver versão fixada em `pin`, qualquer rotina de auto-update é sumariamente ignorada.
+3. **Substituição Atômica Não-Destrutiva:** O download e a substituição do binário ocorrem de forma atômica no sistema de arquivos para a próxima inicialização, mantendo a integridade total do processo em execução na RAM.
+4. **Notificação Informativa em `stderr`:**
+   ```text
+   ✨ [<app>] Atualização automática aplicada: vX.Y.Z -> vA.B.C.
+      A nova versão estará ativa na sua próxima execução.
+   ```
 
 ---
 
