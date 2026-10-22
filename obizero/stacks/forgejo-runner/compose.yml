@@ -8,4 +8,8 @@ services:
     volumes:
       - ./config.yaml:/config.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./cache:/cache
+      - type: bind
+        source: /media/hd1/forgejo-cache/actions
+        target: /cache
+        bind:
+          create_host_path: false

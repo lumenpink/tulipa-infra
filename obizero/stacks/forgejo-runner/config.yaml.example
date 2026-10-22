@@ -18,7 +18,7 @@ runner:
 cache:
   enabled: true
   port: 0
-  dir: ''
+  dir: '/cache'
   external_server: ''
   secret: ''
   secret_url: ''
@@ -33,12 +33,20 @@ container:
     -v /home/lumen/.android:/root/.android:ro
     -v /home/lumen/.ssh/id_ed25519:/root/.ssh/id_obitwo:ro
     -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
+    -v /media/hd1/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
+    -v /media/hd1/forgejo-cache/cargo/git:/root/.cargo/git:rw
+    -v /media/hd1/forgejo-cache/sccache:/root/.cache/sccache:rw
+    -e SCCACHE_DIR=/root/.cache/sccache
+    -e SCCACHE_CACHE_SIZE=50G
   workdir_parent: null
   valid_volumes:
   - /home/lumen/.config/.wrangler/config/default.toml
   - /home/lumen/.android
   - /home/lumen/.ssh/id_ed25519
   - /home/lumen/stacks/resenha
+  - /media/hd1/forgejo-cache/cargo/registry
+  - /media/hd1/forgejo-cache/cargo/git
+  - /media/hd1/forgejo-cache/sccache
   docker_host: automount
   force_pull: false
   force_rebuild: false
