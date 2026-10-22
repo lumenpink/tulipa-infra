@@ -1770,6 +1770,11 @@ A automação de entrega contínua reconhece duas categorias de nós de infraest
 
 #### 1. Nó Central de Execução (`obizero` / Deploy Local Imediato)
 - O executor da esteira de CI/CD (`forgejo-runner`) opera diretamente no host `obizero` com o socket do Docker montado (`docker_host: "automount"`).
+- **Persistência de Cache Rust no HD1:**
+  Para preservar o espaço da partição raiz (`/`), o cache de pacotes e compilações Rust é persistido em `/media/hd1/forgejo-cache`:
+  - Cargo registry e git: `/media/hd1/forgejo-cache/cargo/{registry,git}` montados em `/root/.cargo/{registry,git}` (preservando o toolchain nativo em `/root/.cargo/bin`).
+  - Cache de compilação `sccache`: `/media/hd1/forgejo-cache/sccache` montado em `/root/.cache/sccache` com `SCCACHE_CACHE_SIZE=50G`.
+  - Salvaguarda de montagem: volumes no HD1 utilizam `create_host_path: false` para evitar criação indevida na partição `/` caso o disco esteja ausente.
 - O processo de build (`docker build`) injeta a imagem compilada diretamente no Docker daemon local do host (`lumenpink/<app>:latest` e `:<version>`).
 - O deploy local ocorre **imediatamente e sem qualquer download redundante da internet**:
   ```bash
