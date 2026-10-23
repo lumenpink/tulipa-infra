@@ -7,6 +7,7 @@ services:
     command: ["/bin/forgejo-runner", "daemon", "--config", "/config.yaml"]
     volumes:
       - ./config.yaml:/config.yaml:ro
+      - ./.gitconfig:/data/.gitconfig:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - type: bind
         source: /media/hd1/forgejo-cache/actions
