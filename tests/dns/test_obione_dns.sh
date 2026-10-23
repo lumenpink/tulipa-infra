@@ -61,7 +61,8 @@ assert_regex "$DNS_CONF" '^address=/\.lohn\.in/fd7a:115c:a1e0::b432:d227$' "Wild
 
 echo "==> [TEST] Verificando exceções de maior precedência no dnsmasq.conf..."
 assert_regex "$DNS_CONF" '^host-record=2lp\.in,100\.90\.43\.39,fd7a:115c:a1e0::aa34:2b28$' "Exceção 2lp.in no obitwo preservada"
-assert_regex "$DNS_CONF" '^host-record=git\.2lp\.in,100\.69\.210\.39,fd7a:115c:a1e0::b432:d227$' "Registro git.2lp.in presente no obizero"
+assert_regex "$DNS_CONF" '^host-record=gambi\.2lp\.in,100\.69\.210\.39,fd7a:115c:a1e0::b432:d227$' "Registro gambi.2lp.in presente no obizero"
+assert_not_regex "$DNS_CONF" 'git\.2lp\.in' "Registro legado git.2lp.in ausente no dnsmasq"
 assert_not_regex "$DNS_CONF" 'dockge\.lohn\.in' "Registro obsoleto dockge.lohn.in ausente no obione"
 
 echo "==> [TEST] Verificando upstreams de DNS público..."

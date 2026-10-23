@@ -68,11 +68,18 @@ if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
     echo "ERRO: Arquivo $OBIZERO_CADDYFILE não encontrado."
     FAILED=1
 else
-    if ! grep -q "git.2lp.in" "$OBIZERO_CADDYFILE"; then
-        echo "FALHA: Domínio git.2lp.in ausente no Caddyfile do obizero."
+    if ! grep -q "gambi.2lp.in" "$OBIZERO_CADDYFILE"; then
+        echo "FALHA: Domínio canônico gambi.2lp.in ausente no Caddyfile do obizero."
         FAILED=1
     else
-        echo "OK: Domínio git.2lp.in presente no Caddyfile do obizero."
+        echo "OK: Domínio canônico gambi.2lp.in presente no Caddyfile do obizero."
+    fi
+
+    if grep -q "git.2lp.in" "$OBIZERO_CADDYFILE"; then
+        echo "FALHA: Domínio legado git.2lp.in ainda presente no Caddyfile do obizero (deve falhar para fail-fast)."
+        FAILED=1
+    else
+        echo "OK: Domínio legado git.2lp.in removido do obizero."
     fi
 
     if ! grep -q "reverse_proxy forgejo:3000" "$OBIZERO_CADDYFILE"; then
@@ -80,12 +87,12 @@ else
         FAILED=1
     fi
 
-    # Mutante: garantir que git.2lp.in NÃO possui restrição 'import vpn_only'
-    if sed -n '/git\.2lp\.in/,/}/p' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
-        echo "FALHA: git.2lp.in no obizero não deve conter 'import vpn_only' para permitir acesso público."
+    # Mutante: garantir que gambi.2lp.in NÃO possui restrição 'import vpn_only'
+    if sed -n '/gambi\.2lp\.in/,/}/p' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+        echo "FALHA: gambi.2lp.in no obizero não deve conter 'import vpn_only' para permitir acesso público."
         FAILED=1
     else
-        echo "OK: git.2lp.in configurado sem restrição vpn_only para permitir acesso público."
+        echo "OK: gambi.2lp.in configurado sem restrição vpn_only para permitir acesso público."
     fi
 
     if command -v docker >/dev/null 2>&1; then
@@ -103,11 +110,18 @@ if [[ ! -f "$OBIONE_CADDYFILE" ]]; then
     echo "ERRO: Arquivo $OBIONE_CADDYFILE não encontrado."
     FAILED=1
 else
-    if ! grep -q "git.2lp.in" "$OBIONE_CADDYFILE"; then
-        echo "FALHA: Rota git.2lp.in ausente no Caddy Edge do obione."
+    if ! grep -q "gambi.2lp.in" "$OBIONE_CADDYFILE"; then
+        echo "FALHA: Rota canônica gambi.2lp.in ausente no Caddy Edge do obione."
         FAILED=1
     else
-        echo "OK: Rota git.2lp.in declarada no Caddy Edge do obione."
+        echo "OK: Rota canônica gambi.2lp.in declarada no Caddy Edge do obione."
+    fi
+
+    if grep -q "git.2lp.in" "$OBIONE_CADDYFILE"; then
+        echo "FALHA: Rota legada git.2lp.in ainda presente no Caddy Edge do obione."
+        FAILED=1
+    else
+        echo "OK: Rota legada git.2lp.in removida do obione."
     fi
 
     if ! grep -qE "reverse_proxy.*(100\.69\.210\.39|OBIZERO_TAILSCALE_IP)" "$OBIONE_CADDYFILE"; then
@@ -130,11 +144,18 @@ if [[ ! -f "$DNSMASQ_CONF" ]]; then
     echo "ERRO: Arquivo $DNSMASQ_CONF não encontrado."
     FAILED=1
 else
-    if ! grep -qE "host-record=git\.2lp\.in,100\.69\.210\.39" "$DNSMASQ_CONF"; then
-        echo "FALHA: Registro host-record para git.2lp.in ausente em dnsmasq.conf."
+    if ! grep -qE "host-record=gambi\.2lp\.in,100\.69\.210\.39" "$DNSMASQ_CONF"; then
+        echo "FALHA: Registro host-record para gambi.2lp.in ausente em dnsmasq.conf."
         FAILED=1
     else
-        echo "OK: Resolução interna de git.2lp.in configurada no dnsmasq."
+        echo "OK: Resolução interna de gambi.2lp.in configurada no dnsmasq."
+    fi
+
+    if grep -qE "host-record=git\.2lp\.in,100\.69\.210\.39" "$DNSMASQ_CONF"; then
+        echo "FALHA: Registro legado git.2lp.in ainda presente em dnsmasq.conf."
+        FAILED=1
+    else
+        echo "OK: Registro legado git.2lp.in removido do dnsmasq."
     fi
 
     if ! grep -qE "host-record=git\.lumen\.pink,100\.69\.210\.39" "$DNSMASQ_CONF"; then
