@@ -1,0 +1,127 @@
+/* ==============================================================================
+ * Tema Gambi (theme-gambi.css) — Forja Soberana gambi.2lp.in
+ * Estética Trava Zine / GOST: Dark Mode Profundo, Rosa Neon (#ff2a85), Ciano (#00f0ff)
+ * ============================================================================== */
+
+:root,
+:root[data-theme="gambi"],
+[data-theme="gambi"] {
+  --is-dark: true;
+  color-scheme: dark;
+
+  /* Cores Primárias (Rosa Choque Neon Trava Zine) */
+  --color-primary: #ff2a85;
+  --color-primary-contrast: #ffffff;
+  --color-primary-dark-1: #e01b70;
+  --color-primary-dark-2: #c4105e;
+  --color-primary-dark-3: #9b0846;
+  --color-primary-dark-4: #6a002c;
+  --color-primary-dark-5: #3f0019;
+  --color-primary-dark-6: #1a0009;
+  --color-primary-dark-7: #080002;
+  --color-primary-light-1: #ff4d9a;
+  --color-primary-light-2: #ff70ae;
+  --color-primary-light-3: #ff94c3;
+  --color-primary-light-4: #ffb8d7;
+  --color-primary-light-5: #ffdceb;
+  --color-primary-light-6: #ffffff;
+  --color-primary-light-7: #ffffff;
+
+  --color-primary-alpha-10: rgba(255, 42, 133, 0.1);
+  --color-primary-alpha-20: rgba(255, 42, 133, 0.2);
+  --color-primary-alpha-30: rgba(255, 42, 133, 0.3);
+  --color-primary-alpha-40: rgba(255, 42, 133, 0.4);
+  --color-primary-alpha-50: rgba(255, 42, 133, 0.5);
+  --color-primary-alpha-60: rgba(255, 42, 133, 0.6);
+  --color-primary-alpha-70: rgba(255, 42, 133, 0.7);
+  --color-primary-alpha-80: rgba(255, 42, 133, 0.8);
+  --color-primary-alpha-90: rgba(255, 42, 133, 0.9);
+
+  /* Cores Secundárias (Ciano Trans) */
+  --color-secondary: #00f0ff;
+  --color-secondary-dark-1: #00c8d4;
+  --color-secondary-dark-2: #009fa9;
+  --color-secondary-alpha-10: rgba(0, 240, 255, 0.1);
+  --color-secondary-alpha-20: rgba(0, 240, 255, 0.2);
+  --color-secondary-alpha-40: rgba(0, 240, 255, 0.4);
+
+  /* Superfícies e Fundos Brutalistas */
+  --color-body: #0d0f12;
+  --color-box-body: #16191f;
+  --color-box-header: #1c2028;
+  --color-footer: #0d0f12;
+  --color-nav-bg: #12141a;
+  --color-navbar: #12141a;
+  --color-menu: #16191f;
+  --color-card: #16191f;
+  --color-input-background: #111317;
+  --color-code-bg: #111317;
+
+  /* Tipografia & Textos */
+  --color-text: #e0e4eb;
+  --color-text-light: #9aa1b0;
+  --color-text-light-1: #b0b8c6;
+  --color-text-light-2: #c4cddc;
+  --color-text-light-3: #dbe3f1;
+  --color-text-dark: #ffffff;
+
+  /* Bordas e Divisores */
+  --color-border: #282d37;
+  --color-border-hover: #ff2a85;
+  --color-border-active: #ff2a85;
+
+  /* Estados e Ações */
+  --color-active: #ff2a85;
+  --color-hover: #1f232b;
+
+  /* Cores Semânticas de Notificação e Status */
+  --color-green: #00ff9d;
+  --color-green-dark-1: #00cc7d;
+  --color-green-light-1: #33ffb0;
+  --color-red: #ff3366;
+  --color-red-dark-1: #d91a4c;
+  --color-yellow: #ffd000;
+  --color-yellow-dark-1: #cca600;
+  --color-purple: #b55fe6;
+  --color-orange: #ff7700;
+
+  /* Sombras e Iluminação Neon */
+  --shadow-primary: 0 0 12px rgba(255, 42, 133, 0.35);
+  --shadow-cyan: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+/* Customizações Visuais Trava Zine na Gambi */
+.ui.primary.button,
+.ui.button.primary {
+  background-color: var(--color-primary) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 6px rgba(255, 42, 133, 0.3) !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.ui.primary.button:hover,
+.ui.button.primary:hover {
+  background-color: var(--color-primary-light-1) !important;
+  box-shadow: var(--shadow-primary) !important;
+}
+
+/* Header & Barra Superior com Borda Neon Rosa */
+.ui.secondary.pointing.menu,
+.navbar {
+  border-bottom: 2px solid var(--color-primary) !important;
+}
+
+/* Badges e Tags com Estética Zine */
+.ui.label {
+  background-color: var(--color-box-header) !important;
+  color: var(--color-text) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+.ui.label.primary {
+  background-color: var(--color-primary-alpha-20) !important;
+  color: var(--color-primary-light-1) !important;
+  border-color: var(--color-primary) !important;
+}

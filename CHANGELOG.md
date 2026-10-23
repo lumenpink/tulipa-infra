@@ -12,6 +12,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (theme) desenhar e aplicar novo tema customizado para a gambi (closes #34)
   - (forge) renomear forge para gambi.2lp.in sem manter dominio legado (closes #33)
   - (runner) persistir cache de dependencias e compilacao rust no hd1 (closes #35)
   - (stacks) elevar timeout da resenha e fuxico para 90s e registrar template do runner (closes #31)
