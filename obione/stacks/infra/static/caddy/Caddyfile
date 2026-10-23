@@ -32,7 +32,7 @@ mx.2lp.in {
 	respond "OK" 200
 }
 
-# Forgejo Git Server Edge Reverse Proxy
-git.2lp.in {
+# Forgejo Git Server Edge Reverse Proxy (Gambi)
+gambi.2lp.in {
 	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:3000
 }

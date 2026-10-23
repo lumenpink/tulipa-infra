@@ -183,8 +183,8 @@ docs.{$DOMAIN:lohn.in} {
 	reverse_proxy docs:8000
 }
 
-# Forgejo Git Server (Acesso público e interno)
-git.2lp.in, git.lumen.pink, git.{$DOMAIN:lohn.in} {
+# Forgejo Git Server (Acesso público e interno - Gambi)
+gambi.2lp.in {
 	reverse_proxy forgejo:3000
 }
 

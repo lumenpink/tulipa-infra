@@ -55,6 +55,6 @@ host:
 server:
   connections:
     local:
-      url: https://git.2lp.in
+      url: https://gambi.2lp.in
       uuid: <runner-uuid>
       token: <runner-token>
