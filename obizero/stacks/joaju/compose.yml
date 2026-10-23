@@ -1,7 +1,7 @@
 services:
   # 1. Compilador de Diagramas Acadêmicos e Gráficos Científicos
   joaju:
-    image: lumenpink/joaju:latest
+    image: git.2lp.in/lumen/joaju:latest
     container_name: joaju
     restart: unless-stopped
     ports:

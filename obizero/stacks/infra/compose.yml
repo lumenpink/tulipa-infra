@@ -1,7 +1,7 @@
 services:
   caddy:
     build: .
-    image: caddy:custom-cloudflare
+    image: git.2lp.in/lumen/caddy:custom-cloudflare
     container_name: caddy
     restart: always
     ports:

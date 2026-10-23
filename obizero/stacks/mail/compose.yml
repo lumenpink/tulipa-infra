@@ -2,7 +2,7 @@ services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     container_name: mailserver
-    hostname: mail.${DOMAIN:-lumen.pink}
+    hostname: mail.${DOMAIN:-lohn.in}
     restart: unless-stopped
     ports:
       - "25:25"       # SMTP (Store-and-forward do obione e tráfego LAN)
@@ -18,10 +18,10 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /home/lumen/stacks/infra/data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory:/etc/caddy-certs:ro
     environment:
-      - OVERRIDE_HOSTNAME=mail.${DOMAIN:-lumen.pink}
+      - OVERRIDE_HOSTNAME=mail.${DOMAIN:-lohn.in}
       - SSL_TYPE=manual
-      - SSL_CERT_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.crt
-      - SSL_KEY_PATH=/etc/caddy-certs/mail.lumen.pink/mail.lumen.pink.key
+      - SSL_CERT_PATH=/etc/caddy-certs/mail.lohn.in/mail.lohn.in.crt
+      - SSL_KEY_PATH=/etc/caddy-certs/mail.lohn.in/mail.lohn.in.key
       - TLS_LEVEL=intermediate
       - ENABLE_MANAGESIEVE=1
       - ENABLE_FAIL2BAN=1
@@ -29,9 +29,14 @@ services:
       - ENABLE_SPAMASSASSIN=0
       - ENABLE_CLAMAV=0
       - ONE_DIR=1
-      - POSTMASTER_ADDRESS=postmaster@${DOMAIN:-lumen.pink}
+      - POSTMASTER_ADDRESS=postmaster@${DOMAIN:-lohn.in}
       - PERMIT_DOCKER=network
       - RELAY_NETWORKS=100.64.0.0/10 127.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+      - DEFAULT_RELAY_HOST=[mail.smtp2go.com]:2525
+      - RELAY_HOST=mail.smtp2go.com
+      - RELAY_PORT=2525
+      - RELAY_USER=aerc
+      - RELAY_PASSWORD=QFS7wKOUxHGzL581
     cap_add:
       - NET_ADMIN
     networks:
@@ -45,6 +50,7 @@ services:
   papeli:
     build:
       context: ./docker/papeli
+    image: git.2lp.in/lumen/papeli:latest
     container_name: mail_papeli
     restart: unless-stopped
     volumes:
@@ -56,6 +62,7 @@ services:
   ishcondidim:
     build:
       context: ./docker/ishcondidim
+    image: git.2lp.in/lumen/ishcondidim:latest
     container_name: mail_ishcondidim
     restart: unless-stopped
     volumes:
@@ -77,7 +84,7 @@ services:
       - public_net
 
   lauda-server:
-    image: lumenpink/lauda-server:latest
+    image: git.2lp.in/lumen/lauda-server:latest
     container_name: lauda-server
     restart: unless-stopped
     environment:

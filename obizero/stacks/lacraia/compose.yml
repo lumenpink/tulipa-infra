@@ -1,6 +1,6 @@
 services:
   lacraia:
-    image: lumenpink/lacraia:latest
+    image: git.2lp.in/lumen/lacraia:latest
     container_name: lacraia
     restart: unless-stopped
     ports:
