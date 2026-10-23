@@ -6,8 +6,8 @@ runner:
   capacity: 1
   envs: null
   env_file: .env
-  timeout: 3h
-  shutdown_timeout: 3h
+  timeout: 45m
+  shutdown_timeout: 10m
   insecure: false
   fetch_timeout: 30s
   fetch_interval: 2s
