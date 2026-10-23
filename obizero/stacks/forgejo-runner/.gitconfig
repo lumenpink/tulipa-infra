@@ -1,0 +1,9 @@
+[url "https://gambi.2lp.in/actions/checkout"]
+	insteadOf = https://github.com/actions/checkout
+	insteadOf = git://github.com/actions/checkout
+	insteadOf = http://github.com/actions/checkout
+
+[url "https://gambi.2lp.in/actions/setup-node"]
+	insteadOf = https://github.com/actions/setup-node
+	insteadOf = git://github.com/actions/setup-node
+	insteadOf = http://github.com/actions/setup-node
