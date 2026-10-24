@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (mail) restaurar master user dovecot e configurar fail2ban (closes #39)
   - (ci) corrigir esteiras de gost e gost-ci (closes #37)
   - (caddy) declarar vhost lauda.lohn.in e roteamento no obizero (closes #24)
 
