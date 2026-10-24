@@ -36,10 +36,10 @@ assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*message_size_limit[[:space:]]*=[[:
 assert_regex "$POSTFIX_OBIZERO" '^[[:space:]]*mailbox_size_limit[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "mailbox_size_limit estritamente 0 no obizero"
 
 echo "==> [TEST] Verificando limites no Dovecot (obizero)..."
-if awk '/plugin[[:space:]]*\{/,/\}/' "$DOVECOT_OBIZERO" | grep -Eq '^[[:space:]]*quota_max_mail_size[[:space:]]*=[[:space:]]*100M([[:space:]]|$)'; then
-    echo "  [OK] quota_max_mail_size = 100M delimitado dentro do bloco plugin no Dovecot"
+if grep -Eq '^[[:space:]]*quota_mail_size[[:space:]]*=[[:space:]]*100M([[:space:]]|$)' "$DOVECOT_OBIZERO" || awk '/plugin[[:space:]]*\{/,/\}/' "$DOVECOT_OBIZERO" | grep -Eq '^[[:space:]]*quota_max_mail_size[[:space:]]*=[[:space:]]*100M([[:space:]]|$)'; then
+    echo "  [OK] quota_mail_size = 100M configurado no Dovecot (compatível com 2.4)"
 else
-    echo "  [ERRO] quota_max_mail_size = 100M ausente ou fora do bloco plugin em $DOVECOT_OBIZERO"
+    echo "  [ERRO] diretiva de cota de 100M ausente no Dovecot em $DOVECOT_OBIZERO"
     ERRORS=$((ERRORS + 1))
 fi
 
