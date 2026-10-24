@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (ci) corrigir esteiras de gost e gost-ci (closes #37)
   - (caddy) declarar vhost lauda.lohn.in e roteamento no obizero (closes #24)
 
 ### Removed
