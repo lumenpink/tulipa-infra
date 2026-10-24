@@ -1,0 +1,317 @@
+<mjml>
+  <mj-head>
+    <mj-title>Papel de Carta Trans Hackawaii</mj-title>
+    
+    <mj-raw>
+      <meta name="color-scheme" content="light dark">
+      <meta name="supported-color-schemes" content="light dark">
+    </mj-raw>
+
+    <mj-attributes>
+      <mj-all font-family="'Arial Rounded MT Bold', 'Verdana', 'Helvetica', Arial, sans-serif" color="#5a4a42" />
+      <mj-text font-size="15px" line-height="24px" />
+      <mj-class name="mono" font-family="'Courier New', Courier, 'Lucida Sans Typewriter', monospace" />
+    </mj-attributes>
+
+    <!-- Estilos Estruturais + Condicional de Dark Mode -->
+    <mj-style>
+      :root {
+        color-scheme: light dark;
+        supported-color-schemes: light dark;
+      }
+      .paper {
+        background-color: #ffffff;
+        border: 2px solid #F5A9B8;
+        border-radius: 12px;
+        box-shadow: 4px 4px 0px #5BCEFA;
+        overflow: hidden;
+        width: 92% !important;
+        max-width: 560px !important;
+        margin: 0 auto !important;
+      }
+      .pink-pill {
+        color: #c44d68 !important;
+        text-decoration: none !important;
+      }
+
+      /* === MODO ESCURO (Ativado APENAS se o leitor preferir Dark Mode) === */
+      @media (prefers-color-scheme: dark) {
+        .body, body {
+          background-color: #16161e !important;
+        }
+        .paper {
+          background-color: #22212c !important;
+          border-color: #F5A9B8 !important;
+          box-shadow: 4px 4px 0px #2b9ec9 !important;
+        }
+        .paper > table > tbody > tr > td {
+          background-color: #22212c !important;
+        }
+        
+        /* Tipografia Geral no Escuro (Isolada em .md-body) */
+        .md-body, .md-body p, .md-body li, .md-body table td {
+          color: #e2e0ec !important;
+        }
+        .md-body strong, .md-body b {
+          color: #ffb3c6 !important;
+        }
+        .md-body del, .md-body s {
+          color: #8c859e !important;
+          text-decoration-color: #F5A9B8 !important;
+        }
+        .md-body h1, .md-body h2, .md-body a, .cat-heart {
+          color: #ff9eb5 !important;
+        }
+        .md-body h3, .header-cat div, .signature-text div {
+          color: #7be0ff !important;
+        }
+        .md-body hr {
+          border-top-color: #4a3846 !important;
+        }
+
+        /* Botão Pílula do Topo */
+        .pink-pill {
+          background-color: #38232d !important;
+          color: #ffb3c6 !important;
+          border-color: #F5A9B8 !important;
+        }
+
+        /* Código, Pre e Blockquote */
+        .md-body code {
+          background-color: #38232d !important;
+          color: #ffb3c6 !important;
+          border-color: #d67586 !important;
+        }
+        .md-body pre {
+          background-color: #192730 !important;
+          color: #b5e8ff !important;
+          border-color: #2b9ec9 !important;
+          box-shadow: 2px 2px 0px #0f1c24 !important;
+        }
+        .md-body pre code {
+          background-color: transparent !important;
+          color: inherit !important;
+          border: none !important;
+        }
+        .md-body blockquote {
+          background-color: #2b2735 !important;
+          color: #c4bfd4 !important;
+          border-left-color: #F5A9B8 !important;
+        }
+
+        /* Tabelas do Markdown no Escuro */
+        .md-body table {
+          border-color: #6e4658 !important;
+        }
+        .md-body th {
+          background-color: #38232d !important;
+          color: #ffb3c6 !important;
+          border-bottom-color: #2b9ec9 !important;
+          border-right-color: #6e4658 !important;
+        }
+        .md-body td {
+          border-bottom-color: #3b3547 !important;
+          border-right-color: #3b3547 !important;
+        }
+
+        /* Barra de Rodapé */
+        .footer-bar, .footer-bar > table > tbody > tr > td {
+          background-color: #1b222c !important;
+          border-top-color: #2c4457 !important;
+        }
+        .footer-bar div {
+          color: #9890a8 !important;
+        }
+      }
+    </mj-style>
+
+    <!-- === TEMA PADRÃO (LIGHT HACKAWAII) INJETADO INLINE === -->
+    <mj-style inline="inline">
+      .md-body p {
+        margin: 0 0 14px 0;
+        padding: 0;
+      }
+      .md-body strong, .md-body b {
+        color: #42332c;
+        font-weight: bold;
+      }
+      .md-body del, .md-body s {
+        color: #9e918b;
+        text-decoration: line-through;
+        text-decoration-color: #c44d68;
+      }
+      .md-body h1, .md-body h2, .md-body h3 {
+        color: #c44d68;
+        font-family: 'Courier New', Courier, monospace;
+        margin: 20px 0 10px 0;
+        line-height: 1.3;
+      }
+      .md-body h1 { font-size: 20px; border-bottom: 1px dotted #F5A9B8; padding-bottom: 4px; }
+      .md-body h2 { font-size: 18px; }
+      .md-body h3 { font-size: 16px; color: #2b9ec9; }
+      
+      .md-body ul, .md-body ol {
+        margin: 0 0 14px 0;
+        padding-left: 22px;
+      }
+      .md-body li {
+        margin-bottom: 6px;
+      }
+      .md-body li::marker {
+        color: #F5A9B8;
+      }
+      .md-body hr {
+        border: 0;
+        border-top: 2px dashed #ffe4e8;
+        margin: 20px 0;
+      }
+      .md-body a {
+        color: #c44d68;
+        text-decoration: none;
+        border-bottom: 1px dashed #F5A9B8;
+        font-weight: bold;
+      }
+      .md-body code {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 13px;
+        background-color: #fff0f3;
+        color: #c44d68;
+        padding: 2px 5px;
+        border-radius: 4px;
+        border: 1px solid #F5A9B8;
+      }
+      .md-body pre {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 13px;
+        line-height: 18px;
+        background-color: #f7fcfe;
+        color: #2c5d72;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px dashed #5BCEFA;
+        box-shadow: 2px 2px 0px #bce8f7;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        margin: 14px 0;
+      }
+      .md-body pre code {
+        background-color: transparent;
+        color: inherit;
+        padding: 0;
+        border: none;
+      }
+      .md-body blockquote {
+        margin: 14px 0;
+        padding: 10px 15px;
+        border-left: 4px solid #F5A9B8;
+        background-color: #fffafb;
+        color: #7a6a62;
+        font-style: italic;
+        border-radius: 0 8px 8px 0;
+      }
+      .md-body blockquote p {
+        margin-bottom: 0;
+      }
+      .md-body table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 14px;
+        line-height: 20px;
+        border: 1px solid #F5A9B8;
+      }
+      .md-body th {
+        background-color: #fff0f3;
+        color: #c44d68;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 2px dashed #5BCEFA;
+        border-right: 1px dotted #F5A9B8;
+      }
+      .md-body td {
+        padding: 8px 10px;
+        border-bottom: 1px dotted #F5A9B8;
+        border-right: 1px dotted #F5A9B8;
+        color: #5a4a42;
+      }
+    </mj-style>
+  </mj-head>
+  
+  <mj-body background-color="#fdf6e3" css-class="body" width="600px">
+    <mj-spacer height="25px" />
+
+    <mj-wrapper css-class="paper" padding="0px">
+      
+      <!-- Faixa Bandeira Trans -->
+      <mj-raw>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="line-height:0; font-size:0;">
+          <tr><td height="5" bgcolor="#5BCEFA" style="background-image: linear-gradient(#5BCEFA, #5BCEFA);"></td></tr>
+          <tr><td height="5" bgcolor="#F5A9B8" style="background-image: linear-gradient(#F5A9B8, #F5A9B8);"></td></tr>
+          <tr><td height="5" bgcolor="#FFFFFF" style="background-image: linear-gradient(#FFFFFF, #FFFFFF);"></td></tr>
+          <tr><td height="5" bgcolor="#F5A9B8" style="background-image: linear-gradient(#F5A9B8, #F5A9B8);"></td></tr>
+          <tr><td height="5" bgcolor="#5BCEFA" style="background-image: linear-gradient(#5BCEFA, #5BCEFA);"></td></tr>
+        </table>
+      </mj-raw>
+
+      <!-- Cabeçalho (Opção 3: Kaomoji 18px Bicolor + Botão Pílula) -->
+      <mj-section padding="15px 15px 0px 15px">
+        <mj-group vertical-align="middle">
+          <mj-column width="50%" vertical-align="middle">
+            <mj-text css-class="header-cat" mj-class="mono" align="left" font-size="18px" color="#2b9ec9" font-weight="bold" padding="0px" padding-left="5px">
+              ~('^..^)<span class="cat-heart" style="color: #c44d68;">♡</span>
+            </mj-text>
+          </mj-column>
+          <mj-column width="50%" vertical-align="middle">
+            <mj-text mj-class="mono" align="right" font-size="12px" font-weight="bold" padding="0px" padding-right="5px">
+              <a href="https://lumen.pink" class="pink-pill" style="background-color: #fff0f3; color: #c44d68; border: 1px solid #F5A9B8; border-radius: 12px; padding: 4px 10px; text-decoration: none; display: inline-block; font-family: 'Courier New', Courier, monospace;">
+                lumen.pink ↗
+              </a>
+            </mj-text>
+          </mj-column>
+        </mj-group>
+      </mj-section>
+      
+      <!-- Linha divisória pontilhada -->
+      <mj-section padding="0px">
+        <mj-column>
+          <mj-divider border-width="2px" border-style="dotted" border-color="#5BCEFA" padding="10px 20px" />
+        </mj-column>
+      </mj-section>
+
+      <!-- Corpo (Ponto de injeção do papéli isolado em .md-body) -->
+      <mj-section padding="10px 20px 0px 20px">
+        <mj-column>
+          <mj-text>
+            <div class="md-body">
+              {{content}}
+            </div>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+
+      <!-- Fecho e Assinatura -->
+      <mj-section padding="10px 20px 20px 20px">
+        <mj-column>
+          <mj-text css-class="signature-text" mj-class="mono" align="right" font-size="13px" line-height="20px" color="#2b9ec9" padding-right="5px">
+            ^.^'s &amp; []'s<br/>
+            <strong>Lumen Lohn Freitas</strong>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+
+      <!-- Rodapé Isolado -->
+      <mj-section css-class="footer-bar" padding="0px" background-color="#f7fcfe" border-top="2px dashed #bce8f7">
+        <mj-column>
+          <mj-text mj-class="mono" align="center" font-size="12px" color="#8c827d" padding="10px">
+            Feito com 💖, 🐾 e 🧶
+          </mj-text>
+        </mj-column>
+      </mj-section>
+
+    </mj-wrapper>
+    <mj-spacer height="25px" />
+  </mj-body>
+</mjml>

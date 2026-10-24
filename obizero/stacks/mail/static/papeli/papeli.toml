@@ -3,25 +3,41 @@ listen = "inet:0.0.0.0:8899"
 templates_dir = "/etc/papeli/templates"
 
 [default]
-company_name = "Baquara"
-logo_url = "https://lohn.in/logo.png"
-template_html = "default.mjml"
-template_txt = "default.txt.j2"
-disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
-
-[domains."lohn.in"]
-company_name = "Lohn Studio"
-logo_url = "https://lohn.in/assets/logo.png"
-disclaimer = "Mensagem protegida pela política de privacidade e segurança da informação."
+header_title = "Lumen Pink"
+company_name = ""
+logo_url = ""
+template_strategy = "static"
+template_html = "hackawaii.mjml"
+template_pool = ["hackawaii.mjml"]
+disclaimer = ""
 
 [domains."lumen.pink"]
-company_name = "Lumen"
-disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+header_title = "Lumen Pink"
+template_strategy = "static"
+template_html = "hackawaii.mjml"
+template_pool = ["hackawaii.mjml"]
+
+[domains."lohn.in"]
+header_title = "Lohn Studio"
+company_name = "Lohn Studio"
+logo_url = "https://lohn.in/assets/logo.png"
+template_strategy = "static"
+template_html = "hackawaii.mjml"
+template_pool = ["hackawaii.mjml"]
+disclaimer = "Mensagem protegida pela política de privacidade e segurança da informação."
 
 [domains."2lp.in"]
+header_title = "2LP"
 company_name = "2LP"
-disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+template_strategy = "static"
+template_html = "hackawaii.mjml"
+template_pool = ["hackawaii.mjml"]
+disclaimer = ""
 
 [domains."whostyles.org"]
+header_title = "WhoStyles"
 company_name = "WhoStyles"
-disclaimer = "Mensagem transmitida com privacidade pelo ecossistema Baquara."
+template_strategy = "static"
+template_html = "hackawaii.mjml"
+template_pool = ["hackawaii.mjml"]
+disclaimer = ""
