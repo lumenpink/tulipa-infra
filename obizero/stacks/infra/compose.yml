@@ -36,6 +36,20 @@ services:
       - ./static/homepage:/app/config:ro
       - ./data/homepage/logs:/app/config/logs
 
+  crates-cache:
+    image: ravenexp/crates-io-proxy:latest
+    container_name: crates-cache
+    restart: always
+    environment:
+      - CRATES_IO_PROXY_URL=https://crates.2lp.in/
+      - CRATES_IO_PROXY_CACHE_DIR=/var/cache/crates-io-proxy
+      - CRATES_IO_PROXY_CACHE_TTL=86400
+    volumes:
+      - /media/hd1/crates-cache:/var/cache/crates-io-proxy
+    networks:
+      - internal_net
+      - public_net
+
 # cloudflared já roda nativo via systemd (cloudflared.service) no obizero
 
 networks:

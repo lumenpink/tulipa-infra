@@ -212,4 +212,9 @@ resenha.{$DOMAIN:lohn.in} {
 	reverse_proxy resenha:3030
 }
 
+# Crates.io Pull-Through Cache (Offline-first sparse registry proxy)
+crates.2lp.in, crates.{$DOMAIN:lohn.in} {
+	reverse_proxy crates-cache:3080
+}
+
 
