@@ -2,6 +2,7 @@ services:
   forgejo-runner:
     image: code.forgejo.org/forgejo/runner:12.13.0
     container_name: forgejo-runner
+    init: true
     restart: unless-stopped
     user: "0:0"
     command: ["/bin/forgejo-runner", "daemon", "--config", "/config.yaml"]

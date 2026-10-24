@@ -13,8 +13,8 @@ runner:
   fetch_interval: 2s
   report_interval: 1s
   labels:
-  - debian:docker://docker.io/library/node:lts
-  - ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-22.04
+  - debian:docker://gambi.2lp.in/lumen/gost-ci-cross:latest
+  - ubuntu-latest:docker://gambi.2lp.in/lumen/gost-ci-cross:latest
 cache:
   enabled: true
   port: 0
@@ -36,6 +36,9 @@ container:
     -v /media/hd1/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
     -v /media/hd1/forgejo-cache/cargo/git:/root/.cargo/git:rw
     -v /media/hd1/forgejo-cache/sccache:/root/.cache/sccache:rw
+    -v /var/run/docker.sock:/var/run/docker.sock:rw
+    -v /usr/bin/docker:/usr/bin/docker:ro
+    -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
     -e SCCACHE_DIR=/root/.cache/sccache
     -e SCCACHE_CACHE_SIZE=50G
   workdir_parent: null
@@ -47,6 +50,9 @@ container:
   - /media/hd1/forgejo-cache/cargo/registry
   - /media/hd1/forgejo-cache/cargo/git
   - /media/hd1/forgejo-cache/sccache
+  - /var/run/docker.sock
+  - /usr/bin/docker
+  - /usr/libexec/docker/cli-plugins
   docker_host: automount
   force_pull: false
   force_rebuild: false
