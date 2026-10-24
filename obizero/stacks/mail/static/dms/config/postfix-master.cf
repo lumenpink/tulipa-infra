@@ -1,0 +1,2 @@
+# Override para permitir que o Amavis re-injete e-mails para entrega externa
+127.0.0.1:10025/inet/smtpd_relay_restrictions = permit_mynetworks,reject

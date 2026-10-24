@@ -31,3 +31,15 @@ fts flatcurve {
 plugin {
   quota_max_mail_size = 100M
 }
+
+# ==============================================================================
+# DOVECOT MASTER USER (SSO SNAPPYMAIL / AUTHELIA)
+# ==============================================================================
+auth_master_user_separator = *
+
+passdb passdb-snappymaster {
+  driver = passwd-file
+  master = yes
+  passwd_file_path = /tmp/docker-mailserver/dovecot-master-users
+}
+

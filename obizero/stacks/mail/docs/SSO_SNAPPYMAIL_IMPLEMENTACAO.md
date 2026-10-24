@@ -84,65 +84,18 @@ O Docker Mailserver utiliza o **Dovecot 2.4.x**. A versão 2.4 introduziu altera
 
 ---
 
-### Passo 2: Instalação do Plugin ProxyAuth no SnappyMail
+## 4. Prevenção de Falsos Positivos no Fail2ban (Whitelist de Redes Internas)
 
-O SnappyMail possui um plugin oficial chamado `proxy-auth` (localizado no repositório GitHub do projeto sob `plugins/proxy-auth`).
+Para evitar que quedas de sessão, reconfigurações ou erros transitórios de credenciais no SnappyMail causem o banimento do container `webmail` pelo `fail2ban` no container `mailserver`, as redes locais e sub-redes Docker internas devem ser explicitamente ignoradas em `fail2ban-jail.cf`:
 
-#### Procedimentos:
-1. Download do plugin e script frontend:
-   - `index.php` -> lógica de interceptação e login.
-   - `js/auto-login.js` -> script injetado no navegador que detecta a presença do usuário autenticado no header e dispara o redirecionamento para `/?ProxyAuth`.
-2. Os arquivos foram organizados em:
-   `/var/lib/snappymail/_data_/_default_/plugins/proxy-auth/`
-3. Ajustadas as permissões para o usuário do container Alpine (`www-data:www-data`, UID/GID `82:82`).
-
----
-
-### Passo 3: Configuração e Criptografia do Plugin
-
-O SnappyMail armazena as configurações de plugins no diretório:
-`/var/lib/snappymail/_data_/_default_/configs/plugin-proxy-auth.json`
-
-Campos sensíveis declarados com `SetEncrypted()` no plugin precisam ser obrigatoriamente criptografados com o `APP_SALT` gerado na instalação do SnappyMail.
-
-#### Descoberta do Salt Real:
-O `APP_SALT` é derivado de `SALT.php` concatenado com o caminho base `_default_`. No container em execução:
-- `APP_SALT = 59a20fa43a23ca9a8220bbba487a0a0e`
-
-#### Estrutura do arquivo gerado (`plugin-proxy-auth.json`):
-```json
-{
-    "plugin": {
-        "master_separator": "[\"c29kaXVt\",\"kFwth1AR42Jsb4oDXdh+sojFa5PnUBHQ\",\"n9p2bS+c+wuNwipND8X/0nOHLg==\"]",
-        "master_user": "[\"c29kaXVt\",\"BI19q7z2zGdJtQDZaFwjSZFiqQ0Kl59v\",\"PRgMyFmrZ7b1Pez8YYXNAFEvmknXZ7lMi8aYISB6\"]",
-        "master_password": "[\"c29kaXVt\",\"SRLH/Jjwar9gyVyrMeyzmsDFNzCLIwzd\",\"Qm0LIE2MJVNa+JFjqGg7DW3LQOZ4CYPfawkyvNEOvvA918WA\"]",
-        "header_name": "[\"c29kaXVt\",\"SuaOjle9ft1W5VgANwv3Lrfh3HyTzETr\",\"tzSY4ANC9gK/REWVybVNwsnI/tX5i7f7Y08MWXou\"]",
-        "check_proxy": false,
-        "proxy_ip": "[\"c29kaXVt\",\"J4/D1h8aQOOJPXddw6TUg/CU4vWoCRsD\",\"4xG1K04t0X5k9F2/Ml56IbZ5KTcyxhshN3Lyeajiwo0=\"]",
-        "auto_login": true
-    }
-}
-```
-
-Valores descriptografados correspondentes:
-- `master_separator`: `*`
-- `master_user`: `snappymaster`
-- `master_password`: `Snappy@Master2026!`
-- `header_name`: `Remote-Email`
-- `check_proxy`: `false` (rede Docker interna já isolada e confiável)
-- `auto_login`: `true`
-
-#### Ativação no `application.ini`:
-No arquivo `/var/lib/snappymail/_data_/_default_/configs/application.ini`:
 ```ini
-[plugins]
-enable = On
-enabled_list = "proxy-auth"
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10
 ```
 
 ---
 
-### Passo 4: Integração com o Caddy Proxy
+## 5. Integração com o Caddy Proxy
 
 No `/home/lumen/stacks/infra/static/caddy/Caddyfile`:
 
@@ -167,15 +120,3 @@ No `/home/lumen/stacks/infra/static/caddy/Caddyfile`:
        reverse_proxy webmail:8888
    }
    ```
-
----
-
-### Passo 5: Fechamento de Porta Exposta (Hardening)
-
-A porta `8880:8888` exposta no host para o container `webmail` foi removida do `compose.yml`. Todo o tráfego deve obrigatoriamente transitar pelo Caddy com autenticação do Authelia.
-
----
-
-### Passo 6: Script de Automação e Recuperação
-
-Criado o script utilitário `/home/lumen/stacks/mail/scripts/configure-proxyauth-plugin.sh` para regerar a criptografia e reconfigurar o plugin instantaneamente caso o volume seja reinicializado.

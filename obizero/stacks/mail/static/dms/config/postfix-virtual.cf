@@ -1,0 +1,11 @@
+# ==============================================================================
+# POSTFIX VIRTUAL ALIASES & CATCH-ALL CONFIGURATION
+# ==============================================================================
+# Todos os 4 domínios + hostname local encaminham qualquer endereço recebido para hi@lumen.pink
+@lumen.pink hi@lumen.pink
+@lohn.in hi@lumen.pink
+@2lp.in hi@lumen.pink
+@whostyles.org hi@lumen.pink
+@mail.lohn.in hi@lumen.pink
+lumen@mail.lohn.in hi@lumen.pink
+root@mail.lohn.in hi@lumen.pink
