@@ -50,6 +50,13 @@ else
     echo "OK: CRATES_IO_PROXY_URL configurado."
 fi
 
+if ! grep -qF 'user: "1000:1000"' "$COMPOSE_FILE"; then
+    echo "FALHA: Diretiva 'user: \"1000:1000\"' ausente no compose.yml."
+    FAILED=1
+else
+    echo "OK: Diretiva 'user: \"1000:1000\"' configurada."
+fi
+
 # 3. Validar compose.yml com docker compose config
 if command -v docker >/dev/null 2>&1; then
     if docker compose -f "$COMPOSE_FILE" config >/dev/null 2>&1; then

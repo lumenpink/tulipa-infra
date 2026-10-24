@@ -12,6 +12,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (crates) implantar pull-through cache para crates.io no obizero (closes #38)
   - (theme) desenhar e aplicar novo tema customizado para a gambi (closes #34)
   - (forge) renomear forge para gambi.2lp.in sem manter dominio legado (closes #33)
   - (runner) persistir cache de dependencias e compilacao rust no hd1 (closes #35)

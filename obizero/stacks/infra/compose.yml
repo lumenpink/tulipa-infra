@@ -40,6 +40,7 @@ services:
     image: ravenexp/crates-io-proxy:latest
     container_name: crates-cache
     restart: always
+    user: "1000:1000"
     environment:
       - CRATES_IO_PROXY_URL=https://crates.2lp.in/
       - CRATES_IO_PROXY_CACHE_DIR=/var/cache/crates-io-proxy
