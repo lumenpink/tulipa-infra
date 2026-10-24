@@ -55,9 +55,30 @@ assert_regex() {
     fi
 }
 
+assert_regex_not() {
+    local file="$1"
+    local pattern="$2"
+    local desc="$3"
+
+    if [ ! -f "$file" ]; then
+        echo "  [ERRO] Arquivo não encontrado: $file"
+        ERRORS=$((ERRORS + 1))
+        return
+    fi
+
+    if grep -Eq "$pattern" "$file"; then
+        echo "  [ERRO] $desc (padrão indesejado '$pattern' encontrado em $file)"
+        ERRORS=$((ERRORS + 1))
+    else
+        echo "  [OK] $desc"
+    fi
+}
+
 echo "==> [TEST] Verificando existência e integridade do template hackawaii.mjml..."
 assert_file_exists "$TEMPLATE_FILE" "Arquivo hackawaii.mjml existe no repositório"
 assert_file_not_exists "$TYPO_FILE" "Arquivo com erro tipográfico hackawii.mjml não existe"
+assert_regex "$TEMPLATE_FILE" '\{\{[[:space:]]*content_html[[:space:]]*\}\}' "Ponto de injeção content_html presente no template"
+assert_regex_not "$TEMPLATE_FILE" '\{\{[[:space:]]*content[[:space:]]*\}\}' "Placeholder incorreto {{content}} ausente no template"
 
 echo "==> [TEST] Verificando configuração do Papéli (papeli.toml)..."
 assert_regex "$PAPELI_TOML" '^[[:space:]]*template_strategy[[:space:]]*=[[:space:]]*"static"' "template_strategy é static no default"
