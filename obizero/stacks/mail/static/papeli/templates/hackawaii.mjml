@@ -286,7 +286,7 @@
         <mj-column>
           <mj-text>
             <div class="md-body">
-              {{content}}
+              {{ content_html }}
             </div>
           </mj-text>
         </mj-column>
