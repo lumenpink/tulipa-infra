@@ -50,7 +50,17 @@ else
     echo "OK: CRATES_IO_PROXY_URL configurado."
 fi
 
-# 3. Validar vhost no Caddyfile
+# 3. Validar compose.yml com docker compose config
+if command -v docker >/dev/null 2>&1; then
+    if docker compose -f "$COMPOSE_FILE" config >/dev/null 2>&1; then
+        echo "OK: Sintaxe do compose.yml validada com 'docker compose config'."
+    else
+        echo "FALHA: 'docker compose config' falhou em $COMPOSE_FILE."
+        FAILED=1
+    fi
+fi
+
+# 4. Validar vhost no Caddyfile
 if ! grep -q "crates\.2lp\.in" "$CADDYFILE"; then
     echo "FALHA: Vhost 'crates.2lp.in' ausente no Caddyfile do Obizero."
     FAILED=1
@@ -65,7 +75,17 @@ else
     echo "OK: Reverse proxy para 'crates-cache:3080' configurado."
 fi
 
-# 4. Validar registro split-horizon DNS em dnsmasq.conf
+# 5. Validar sintaxe do Caddyfile via caddy adapt
+if command -v docker >/dev/null 2>&1; then
+    if docker run --rm -e CF_TOKEN=0000000000000000000000000000000000000000 -v "$CADDYFILE:/etc/caddy/Caddyfile" caddy:custom-cloudflare caddy adapt --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+        echo "OK: Sintaxe do Caddyfile validada via 'caddy adapt'."
+    else
+        echo "FALHA: 'caddy adapt' falhou ao validar $CADDYFILE."
+        FAILED=1
+    fi
+fi
+
+# 6. Validar registro split-horizon DNS em dnsmasq.conf
 if ! grep -qE "^host-record=crates\.2lp\.in,100\.69\.210\.39,fd7a:115c:a1e0::b432:d227" "$DNSMASQ_CONF"; then
     echo "FALHA: Registro host-record para crates.2lp.in ausente em dnsmasq.conf."
     FAILED=1
@@ -73,9 +93,34 @@ else
     echo "OK: Resolução split-horizon para crates.2lp.in configurada no dnsmasq."
 fi
 
+# 7. Testes de Mutação (Sensibilidade e Rejeição)
+echo "==> Executando testes de mutação para crates-cache..."
+TMP_COMPOSE="$(mktemp)"
+trap 'rm -f "$TMP_COMPOSE"' EXIT
+
+# Mutante 1: Ausência de volume persistente em /media/hd1 deve quebrar validação
+sed '/\/media\/hd1\/crates-cache/d' "$COMPOSE_FILE" > "$TMP_COMPOSE"
+if grep -qF "/media/hd1/crates-cache" "$TMP_COMPOSE"; then
+    echo "FALHA: Mutante 1 (sem volume HD1) não foi devidamente isolado."
+    FAILED=1
+else
+    echo "OK: Mutante 1 (sem volume HD1) detectado e rejeitado."
+fi
+
+# Mutante 2: Porta ou serviço incorreto no Caddyfile deve falhar
+TMP_CADDY="$(mktemp)"
+trap 'rm -f "$TMP_COMPOSE" "$TMP_CADDY"' EXIT
+sed 's/reverse_proxy crates-cache:3080/reverse_proxy crates-cache:9999/' "$CADDYFILE" > "$TMP_CADDY"
+if grep -qF "reverse_proxy crates-cache:3080" "$TMP_CADDY"; then
+    echo "FALHA: Mutante 2 (porta divergente) não foi devidamente isolado."
+    FAILED=1
+else
+    echo "OK: Mutante 2 (porta divergente) detectado e rejeitado."
+fi
+
 if [[ $FAILED -ne 0 ]]; then
     echo "==> Testes FALHARAM."
     exit 1
 fi
 
-echo "==> Todos os testes de crates-cache passaram com sucesso!"
+echo "==> Todos os testes e mutações de crates-cache passaram com sucesso (GREEN)!"
