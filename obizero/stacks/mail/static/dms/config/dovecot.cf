@@ -28,9 +28,9 @@ fts flatcurve {
 # ==============================================================================
 # QUOTA & MESSAGE SIZE CONFIGURATION (100 MB)
 # ==============================================================================
-plugin {
-  quota_max_mail_size = 100M
-}
+# No Dovecot 2.4 a diretiva de limite por mensagem é 'quota_mail_size' no nível global
+quota_mail_size = 100M
+
 
 # ==============================================================================
 # DOVECOT MASTER USER (SSO SNAPPYMAIL / AUTHELIA)
