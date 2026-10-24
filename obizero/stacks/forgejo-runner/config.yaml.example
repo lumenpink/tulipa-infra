@@ -36,7 +36,6 @@ container:
     -v /media/hd1/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
     -v /media/hd1/forgejo-cache/cargo/git:/root/.cargo/git:rw
     -v /media/hd1/forgejo-cache/sccache:/root/.cache/sccache:rw
-    -v /var/run/docker.sock:/var/run/docker.sock:rw
     -v /usr/bin/docker:/usr/bin/docker:ro
     -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
     -e SCCACHE_DIR=/root/.cache/sccache
