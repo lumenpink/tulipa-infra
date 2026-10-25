@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (ci) remover campo permissions incompativel com forgejo no ecossistema (closes #36)
   - (mail) corrigir placeholder de injecao no hackawaii (closes #41)
   - (mail) restaurar master user dovecot e configurar fail2ban (closes #39)
   - (ci) corrigir esteiras de gost e gost-ci (closes #37)
