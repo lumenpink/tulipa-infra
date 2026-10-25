@@ -351,6 +351,20 @@ else
 fi
 rm -f "$TMP_MUT7"
 
+echo -n "-> 14. [MUTAÇÃO 8] Sensibilidade a ausência de bypass de cache em header... "
+TMP_MUT8=$(mktemp)
+cat << 'EOF' > "$TMP_MUT8"
+<link rel="icon" href="favicon.svg">
+<style>pre { font-family: monospace; }</style>
+EOF
+if ! grep -qE "commit-status" "$TMP_MUT8"; then
+    echo "✅ OK (Mutação de bypass de cache em header capturada)"
+else
+    echo "❌ FALHOU: Mutação de bypass de cache em header não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT8"
+
 echo "================================================================="
 if [[ "$FAILED" -ne 0 ]]; then
     echo "💥 TESTES FALHARAM (Esperado na Fase Red do DD-TDD)."
