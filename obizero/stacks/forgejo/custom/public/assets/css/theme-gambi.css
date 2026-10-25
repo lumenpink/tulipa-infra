@@ -38,6 +38,15 @@
   --color-red: #f7768e;                /* Quebra: erro de compilação / falha */
   --color-orange: #ff9e64;             /* Alerta: improviso temporário */
   --color-blue: #7aa2f7;               /* Branch / Ref */
+  --color-yellow: #ffd166;
+  --color-yellow-dark-1: #e0b852;
+  --color-yellow-dark-2: #c49f3e;
+
+  /* Aliases para classes .text.<cor> do Forgejo */
+  --color-thin-green: var(--color-green);
+  --color-thin-red: var(--color-red);
+  --color-thin-yellow: var(--color-primary);
+  --color-thin-orange: var(--color-orange);
 
   /* Tipografia & Textos */
   --color-text: #c0caf5;
@@ -136,4 +145,47 @@
   background-color: rgba(255, 209, 102, 0.2) !important;
   color: var(--color-primary) !important;
   border-color: var(--color-primary) !important;
+}
+
+/* Ícones de Esteira / Pipeline no Painel e Repositórios (commit-status) */
+.text.green,
+.commit-status.text.green,
+svg.commit-status.text.green {
+  color: var(--color-green) !important;
+  fill: var(--color-green) !important;
+}
+
+.text.red,
+.commit-status.text.red,
+svg.commit-status.text.red {
+  color: var(--color-red) !important;
+  fill: var(--color-red) !important;
+}
+
+.text.yellow,
+.commit-status.text.yellow,
+svg.commit-status.text.yellow {
+  color: var(--color-primary) !important;
+  fill: var(--color-primary) !important;
+}
+
+.text.grey,
+.commit-status.text.grey,
+svg.commit-status.text.grey {
+  color: var(--color-text-light) !important;
+  fill: var(--color-text-light) !important;
+}
+
+.text.orange,
+.commit-status.text.orange,
+svg.commit-status.text.orange {
+  color: var(--color-orange) !important;
+  fill: var(--color-orange) !important;
+}
+
+.text.purple,
+.commit-status.text.purple,
+svg.commit-status.text.purple {
+  color: #b55fe6 !important;
+  fill: #b55fe6 !important;
 }
