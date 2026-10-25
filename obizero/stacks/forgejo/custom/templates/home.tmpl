@@ -1,0 +1,43 @@
+{{template "base/head" .}}
+<div role="main" aria-label="{{if .IsSigned}}{{ctx.Locale.Tr "dashboard"}}{{else}}{{ctx.Locale.Tr "home"}}{{end}}" class="page-content home">
+  <div class="ui container" style="margin-top: 40px; margin-bottom: 60px;">
+    
+    <!-- Painel de Entrada de Garagem -->
+    <div class="ui segment" style="background: #1a1b26; border-left: 6px solid #ffd166; padding: 30px;">
+      <h1 class="ui header" style="color: #f0f6fc; font-family: var(--fonts-monospace); font-size: 2.2rem; margin-bottom: 5px;">
+        gambi<span style="color: #ffd166;">_</span>
+      </h1>
+      <p style="color: #7aa2f7; font-family: var(--fonts-monospace); font-size: 1rem;">
+        Oficina central de versionamento. Entrou, limpou a bota e não mexe onde tem faísca.
+      </p>
+
+      <div class="ui divider" style="border-color: #292e42;"></div>
+
+      <div class="ui two column stackable grid" style="margin-top: 15px;">
+        <div class="column">
+          <h3 style="color: #ffd166; font-family: var(--fonts-monospace);">// REGRAS DA BANCADA</h3>
+          <ul style="color: #c0caf5; line-height: 1.8; font-family: var(--fonts-monospace); list-style-type: square;">
+            <li>Testou na máquina local e funcionou? Sobe.</li>
+            <li>Conflito no merge se resolve com alicate e paciência.</li>
+            <li>Caiu goteira em cima da placa? Desliga a chave geral.</li>
+            <li>Commit sem descrição clara vai levar bronca na janta.</li>
+          </ul>
+        </div>
+        
+        <div class="column" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start;">
+          <div style="background: #13141c; border: 1px dashed #ffd166; padding: 15px; width: 100%;">
+            <span style="color: #f7768e; font-weight: bold; font-family: var(--fonts-monospace);">[PERIGO: TENSÃO ELEVADA]</span>
+            <p style="color: #a9b1d6; font-size: 0.9rem; margin-top: 5px;">
+              Repositórios públicos e privados operando sob refrigeração de ventilador de mesa.
+            </p>
+            <a href="{{AppSubUrl}}/explore/repos" class="ui button" style="background: #ffd166; color: #1a1b26; font-family: var(--fonts-monospace); font-weight: bold; margin-top: 10px;">
+              Ir para o Chão da Oficina →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{{template "base/footer" .}}

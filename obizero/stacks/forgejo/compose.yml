@@ -1,6 +1,6 @@
 services:
   forgejo:
-    image: code.forgejo.org/forgejo/forgejo:10.0.1
+    image: code.forgejo.org/forgejo/forgejo:17.0.0
     container_name: forgejo
     restart: unless-stopped
     environment:
@@ -14,12 +14,12 @@ services:
       - "2222:22"
     volumes:
       - type: bind
-        source: /media/hd2/forgejo
+        source: /media/hd1/forgejo
         target: /mnt/hd/forgejo
         bind:
           create_host_path: false
       - type: bind
-        source: /media/hd2/forgejo/custom
+        source: /media/hd1/forgejo/custom
         target: /data/gitea
         bind:
           create_host_path: false
