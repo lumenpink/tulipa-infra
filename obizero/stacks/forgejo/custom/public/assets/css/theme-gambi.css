@@ -93,8 +93,40 @@
   border-bottom: 2px solid #ffd166 !important;
 }
 
-/* Tags e Badges de Oficina */
-.ui.label {
+/* Marcadores de Ação e Status Semânticos (Semáforo de Oficina) */
+.ui.green.label,
+.ui.positive.label,
+.ui.green.button,
+.ui.positive.button {
+  background-color: var(--color-green) !important;
+  color: #16161e !important;
+  border-color: var(--color-green) !important;
+  font-weight: 700 !important;
+}
+
+.ui.yellow.label,
+.ui.orange.label,
+.ui.warning.label,
+.ui.yellow.button,
+.ui.warning.button {
+  background-color: var(--color-primary) !important;
+  color: #16161e !important;
+  border-color: var(--color-primary) !important;
+  font-weight: 700 !important;
+}
+
+.ui.red.label,
+.ui.negative.label,
+.ui.red.button,
+.ui.negative.button {
+  background-color: var(--color-red) !important;
+  color: #ffffff !important;
+  border-color: var(--color-red) !important;
+  font-weight: 700 !important;
+}
+
+/* Rótulos neutros (apenas os que não possuem classe de cor) */
+.ui.label:not(.green):not(.positive):not(.red):not(.negative):not(.yellow):not(.orange):not(.warning):not(.primary):not(.blue):not(.purple) {
   background-color: var(--color-box-header) !important;
   color: var(--color-text) !important;
   border: 1px solid var(--color-border) !important;

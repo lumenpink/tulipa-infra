@@ -107,8 +107,8 @@ if [[ -f "$THEME_FILE" ]]; then
         echo -e "\n   ❌ Ausentes regras para marcadores amarelos/laranja de alerta/atenção"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
-    if grep -qE "^\.ui\.label\s*\{" "$THEME_FILE"; then
-        echo -e "\n   ❌ Encontrado seletor genérico .ui.label que atropela cores semânticas"
+    if grep -Pzo '(?s)\.ui\.label\s*\{[^}]*background' "$THEME_FILE" >/dev/null 2>&1; then
+        echo -e "\n   ❌ Encontrado seletor genérico .ui.label com background que atropela cores semânticas"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
 
