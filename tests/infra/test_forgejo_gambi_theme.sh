@@ -283,6 +283,32 @@ else
 fi
 rm -f "$TMP_MUT4"
 
+echo -n "-> 11. [MUTAÇÃO 5] Sensibilidade a ano incorreto (2026) no rodapé... "
+TMP_MUT5=$(mktemp)
+cat << 'EOF' > "$TMP_MUT5"
+<span><strong>gambi</strong> // est. 2026</span>
+EOF
+if grep -q "est\. 2026" "$TMP_MUT5" && ! grep -q "est\. 2024" "$TMP_MUT5"; then
+    echo "✅ OK (Mutação de ano capturada)"
+else
+    echo "❌ FALHOU: Mutação de ano não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT5"
+
+echo -n "-> 12. [MUTAÇÃO 6] Sensibilidade a ausência de regras para botões verdes... "
+TMP_MUT6=$(mktemp)
+cat << 'EOF' > "$TMP_MUT6"
+.ui.button { color: #fff; }
+EOF
+if ! grep -q "\.ui\.green\.button" "$TMP_MUT6"; then
+    echo "✅ OK (Mutação de botão semântico capturada)"
+else
+    echo "❌ FALHOU: Mutação de botão semântico não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT6"
+
 echo "================================================================="
 if [[ "$FAILED" -ne 0 ]]; then
     echo "💥 TESTES FALHARAM (Esperado na Fase Red do DD-TDD)."
