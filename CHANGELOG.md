@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (theme) corrigir visibilidade de icones de esteiras e semaforo (closes #34)
   - (theme) restaurar semaforo de acoes e ano 2024 no rodape (closes #34)
   - (ci) remover campo permissions incompativel com forgejo no ecossistema (closes #36)
   - (mail) corrigir placeholder de injecao no hackawaii (closes #41)
