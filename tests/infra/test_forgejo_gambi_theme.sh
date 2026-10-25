@@ -69,8 +69,8 @@ if [[ -f "$THEME_FILE" ]]; then
         "--color-primary-contrast:\s*#1a1b26"
         "--color-primary-dark-1:\s*#e0b852"
         "--color-primary-dark-2:\s*#c49f3e"
-        "--color-green:\s*#9ece6a"
-        "--color-red:\s*#f7768e"
+        "--color-green:\s*#3fb950"
+        "--color-red:\s*#f85149"
         "--color-orange:\s*#ff9e64"
         "--color-blue:\s*#7aa2f7"
         "--color-yellow:"
@@ -127,6 +127,17 @@ if [[ -f "$THEME_FILE" ]]; then
     fi
     if ! grep -qE -e "commit-status.*text\.yellow|text\.yellow.*commit-status" "$THEME_FILE"; then
         echo -e "\n   ❌ Ausente regra específica para ícone de esteira amarelo (waiting)"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "commit-status.*opacity:\s*1\s*!important|opacity:\s*1\s*!important.*commit-status" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra de opacidade 100% para ícones de esteira"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+
+    # Validar injeção no cabeçalho custom/header.tmpl para bypass de cache
+    HEADER_FILE="$CUSTOM_DIR/templates/custom/header.tmpl"
+    if ! grep -qE -e "commit-status" "$HEADER_FILE" || ! grep -qE -e "text\.green" "$HEADER_FILE"; then
+        echo -e "\n   ❌ header.tmpl não contém injeção direta de estilos de commit-status para bypass de cache"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
 
