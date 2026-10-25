@@ -34,8 +34,8 @@
   --color-primary-light-1: #ffe08a;
   --color-primary-light-2: #ffecb3;
 
-  --color-green: #9ece6a;              /* Sucesso: teste passou */
-  --color-red: #f7768e;                /* Quebra: erro de compilação / falha */
+  --color-green: #3fb950;              /* Sucesso: esteiras verdes e testes aprovados */
+  --color-red: #f85149;                /* Quebra: esteiras vermelhas e falhas */
   --color-orange: #ff9e64;             /* Alerta: improviso temporário */
   --color-blue: #7aa2f7;               /* Branch / Ref */
   --color-yellow: #ffd166;
@@ -148,6 +148,13 @@
 }
 
 /* Ícones de Esteira / Pipeline no Painel e Repositórios (commit-status) */
+.commit-status,
+svg.commit-status,
+.commit-status.icon {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
 .text.green,
 .commit-status.text.green,
 svg.commit-status.text.green {

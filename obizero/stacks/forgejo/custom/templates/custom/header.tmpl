@@ -4,4 +4,48 @@
   pre, code, .monaco-editor {
     font-family: var(--fonts-monospace) !important;
   }
+
+  /* Bypass de cache estático: regras críticas de semáforo e esteiras injetadas diretamente no HTML */
+  :root {
+    --color-green: #3fb950;
+    --color-red: #f85149;
+    --color-thin-green: #3fb950;
+    --color-thin-red: #f85149;
+    --color-thin-yellow: var(--color-primary);
+  }
+
+  .commit-status,
+  svg.commit-status,
+  .commit-status.icon {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .text.green,
+  .commit-status.text.green,
+  svg.commit-status.text.green {
+    color: #3fb950 !important;
+    fill: #3fb950 !important;
+  }
+
+  .text.red,
+  .commit-status.text.red,
+  svg.commit-status.text.red {
+    color: #f85149 !important;
+    fill: #f85149 !important;
+  }
+
+  .text.yellow,
+  .commit-status.text.yellow,
+  svg.commit-status.text.yellow {
+    color: #ffd166 !important;
+    fill: #ffd166 !important;
+  }
+
+  .text.grey,
+  .commit-status.text.grey,
+  svg.commit-status.text.grey {
+    color: #8b949e !important;
+    fill: #8b949e !important;
+  }
 </style>

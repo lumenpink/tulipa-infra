@@ -129,7 +129,7 @@ if [[ -f "$THEME_FILE" ]]; then
         echo -e "\n   ❌ Ausente regra específica para ícone de esteira amarelo (waiting)"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
-    if ! grep -qE -e "commit-status.*opacity:\s*1\s*!important|opacity:\s*1\s*!important.*commit-status" "$THEME_FILE"; then
+    if ! grep -Pzo '(?s)commit-status[^{]*\{[^}]*opacity:\s*1\s*!important' "$THEME_FILE" >/dev/null 2>&1; then
         echo -e "\n   ❌ Ausente regra de opacidade 100% para ícones de esteira"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
