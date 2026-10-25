@@ -1,42 +1,122 @@
 # Especificação Técnica — Tema Customizado da Gambi para o Forgejo (#34)
+> Estética: *Engenharia de Garagem — Feito entre goteiras, rebites e manchas de óleo.*
 
 ## 1. Contexto e Motivação
-A forja soberana `gambi.2lp.in` adota uma identidade visual alinhada à estética **Trava Zine / GOST**: visual brutalista, dark mode profundo, acentos rosa choque neon (`#ff2a85`), ciano trans (`#00f0ff`), verde zine (`#00ff9d`) e alto contraste. O Forgejo suporta temas customizados a partir de folhas de estilo CSS em `custom/public/assets/css/theme-<name>.css` e declaração na seção `[ui]` do arquivo de configuração `app.ini`.
+A forja soberana `gambi.2lp.in` adota a identidade visual **Engenharia de Garagem / Oficina de Código**: visual industrial de bancada, dark mode asfalto/óleo (`#16161e`, `#1a1b26`), realces em amarelo trator/industrial (`#ffd166`), botões afiados (`border-radius: 1px`), diffs em faixas sólidas, tipografia monospace e sobrescrita de vocabulário para jargões de mecânica e bancada.
 
-## 2. Requisitos Mandatórios do Tema
+O repositório `baquara-infra` atua como **Fonte Única da Verdade (SST)** para todas as stacks do obizero. Toda a árvore de customização do Forgejo deve ser versionada no repositório e replicada para o volume persistente da forja (`/media/hd1/forgejo/custom`).
 
-### 2.1 Estrutura e Localização
-1. O arquivo de tema DEVE ser versionado no repositório em:
-   `obizero/stacks/forgejo/custom/public/assets/css/theme-gambi.css`
-2. O arquivo DEVE ser implantado no volume custom do host em:
-   `/media/hd1/forgejo/custom/public/assets/css/theme-gambi.css`
+---
 
-### 2.2 Variáveis CSS Canônicas do Forgejo
-O tema DEVE declarar suporte ao seletor `:root` e `:root[data-theme="gambi"]`, definindo no mínimo:
-- `--is-dark: true;`
-- `--color-primary: #ff2a85;` (rosa neon Trava Zine)
-- `--color-primary-contrast: #ffffff;`
-- `--color-primary-dark-1: #e01b70;`
-- `--color-primary-light-1: #ff4d9a;`
-- `--color-secondary: #00f0ff;` (ciano)
-- `--color-body: #0d0f12;` (preto brutalista)
-- `--color-box-body: #16191f;`
-- `--color-box-header: #1c2028;`
-- `--color-text: #e0e4eb;`
-- `--color-text-light: #9aa1b0;`
-- `--color-border: #282d37;`
-- `--color-green: #00ff9d;`
-- `--color-red: #ff3366;`
+## 2. Estrutura do Diretório de Customização (`custom/`)
 
-### 2.3 Registro na Configuração do Forgejo (`app.ini`)
-Na seção `[ui]` do `app.ini`:
-```ini
-[ui]
-DEFAULT_THEME = gambi
-THEMES = auto,forgejo-auto,forgejo-light,forgejo-dark,gitea-auto,gitea-light,gitea-dark,gambi
+A árvore de diretórios versionada em `obizero/stacks/forgejo/custom/` e implantada em `/media/hd1/forgejo/custom/` DEVE seguir rigorosamente a estrutura:
+
+```text
+custom/
+├── conf/
+│   └── app.ini
+├── options/
+│   └── locale/
+│       └── locale_pt-BR.ini
+├── public/
+│   └── assets/
+│       ├── css/
+│       │   └── theme-gambi.css
+│       └── img/
+│           ├── favicon.svg
+│           └── logo.svg
+└── templates/
+    ├── custom/
+    │   ├── header.tmpl
+    │   └── footer.tmpl
+    ├── base/
+    │   └── footer_content.tmpl
+    └── home.tmpl
 ```
 
-## 3. Critérios de Aceite e Verificação
-1. O script `tests/infra/test_forgejo_gambi_theme.sh` deve auditar a existência do arquivo `theme-gambi.css`, a declaração de todas as variáveis obrigatórias e a ausência de erros de sintaxe CSS.
-2. Testes de mutação devem certificar que temas com variáveis primárias ausentes ou cores fora do padrão canônico são rejeitados.
-3. A instância ativa do Forgejo deve disponibilizar o tema `gambi` como opção padrão.
+---
+
+## 3. Requisitos Mandatórios dos Componentes
+
+### 3.1 Configurações Centrais (`custom/conf/app.ini`)
+O Forgejo deve registrar o tema padrão e metadados na inicialização:
+```ini
+APP_NAME = gambi // oficina de código
+RUN_MODE = prod
+
+[server]
+LANDING_PAGE = explore
+
+[ui]
+DEFAULT_THEME = gambi
+THEMES = gambi,forgejo-dark
+SHOW_USER_EMAIL = false
+FEED_MAX_COMMIT_NUM = 30
+
+[ui.meta]
+AUTHOR = "gambi core"
+DESCRIPTION = "Forge caseira montada com arame, óleo de motor e terminal escuro."
+KEYWORDS = "git, forge, gambi, self-hosted"
+
+[markdown]
+ENABLE_HARD_LINE_BREAK_IN_COMMENTS = true
+```
+
+### 3.2 Identidade Vetorial (SVGs)
+1. **Logotipo Navbar (`custom/public/assets/img/logo.svg`)**:
+   - Dimensões 280x60 com nós de git interligados por remendo angular estilizado (fita isolante / emenda de arame cruzando a quebra).
+   - Tipografia `gambi.` em fonte monospace com ponto amarelo (`#ffd166`).
+2. **Favicon (`custom/public/assets/img/favicon.svg`)**:
+   - Dimensões 32x32 em alto contraste com branch bifurcado, remendo em diagonal e fundo escuro `#1a1b26`.
+
+### 3.3 Folha de Estilos Industrial (`custom/public/assets/css/theme-gambi.css`)
+O tema DEVE declarar no seletor `:root`:
+- `--is-dark-theme: true;`
+- `--color-body: #16161e;`
+- `--color-box-header: #1f2335;`
+- `--color-box-body: #1a1b26;`
+- `--color-footer: #101014;`
+- `--color-nav-bg: #13141c;`
+- `--color-secondary: #292e42;`
+- `--color-secondary-dark: #1f2335;`
+- `--color-border: #3b4261;`
+- `--color-primary: #ffd166;` (Amarelo industrial/atenção)
+- `--color-primary-contrast: #1a1b26;`
+- `--color-primary-dark-1: #e0b852;`
+- `--color-primary-dark-2: #c49f3e;`
+- `--color-green: #9ece6a;`
+- `--color-red: #f7768e;`
+- `--color-orange: #ff9e64;`
+- `--color-blue: #7aa2f7;`
+- Tipografia com `--fonts-monospace`.
+- Modificadores de interface: botões, inputs, cards e menus com `border-radius: 1px !important;`.
+- Indicadores de diff com fundos sólidos `.lines-num-old (#3f2228)` e `.lines-num-new (#22372e)`.
+- Navbar com borda inferior de 2px sólida em `#ffd166`.
+
+### 3.4 Vocabulário e Termos de Oficina (`custom/options/locale/locale_pt-BR.ini`)
+Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
+- Issues -> Enguiços
+- Pull Requests -> Remendos Propostos
+- Commits -> Soldas
+- Diffs -> Desgastes
+- Merge -> Efetuar Solda Definitiva
+- Rebase -> Rebase & Marretar
+- Tags -> Marcações de Peça
+- Branches -> Ramificações
+
+### 3.5 Templates da Interface
+1. **`custom/templates/custom/header.tmpl`**: injeção do favicon SVG e estilo monospace global.
+2. **`custom/templates/custom/footer.tmpl`**: injeção adicional para scripts de fechamento.
+3. **`custom/templates/base/footer_content.tmpl`**: rodapé técnico ("gambi // est. 2026 | Status: Segurando na marreta e no arame").
+4. **`custom/templates/home.tmpl`**: tela inicial com painel de entrada de garagem, regras da bancada e aviso de perigo / alta tensão.
+
+---
+
+## 4. Critérios de Aceite e Verificação
+1. O script `tests/infra/test_forgejo_gambi_theme.sh` deve auditar a existência de todos os arquivos descritos na árvore `custom/`.
+2. As variáveis CSS canônicas da nova paleta de oficina devem estar presentes e balanceadas.
+3. Os arquivos vetoriais `logo.svg` e `favicon.svg` devem ser válidos e conter elementos gráficos requeridos.
+4. O `locale_pt-BR.ini` deve conter todas as chaves essenciais de vocabulário de oficina.
+5. Os templates devem possuir marcação válida do Go Template / Forgejo.
+6. A stack do Forgejo em execução no host deve ser atualizada com os novos arquivos sem perda de credenciais ou dados existentes.
