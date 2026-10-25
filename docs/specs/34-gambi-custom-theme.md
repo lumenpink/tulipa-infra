@@ -89,6 +89,11 @@ O tema DEVE declarar no seletor `:root`:
 - `--color-red: #f7768e;`
 - `--color-orange: #ff9e64;`
 - `--color-blue: #7aa2f7;`
+- `--color-yellow: #ffd166;`
+- `--color-thin-green: var(--color-green);`
+- `--color-thin-red: var(--color-red);`
+- `--color-thin-yellow: var(--color-primary);`
+- `--color-thin-orange: var(--color-orange);`
 - Tipografia com `--fonts-monospace`.
 - Modificadores de interface: botões, inputs, cards e menus com `border-radius: 1px !important;`.
 - Indicadores de diff com fundos sólidos `.lines-num-old (#3f2228)` e `.lines-num-new (#22372e)`.
@@ -98,6 +103,11 @@ O tema DEVE declarar no seletor `:root`:
   - Amarelo (`#ffd166` / `#ff9e64`): `.ui.yellow.label`, `.ui.orange.label`, `.ui.warning.label`, `.ui.yellow.button`, `.ui.warning.button` (Pendente, Alerta, Rebase).
   - Vermelho (`#f7768e`): `.ui.red.label`, `.ui.negative.label`, `.ui.red.button`, `.ui.negative.button` (Falha, Fechado, Cancelar, Rejeitar).
   - Rótulos neutros: manter estilo industrial discreto (`--color-box-header`) sem suprimir classes semânticas.
+- Ícones de Status de Esteiras / CI (`DashboardRepoList` e listas de commits):
+  - `.text.green`, `.commit-status.text.green`, `svg.commit-status.text.green`: Verde (`var(--color-green)`).
+  - `.text.red`, `.commit-status.text.red`, `svg.commit-status.text.red`: Vermelho (`var(--color-red)`).
+  - `.text.yellow`, `.commit-status.text.yellow`, `svg.commit-status.text.yellow`: Amarelo (`var(--color-primary)`).
+  - `.text.grey`, `.commit-status.text.grey`, `svg.commit-status.text.grey`: Cinza (`var(--color-text-light)`).
 
 ### 3.4 Vocabulário e Termos de Oficina (`custom/options/locale/locale_pt-BR.ini`)
 Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
