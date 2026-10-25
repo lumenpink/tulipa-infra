@@ -1,53 +1,103 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # tests/infra/test_forgejo_gambi_theme.sh — Teste do Tema Customizado da Gambi (#34)
+# Estética: Engenharia de Garagem / Oficina de Código
 # ==============================================================================
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-THEME_FILE="$REPO_ROOT/obizero/stacks/forgejo/custom/public/assets/css/theme-gambi.css"
+CUSTOM_DIR="$REPO_ROOT/obizero/stacks/forgejo/custom"
+THEME_FILE="$CUSTOM_DIR/public/assets/css/theme-gambi.css"
+LOGO_FILE="$CUSTOM_DIR/public/assets/img/logo.svg"
+FAVICON_FILE="$CUSTOM_DIR/public/assets/img/favicon.svg"
+LOCALE_FILE="$CUSTOM_DIR/options/locale/locale_pt-BR.ini"
+APP_INI="$CUSTOM_DIR/conf/app.ini"
+HEADER_TMPL="$CUSTOM_DIR/templates/custom/header.tmpl"
+FOOTER_TMPL="$CUSTOM_DIR/templates/custom/footer.tmpl"
+FOOTER_CONTENT_TMPL="$CUSTOM_DIR/templates/base/footer_content.tmpl"
+HOME_TMPL="$CUSTOM_DIR/templates/home.tmpl"
 
 FAILED=0
 
 echo "================================================================="
-echo "🧪 [TESTE] Validação do Tema Customizado da Gambi (theme-gambi.css) (#34)"
+echo "🧪 [TESTE] Validação do Tema Oficina de Código da Gambi (#34)"
 echo "================================================================="
 
-# 1. Validar existência do arquivo de tema
-echo -n "-> 1. Verificando existência de theme-gambi.css... "
-if [[ ! -f "$THEME_FILE" ]]; then
-    echo "❌ FALHOU: Arquivo $THEME_FILE não encontrado."
-    FAILED=1
-else
-    echo "✅ OK"
+# 1. Validar existência de todos os arquivos obrigatórios da árvore custom/
+echo -n "-> 1. Verificando integridade da árvore de arquivos custom/... "
+REQUIRED_FILES=(
+    "$THEME_FILE"
+    "$LOGO_FILE"
+    "$FAVICON_FILE"
+    "$LOCALE_FILE"
+    "$APP_INI"
+    "$HEADER_TMPL"
+    "$FOOTER_TMPL"
+    "$FOOTER_CONTENT_TMPL"
+    "$HOME_TMPL"
+)
 
-    # 2. Validar variáveis essenciais do tema
-    echo -n "-> 2. Verificando variáveis canônicas Trava Zine no tema... "
+MISSING_FILES=0
+for f in "${REQUIRED_FILES[@]}"; do
+    if [[ ! -f "$f" ]]; then
+        echo -e "\n   ❌ Arquivo obrigatório ausente: $f"
+        MISSING_FILES=$((MISSING_FILES + 1))
+    fi
+done
+
+if [[ "$MISSING_FILES" -eq 0 ]]; then
+    echo "✅ OK (Todos os 9 arquivos obrigatórios presentes)"
+else
+    echo "❌ FALHOU: $MISSING_FILES arquivo(s) ausente(s)."
+    FAILED=1
+fi
+
+# 2. Validar variáveis essenciais da paleta de oficina no tema CSS
+echo -n "-> 2. Verificando variáveis canônicas de oficina em theme-gambi.css... "
+if [[ -f "$THEME_FILE" ]]; then
     REQUIRED_VARS=(
-        "--is-dark:\s*true"
-        "--color-primary:\s*#ff2a85"
-        "--color-primary-contrast:\s*#ffffff"
-        "--color-secondary:\s*#00f0ff"
-        "--color-body:\s*#0d0f12"
-        "--color-box-body:\s*#16191f"
-        "--color-box-header:\s*#1c2028"
-        "--color-border:\s*#282d37"
-        "--color-green:\s*#00ff9d"
-        "--color-red:\s*#ff3366"
+        "--is-dark-theme:\s*true"
+        "--color-body:\s*#16161e"
+        "--color-box-header:\s*#1f2335"
+        "--color-box-body:\s*#1a1b26"
+        "--color-footer:\s*#101014"
+        "--color-nav-bg:\s*#13141c"
+        "--color-secondary:\s*#292e42"
+        "--color-secondary-dark:\s*#1f2335"
+        "--color-border:\s*#3b4261"
+        "--color-primary:\s*#ffd166"
+        "--color-primary-contrast:\s*#1a1b26"
+        "--color-primary-dark-1:\s*#e0b852"
+        "--color-primary-dark-2:\s*#c49f3e"
+        "--color-green:\s*#9ece6a"
+        "--color-red:\s*#f7768e"
+        "--color-orange:\s*#ff9e64"
+        "--color-blue:\s*#7aa2f7"
+        "--fonts-monospace:"
     )
 
-    MISSING=0
+    MISSING_VARS=0
     for var in "${REQUIRED_VARS[@]}"; do
         if ! grep -qE -e "$var" "$THEME_FILE"; then
-            echo -e "\n   ❌ Ausente: $var"
-            MISSING=$((MISSING + 1))
+            echo -e "\n   ❌ Variável CSS ausente ou incorreta: $var"
+            MISSING_VARS=$((MISSING_VARS + 1))
         fi
     done
 
-    if [[ "$MISSING" -eq 0 ]]; then
-        echo "✅ OK (Todas as variáveis obrigatórias presentes)"
+    # Validar modificadores de estilo de oficina (quinas retas, linha da navbar amarela)
+    if ! grep -qE -e "border-radius:\s*1px\s*!important" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra de border-radius: 1px !important"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "border-bottom:\s*2px\s*solid\s*#ffd166\s*!important" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra de navbar com border-bottom: 2px solid #ffd166"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+
+    if [[ "$MISSING_VARS" -eq 0 ]]; then
+        echo "✅ OK (Todas as variáveis e modificadores de oficina presentes)"
     else
-        echo "❌ FALHOU: $MISSING variável(is) canônica(s) ausente(s)."
+        echo "❌ FALHOU: $MISSING_VARS variável(is) ausente(s) ou incorreta(s)."
         FAILED=1
     fi
 
@@ -61,19 +111,104 @@ else
         echo "❌ FALHOU: Chaves desbalanceadas ({: $OPEN_BRACES, }: $CLOSE_BRACES)"
         FAILED=1
     fi
+else
+    echo "❌ FALHOU: $THEME_FILE não existe."
+    FAILED=1
+fi
+
+# 4. Validar assets vetoriais (SVGs)
+echo -n "-> 4. Verificando especificações vetoriais de logo.svg e favicon.svg... "
+if [[ -f "$LOGO_FILE" && -f "$FAVICON_FILE" ]]; then
+    SVG_ERR=0
+    if ! grep -q "gambi" "$LOGO_FILE" || ! grep -q "viewBox=\"0 0 280 60\"" "$LOGO_FILE"; then
+        echo -e "\n   ❌ logo.svg não atende aos requisitos de marca e viewBox"
+        SVG_ERR=$((SVG_ERR + 1))
+    fi
+    if ! grep -q "viewBox=\"0 0 32 32\"" "$FAVICON_FILE"; then
+        echo -e "\n   ❌ favicon.svg não atende à dimensão canônica 32x32"
+        SVG_ERR=$((SVG_ERR + 1))
+    fi
+    if [[ "$SVG_ERR" -eq 0 ]]; then
+        echo "✅ OK"
+    else
+        echo "❌ FALHOU: $SVG_ERR erro(s) nos arquivos vetoriais."
+        FAILED=1
+    fi
+else
+    echo "❌ FALHOU: Arquivos SVG ausentes."
+    FAILED=1
+fi
+
+# 5. Validar dicionário de termos de oficina (locale_pt-BR.ini)
+echo -n "-> 5. Verificando vocabulário de oficina em locale_pt-BR.ini... "
+if [[ -f "$LOCALE_FILE" ]]; then
+    LOCALE_KEYS=(
+        "issues\s*=\s*Enguiços"
+        "pull_requests\s*=\s*Remendos Propostos"
+        "repo\.commit\s*=\s*Solda \(Commit\)"
+        "repo\.commits\s*=\s*Soldas"
+        "repo\.diff\s*=\s*Desgaste \(Diff\)"
+        "issues\.open_title\s*=\s*Rachaduras Abertas"
+        "issues\.closed_title\s*=\s*Resolvido no Arame"
+        "pulls\.merge_pull_request\s*=\s*Efetuar Solda Definitiva \(Merge\)"
+    )
+    MISSING_KEYS=0
+    for k in "${LOCALE_KEYS[@]}"; do
+        if ! grep -qE -e "$k" "$LOCALE_FILE"; then
+            echo -e "\n   ❌ Chave de vocabulário ausente: $k"
+            MISSING_KEYS=$((MISSING_KEYS + 1))
+        fi
+    done
+    if [[ "$MISSING_KEYS" -eq 0 ]]; then
+        echo "✅ OK"
+    else
+        echo "❌ FALHOU: $MISSING_KEYS chave(s) de vocabulário ausente(s)."
+        FAILED=1
+    fi
+else
+    echo "❌ FALHOU: $LOCALE_FILE não existe."
+    FAILED=1
+fi
+
+# 6. Validar templates customizados do Forgejo
+echo -n "-> 6. Verificando marcação nos templates da forja... "
+TMPL_ERR=0
+if [[ -f "$HOME_TMPL" ]]; then
+    if ! grep -q "REGRAS DA BANCADA" "$HOME_TMPL" || ! grep -q "PERIGO: TENSÃO ELEVADA" "$HOME_TMPL"; then
+        echo -e "\n   ❌ home.tmpl não contém seções de oficina esperadas"
+        TMPL_ERR=$((TMPL_ERR + 1))
+    fi
+else
+    TMPL_ERR=$((TMPL_ERR + 1))
+fi
+
+if [[ -f "$FOOTER_CONTENT_TMPL" ]]; then
+    if ! grep -q "Segurando na marreta e no arame" "$FOOTER_CONTENT_TMPL"; then
+        echo -e "\n   ❌ footer_content.tmpl não contém assinatura de oficina"
+        TMPL_ERR=$((TMPL_ERR + 1))
+    fi
+else
+    TMPL_ERR=$((TMPL_ERR + 1))
+fi
+
+if [[ "$TMPL_ERR" -eq 0 ]]; then
+    echo "✅ OK"
+else
+    echo "❌ FALHOU: $TMPL_ERR erro(s) em templates."
+    FAILED=1
 fi
 
 # ==============================================================================
-# 4. Testes de Mutação — Sensibilidade a Regressões
+# 7. Testes de Mutação — Sensibilidade a Regressões
 # ==============================================================================
-echo -n "-> 4. [MUTAÇÃO 1] Sensibilidade à cor primária ausente ou incorreta... "
+echo -n "-> 7. [MUTAÇÃO 1] Sensibilidade à cor primária ausente ou incorreta... "
 TMP_MUT1=$(mktemp)
 cat << 'EOF' > "$TMP_MUT1"
 :root {
   --color-primary: #123456;
 }
 EOF
-if ! grep -qE -e "--color-primary:\s*#ff2a85" "$TMP_MUT1"; then
+if ! grep -qE -e "--color-primary:\s*#ffd166" "$TMP_MUT1"; then
     echo "✅ OK (Mutação capturada com sucesso)"
 else
     echo "❌ FALHOU: Mutação não foi detectada!"
@@ -81,10 +216,10 @@ else
 fi
 rm -f "$TMP_MUT1"
 
-echo -n "-> 5. [MUTAÇÃO 2] Sensibilidade a chaves desbalanceadas... "
+echo -n "-> 8. [MUTAÇÃO 2] Sensibilidade a chaves desbalanceadas... "
 TMP_MUT2=$(mktemp)
 cat << 'EOF' > "$TMP_MUT2"
-:root { --is-dark: true;
+:root { --is-dark-theme: true;
 EOF
 M2_OPEN=$(tr -cd '{' < "$TMP_MUT2" | wc -c)
 M2_CLOSE=$(tr -cd '}' < "$TMP_MUT2" | wc -c)
