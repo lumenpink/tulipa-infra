@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (theme) restaurar semaforo de acoes e ano 2024 no rodape (closes #34)
   - (ci) remover campo permissions incompativel com forgejo no ecossistema (closes #36)
   - (mail) corrigir placeholder de injecao no hackawaii (closes #41)
   - (mail) restaurar master user dovecot e configurar fail2ban (closes #39)
