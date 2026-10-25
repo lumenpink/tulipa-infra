@@ -93,6 +93,11 @@ O tema DEVE declarar no seletor `:root`:
 - Modificadores de interface: botões, inputs, cards e menus com `border-radius: 1px !important;`.
 - Indicadores de diff com fundos sólidos `.lines-num-old (#3f2228)` e `.lines-num-new (#22372e)`.
 - Navbar com borda inferior de 2px sólida em `#ffd166`.
+- Marcadores de Ação e Status Semânticos (Semáforo de Oficina):
+  - Verde (`#9ece6a`): `.ui.green.label`, `.ui.positive.label`, `.ui.green.button`, `.ui.positive.button` (Sucesso, Aberto, Aprovar, Merge).
+  - Amarelo (`#ffd166` / `#ff9e64`): `.ui.yellow.label`, `.ui.orange.label`, `.ui.warning.label`, `.ui.yellow.button`, `.ui.warning.button` (Pendente, Alerta, Rebase).
+  - Vermelho (`#f7768e`): `.ui.red.label`, `.ui.negative.label`, `.ui.red.button`, `.ui.negative.button` (Falha, Fechado, Cancelar, Rejeitar).
+  - Rótulos neutros: manter estilo industrial discreto (`--color-box-header`) sem suprimir classes semânticas.
 
 ### 3.4 Vocabulário e Termos de Oficina (`custom/options/locale/locale_pt-BR.ini`)
 Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
@@ -108,7 +113,7 @@ Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
 ### 3.5 Templates da Interface
 1. **`custom/templates/custom/header.tmpl`**: injeção do favicon SVG e estilo monospace global.
 2. **`custom/templates/custom/footer.tmpl`**: injeção adicional para scripts de fechamento.
-3. **`custom/templates/base/footer_content.tmpl`**: rodapé técnico ("gambi // est. 2026 | Status: Segurando na marreta e no arame").
+3. **`custom/templates/base/footer_content.tmpl`**: rodapé técnico ("gambi // est. 2024 | Status: Segurando na marreta e no arame").
 4. **`custom/templates/home.tmpl`**: tela inicial com painel de entrada de garagem, regras da bancada e aviso de perigo / alta tensão.
 
 ---
@@ -116,7 +121,9 @@ Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
 ## 4. Critérios de Aceite e Verificação
 1. O script `tests/infra/test_forgejo_gambi_theme.sh` deve auditar a existência de todos os arquivos descritos na árvore `custom/`.
 2. As variáveis CSS canônicas da nova paleta de oficina devem estar presentes e balanceadas.
-3. Os arquivos vetoriais `logo.svg` e `favicon.svg` devem ser válidos e conter elementos gráficos requeridos.
-4. O `locale_pt-BR.ini` deve conter todas as chaves essenciais de vocabulário de oficina.
-5. Os templates devem possuir marcação válida do Go Template / Forgejo.
-6. A stack do Forgejo em execução no host deve ser atualizada com os novos arquivos sem perda de credenciais ou dados existentes.
+3. Os marcadores de ação e botões semânticos devem seguir rigorosamente o padrão de semáforo (verde, amarelo e vermelho).
+4. O rodapé técnico deve declarar fundação em 2024 (`est. 2024`).
+5. Os arquivos vetoriais `logo.svg` e `favicon.svg` devem ser válidos e conter elementos gráficos requeridos.
+6. O `locale_pt-BR.ini` deve conter todas as chaves essenciais de vocabulário de oficina.
+7. Os templates devem possuir marcação válida do Go Template / Forgejo.
+8. A stack do Forgejo em execução no host deve ser atualizada com os novos arquivos sem perda de credenciais ou dados existentes.
