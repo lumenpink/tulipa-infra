@@ -94,6 +94,24 @@ if [[ -f "$THEME_FILE" ]]; then
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
 
+    # Validar semáforo de ações e rótulos (verde, amarelo e vermelho)
+    if ! grep -qE -e "\.ui\.green\.label" "$THEME_FILE" || ! grep -qE -e "\.ui\.green\.button" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausentes regras para marcadores e botões verdes de sucesso/ação"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "\.ui\.red\.label" "$THEME_FILE" || ! grep -qE -e "\.ui\.red\.button" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausentes regras para marcadores e botões vermelhos de falha/cancelamento"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "\.ui\.yellow\.label|\.ui\.orange\.label" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausentes regras para marcadores amarelos/laranja de alerta/atenção"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if grep -qE "^\.ui\.label\s*\{" "$THEME_FILE"; then
+        echo -e "\n   ❌ Encontrado seletor genérico .ui.label que atropela cores semânticas"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+
     if [[ "$MISSING_VARS" -eq 0 ]]; then
         echo "✅ OK (Todas as variáveis e modificadores de oficina presentes)"
     else
@@ -185,6 +203,14 @@ fi
 if [[ -f "$FOOTER_CONTENT_TMPL" ]]; then
     if ! grep -q "Segurando na marreta e no arame" "$FOOTER_CONTENT_TMPL"; then
         echo -e "\n   ❌ footer_content.tmpl não contém assinatura de oficina"
+        TMPL_ERR=$((TMPL_ERR + 1))
+    fi
+    if ! grep -q "est\. 2024" "$FOOTER_CONTENT_TMPL"; then
+        echo -e "\n   ❌ footer_content.tmpl não declara ano de fundação 2024 (est. 2024)"
+        TMPL_ERR=$((TMPL_ERR + 1))
+    fi
+    if grep -q "est\. 2026" "$FOOTER_CONTENT_TMPL"; then
+        echo -e "\n   ❌ footer_content.tmpl contém ano incorreto 2026 (est. 2026)"
         TMPL_ERR=$((TMPL_ERR + 1))
     fi
 else
