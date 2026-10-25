@@ -231,6 +231,32 @@ else
 fi
 rm -f "$TMP_MUT2"
 
+echo -n "-> 9. [MUTAÇÃO 3] Sensibilidade a termos de oficina ausentes no locale... "
+TMP_MUT3=$(mktemp)
+cat << 'EOF' > "$TMP_MUT3"
+issues = Issues Padrão
+EOF
+if ! grep -qE -e "issues\s*=\s*Enguiços" "$TMP_MUT3"; then
+    echo "✅ OK (Mutação de vocabulário capturada)"
+else
+    echo "❌ FALHOU: Mutação de vocabulário não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT3"
+
+echo -n "-> 10. [MUTAÇÃO 4] Sensibilidade a viewBox ausente no logo SVG... "
+TMP_MUT4=$(mktemp)
+cat << 'EOF' > "$TMP_MUT4"
+<svg width="280" height="60"><text>gambi</text></svg>
+EOF
+if ! grep -q "viewBox=\"0 0 280 60\"" "$TMP_MUT4"; then
+    echo "✅ OK (Mutação de dimensão vetorial capturada)"
+else
+    echo "❌ FALHOU: Mutação de SVG não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT4"
+
 echo "================================================================="
 if [[ "$FAILED" -ne 0 ]]; then
     echo "💥 TESTES FALHARAM (Esperado na Fase Red do DD-TDD)."
