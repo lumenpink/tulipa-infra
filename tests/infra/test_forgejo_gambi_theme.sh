@@ -73,6 +73,10 @@ if [[ -f "$THEME_FILE" ]]; then
         "--color-red:\s*#f7768e"
         "--color-orange:\s*#ff9e64"
         "--color-blue:\s*#7aa2f7"
+        "--color-yellow:"
+        "--color-thin-green:"
+        "--color-thin-red:"
+        "--color-thin-yellow:"
         "--fonts-monospace:"
     )
 
@@ -109,6 +113,20 @@ if [[ -f "$THEME_FILE" ]]; then
     fi
     if grep -Pzo '(?s)\.ui\.label\s*\{[^}]*background' "$THEME_FILE" >/dev/null 2>&1; then
         echo -e "\n   ❌ Encontrado seletor genérico .ui.label com background que atropela cores semânticas"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+
+    # Validar ícones de esteira / status de commit (DashboardRepoList)
+    if ! grep -qE -e "commit-status.*text\.green|text\.green.*commit-status" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra específica para ícone de esteira verde (sucesso)"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "commit-status.*text\.red|text\.red.*commit-status" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra específica para ícone de esteira vermelho (falha)"
+        MISSING_VARS=$((MISSING_VARS + 1))
+    fi
+    if ! grep -qE -e "commit-status.*text\.yellow|text\.yellow.*commit-status" "$THEME_FILE"; then
+        echo -e "\n   ❌ Ausente regra específica para ícone de esteira amarelo (waiting)"
         MISSING_VARS=$((MISSING_VARS + 1))
     fi
 
