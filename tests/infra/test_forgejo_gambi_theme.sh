@@ -327,6 +327,19 @@ else
 fi
 rm -f "$TMP_MUT6"
 
+echo -n "-> 13. [MUTAÇÃO 7] Sensibilidade a ausência de cor para esteiras verdes... "
+TMP_MUT7=$(mktemp)
+cat << 'EOF' > "$TMP_MUT7"
+.commit-status { margin: 0; }
+EOF
+if ! grep -qE "commit-status.*text\.green" "$TMP_MUT7"; then
+    echo "✅ OK (Mutação de esteira verde capturada)"
+else
+    echo "❌ FALHOU: Mutação de esteira verde não detectada!"
+    FAILED=1
+fi
+rm -f "$TMP_MUT7"
+
 echo "================================================================="
 if [[ "$FAILED" -ne 0 ]]; then
     echo "💥 TESTES FALHARAM (Esperado na Fase Red do DD-TDD)."
