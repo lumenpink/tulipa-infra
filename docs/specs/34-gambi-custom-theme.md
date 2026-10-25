@@ -81,12 +81,12 @@ O tema DEVE declarar no seletor `:root`:
 - `--color-secondary: #292e42;`
 - `--color-secondary-dark: #1f2335;`
 - `--color-border: #3b4261;`
-- `--color-primary: #ffd166;` (Amarelo industrial/atenção)
+- `--color-primary: #ffd166;` (Amarelo industrial/atenção de alta luminosidade)
 - `--color-primary-contrast: #1a1b26;`
 - `--color-primary-dark-1: #e0b852;`
 - `--color-primary-dark-2: #c49f3e;`
-- `--color-green: #9ece6a;`
-- `--color-red: #f7768e;`
+- `--color-green: #3fb950;` (Sucesso / esteiras verdes de alta visibilidade)
+- `--color-red: #f85149;` (Falha / quebra / esteiras vermelhas de alta visibilidade)
 - `--color-orange: #ff9e64;`
 - `--color-blue: #7aa2f7;`
 - `--color-yellow: #ffd166;`
@@ -99,15 +99,19 @@ O tema DEVE declarar no seletor `:root`:
 - Indicadores de diff com fundos sólidos `.lines-num-old (#3f2228)` e `.lines-num-new (#22372e)`.
 - Navbar com borda inferior de 2px sólida em `#ffd166`.
 - Marcadores de Ação e Status Semânticos (Semáforo de Oficina):
-  - Verde (`#9ece6a`): `.ui.green.label`, `.ui.positive.label`, `.ui.green.button`, `.ui.positive.button` (Sucesso, Aberto, Aprovar, Merge).
+  - Verde (`#3fb950`): `.ui.green.label`, `.ui.positive.label`, `.ui.green.button`, `.ui.positive.button` (Sucesso, Aberto, Aprovar, Merge).
   - Amarelo (`#ffd166` / `#ff9e64`): `.ui.yellow.label`, `.ui.orange.label`, `.ui.warning.label`, `.ui.yellow.button`, `.ui.warning.button` (Pendente, Alerta, Rebase).
-  - Vermelho (`#f7768e`): `.ui.red.label`, `.ui.negative.label`, `.ui.red.button`, `.ui.negative.button` (Falha, Fechado, Cancelar, Rejeitar).
+  - Vermelho (`#f85149`): `.ui.red.label`, `.ui.negative.label`, `.ui.red.button`, `.ui.negative.button` (Falha, Fechado, Cancelar, Rejeitar).
   - Rótulos neutros: manter estilo industrial discreto (`--color-box-header`) sem suprimir classes semânticas.
 - Ícones de Status de Esteiras / CI (`DashboardRepoList` e listas de commits):
-  - `.text.green`, `.commit-status.text.green`, `svg.commit-status.text.green`: Verde (`var(--color-green)`).
-  - `.text.red`, `.commit-status.text.red`, `svg.commit-status.text.red`: Vermelho (`var(--color-red)`).
-  - `.text.yellow`, `.commit-status.text.yellow`, `svg.commit-status.text.yellow`: Amarelo (`var(--color-primary)`).
+  - `.text.green`, `.commit-status.text.green`, `svg.commit-status.text.green`: Verde (`#3fb950`).
+  - `.text.red`, `.commit-status.text.red`, `svg.commit-status.text.red`: Vermelho (`#f85149`).
+  - `.text.yellow`, `.commit-status.text.yellow`, `svg.commit-status.text.yellow`: Amarelo (`#ffd166`).
   - `.text.grey`, `.commit-status.text.grey`, `svg.commit-status.text.grey`: Cinza (`var(--color-text-light)`).
+  - Forçar `opacity: 1 !important` e renderização límpida em `svg.commit-status` e `.commit-status`.
+
+### 3.4 Injeção em Cabeçalho e Bypass de Cache Estático
+Devido ao cabeçalho `Cache-Control: private, max-age=21600` nos arquivos CSS estáticos servidos pelo Forgejo, o arquivo `custom/templates/custom/header.tmpl` DEVE incorporar as regras críticas de semáforo e commit status dentro de sua tag `<style>`, garantindo entrega direta em HTML sem dependência do ciclo de expiração de cache dos navegadores.
 
 ### 3.4 Vocabulário e Termos de Oficina (`custom/options/locale/locale_pt-BR.ini`)
 Substituir nomenclaturas de software SaaS por analogias mecânicas e de oficina:
