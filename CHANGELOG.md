@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (ci) compatibilidade mawk nos testes de healthcheck (closes #42)
   - (theme) aplicar semaforo vivo e bypass de cache para esteiras (closes #34)
   - (theme) restaurar semaforo de acoes e ano 2024 no rodape (closes #34)
   - (ci) remover campo permissions incompativel com forgejo no ecossistema (closes #36)

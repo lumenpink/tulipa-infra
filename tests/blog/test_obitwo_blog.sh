@@ -34,7 +34,7 @@ assert_regex "$COMPOSE_FILE" '^[[:space:]]*cron:' "Serviço cron declarado"
 assert_regex "$COMPOSE_FILE" 'container_name:[[:space:]]*indieinabox_cron' "Container indieinabox_cron declarado"
 
 echo "==> [TEST] Verificando sobrescrita de healthcheck para o cron..."
-CRON_BLOCK="$(awk '/^[[:space:]]{2}cron:/{flag=1; next} /^[[:space:]]{2}[a-zA-Z0-9_-]+:/{flag=0} flag' "$COMPOSE_FILE")"
+CRON_BLOCK="$(awk '/^[[:space:]][[:space:]]cron:/{flag=1; next} /^[[:space:]][[:space:]][a-zA-Z0-9_-]+:/{flag=0} flag' "$COMPOSE_FILE")"
 
 if echo "$CRON_BLOCK" | grep -Eq '^[[:space:]]*healthcheck:'; then
     echo "  [OK] Seção healthcheck presente no serviço cron"
