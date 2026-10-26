@@ -6,7 +6,10 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LACRAIA_DIR="$REPO_ROOT/obizero/stacks/lacraia"
-LACRAIA_COMPOSE="$LACRAIA_DIR/compose.yml"
+LACRAIA_COMPOSE="$LACRAIA_DIR/compose.yaml"
+if [[ ! -f "$LACRAIA_COMPOSE" && -f "$LACRAIA_DIR/compose.yml" ]]; then
+    LACRAIA_COMPOSE="$LACRAIA_DIR/compose.yml"
+fi
 LACRAIA_GITIGNORE="$LACRAIA_DIR/.gitignore"
 LACRAIA_ENV_EXAMPLE="$LACRAIA_DIR/.env.example"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
