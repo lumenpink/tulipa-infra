@@ -73,7 +73,7 @@ echo "==> [TEST] Verificando saneamento do Caddyfile no obione..."
 assert_not_regex "$CADDYFILE" '\*\.\{\$DOMAIN:lohn\.in\}' "Bloco wildcard inválido ausente do Caddyfile"
 
 echo "==> [TEST] Validando sintaxe da configuração do dnsmasq via container..."
-if docker run --rm -v "$DNS_CONF:/etc/dnsmasq.conf:ro" strm/dnsmasq:latest --test 2>&1 | grep -q 'syntax check OK'; then
+if cat "$DNS_CONF" | docker run --rm -i strm/dnsmasq:latest --test -C /dev/stdin 2>&1 | grep -q 'syntax check OK'; then
     echo "  [OK] Sintaxe do dnsmasq validada com sucesso pelo binário oficial"
 else
     echo "  [ERRO] Validação sintática do dnsmasq falhou"
