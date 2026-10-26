@@ -33,6 +33,7 @@ container:
     -v /home/lumen/.android:/root/.android:ro
     -v /home/lumen/.ssh/id_ed25519:/root/.ssh/id_obitwo:ro
     -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
+    -v /home/lumen/stacks/lacraia:/home/lumen/stacks/lacraia:rw
     -v /media/hd1/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
     -v /media/hd1/forgejo-cache/cargo/git:/root/.cargo/git:rw
     -v /media/hd1/forgejo-cache/sccache:/root/.cache/sccache:rw
@@ -47,6 +48,7 @@ container:
   - /home/lumen/.android
   - /home/lumen/.ssh/id_ed25519
   - /home/lumen/stacks/resenha
+  - /home/lumen/stacks/lacraia
   - /media/hd1/forgejo-cache/cargo/registry
   - /media/hd1/forgejo-cache/cargo/git
   - /media/hd1/forgejo-cache/sccache
