@@ -35,4 +35,4 @@ Conforme diretriz técnica: **não deve ser utilizado nenhum bind/mount ou camin
 - [x] **Fase 6 - Refactor:** Limpeza e padronização com fail-fast no download e remoção de caminhos locais.
 - [x] **Fase 7 - Mutation Test:** Mutações de injeção de `docker.io` e `Codeberg Pages` capturadas.
 - [x] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 28 suítes verdes.
-- [ ] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
+- [x] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
