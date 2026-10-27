@@ -74,6 +74,15 @@ else
     echo "OK: Usuário 1000:1000 configurado no Dockerfile."
 fi
 
+# 5. Validar injeção de proxy no Forgejo Runner
+RUNNER_CONFIG="$REPO_ROOT/obizero/stacks/forgejo-runner/config.yaml.example"
+if ! grep -qF "http_proxy=http://172.17.0.1:3142" "$RUNNER_CONFIG"; then
+    echo "FALHA: Injeção de http_proxy ausente em $RUNNER_CONFIG."
+    FAILED=1
+else
+    echo "OK: Injeção de http_proxy presente no config.yaml.example do runner."
+fi
+
 if [ "$FAILED" -ne 0 ]; then
     echo "❌ Erro: Falha nas validações do apt-cache."
     exit 1

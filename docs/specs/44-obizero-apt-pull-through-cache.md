@@ -27,12 +27,13 @@ Para garantir resiliência, imunidade a oscilações externas e soberania local,
 - Encaminhamento: `reverse_proxy apt-cache:3142`
 
 ### 2.3 Consumo na CI e Clientes APT
-- Via variável de ambiente de proxy:
-  `http_proxy=http://172.17.0.1:3142`
-- Ou via configuração do APT:
+- Via injeção global no Forgejo Runner (`obizero/stacks/forgejo-runner/config.yaml`):
+  `-e http_proxy=http://172.17.0.1:3142`
+  Todos os repositórios e containers que executam no runner herdam o proxy automaticamente a nível de host.
+- Ou via configuração explícita do APT:
   `Acquire::http::Proxy "http://172.17.0.1:3142";`
 
 ## 3. Critérios de Aceitação
 - Teste automatizado `tests/infra/test_obizero_apt_cache.sh` executado e aprovado com 100% de sucesso.
-- Manifestos `compose.yml`, `Caddyfile` e `Dockerfile` devidamente sincronizados em `obizero/stacks/infra/`.
+- Manifestos `compose.yml`, `Caddyfile`, `Dockerfile` e `config.yaml.example` do runner devidamente sincronizados.
 - Teste de mutação verificando sensibilidade contra remoção de configuração crítica.
