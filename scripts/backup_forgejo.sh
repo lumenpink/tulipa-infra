@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Baquara Homelab: Rotina Resiliente de Backup do Forgejo para o SSD Interno
 # Realiza snapshot a quente do SQLite e compacta configs com retenção de 7 dias.
+# Suporta injeção de FORGEJO_DIR e BACKUP_DEST_DIR para isolamento e testes herméticos.
 
 set -euo pipefail
 
