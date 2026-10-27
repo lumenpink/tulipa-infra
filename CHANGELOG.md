@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (infra) baixar workflows canonicos diretamente na auditoria cruzada (#46)
+  - (ci) hermetizar teste de backup do forgejo com fixture sqlite (#45)
   - (ci) compatibilidade mawk nos testes de healthcheck (closes #42)
   - (theme) aplicar semaforo vivo e bypass de cache para esteiras (closes #34)
   - (theme) restaurar semaforo de acoes e ano 2024 no rodape (closes #34)
