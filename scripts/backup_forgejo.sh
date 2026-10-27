@@ -12,7 +12,7 @@ RETENTION_DAYS="${RETENTION_DAYS:-7}"
 
 # 1. Validação de montagem do disco e existência da base
 if [ ! -f "$FORGEJO_DB" ]; then
-    echo "[ERRO] Banco de dados $FORGEJO_DB não encontrado. Verifique se o disco /media/hd1 está montado!" >&2
+    echo "[ERRO] Banco de dados $FORGEJO_DB não encontrado. Verifique se o disco ou diretório de persistência ($FORGEJO_DIR) está acessível!" >&2
     exit 1
 fi
 
