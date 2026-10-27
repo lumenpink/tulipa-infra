@@ -34,5 +34,5 @@ Conforme diretriz técnica: **não deve ser utilizado nenhum bind/mount ou camin
 - [x] **Fase 5 - Green Implement:** Download canônico implementado em `test_gost_workflows_audit.sh`.
 - [x] **Fase 6 - Refactor:** Limpeza e padronização com fail-fast no download e remoção de caminhos locais.
 - [x] **Fase 7 - Mutation Test:** Mutações de injeção de `docker.io` e `Codeberg Pages` capturadas.
-- [ ] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 28 suítes verdes.
+- [x] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 28 suítes verdes.
 - [ ] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
