@@ -1,7 +1,7 @@
 services:
   caddy:
     build: .
-    image: caddy:custom-cloudflare
+    image: git.2lp.in/lumen/caddy:custom-cloudflare
     container_name: caddy
     restart: always
     ports:
@@ -47,6 +47,20 @@ services:
       - CRATES_IO_PROXY_CACHE_TTL=86400
     volumes:
       - /media/hd1/crates-cache:/var/cache/crates-io-proxy
+    networks:
+      - internal_net
+      - public_net
+
+  apt-cache:
+    build: ./apt-cache
+    image: gambi.2lp.in/lumen/apt-cache:latest
+    container_name: apt-cache
+    restart: always
+    user: "1000:1000"
+    ports:
+      - "3142:3142"
+    volumes:
+      - /media/hd1/apt-cache:/var/cache/apt-cacher-ng:rw
     networks:
       - internal_net
       - public_net

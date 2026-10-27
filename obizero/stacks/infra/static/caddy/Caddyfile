@@ -217,4 +217,11 @@ crates.2lp.in, crates.{$DOMAIN:lohn.in} {
 	reverse_proxy crates-cache:3080
 }
 
+# APT Pull-Through Cache (Debian/Ubuntu packages proxy)
+apt.2lp.in, apt.{$DOMAIN:lohn.in} {
+	import vpn_only
+	reverse_proxy apt-cache:3142
+}
+
+
 
