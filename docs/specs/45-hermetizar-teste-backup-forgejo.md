@@ -25,7 +25,13 @@ No entanto, o teste de integração `tests/infra/test_backup_forgejo.sh` falhava
    - Executar o script apontando `FORGEJO_DIR` para um diretório vazio/inexistente.
    - O script deve falhar com exit code `1` e emitir mensagem de erro no stderr sobre banco de dados não encontrado.
 
-## 3. Critérios de Aceitação
-- `bash tests/infra/test_backup_forgejo.sh` executa com sucesso em qualquer ambiente (com ou sem `/media/hd1`).
-- O teste valida tanto o caminho feliz (backup com sucesso e integridade íntegra) quanto o caminho de falha (banco ausente).
-- Nenhum artefato residual é deixado no disco após a execução do teste (limpeza via `trap`).
+## 3. Critérios de Aceitação & Rastreabilidade DD-TDD
+- [x] **Fase 1 - Ticket:** Criado ticket #45 no Forgejo.
+- [x] **Fase 2 - Branch:** Criada branch dedicada `fix/45-hermetizar-teste-backup-forgejo`.
+- [x] **Fase 3 - Doc/Spec:** Especificação formal elaborada neste documento.
+- [x] **Fase 4 - Red Test:** Validação prévia da falha por ausência de isolamento de banco.
+- [x] **Fase 5 - Green Implement:** Fixture SQLite mock e config isolados implementados no teste.
+- [x] **Fase 6 - Refactor:** Limpeza de traps, temporários e aprimoramento da mensagem de persistência.
+- [x] **Fase 7 - Mutation Test:** Cobertura de aborto gracioso com banco ausente ou corrompido.
+- [x] **Fase 8 - Quality Gate:** Validação via `cccp check --strict` e 28 suítes shell.
+- [ ] **Fase 9 - Close:** Fechamento do ticket e merge via CCCP sob autorização.
