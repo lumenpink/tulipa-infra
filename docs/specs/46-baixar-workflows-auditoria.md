@@ -30,9 +30,9 @@ Conforme diretriz técnica: **não deve ser utilizado nenhum bind/mount ou camin
 - [x] **Fase 1 - Ticket:** Criado ticket #46 no Forgejo (`lumen/baquara-infra`).
 - [x] **Fase 2 - Branch:** Criada branch dedicada `fix/46-baixar-workflows-auditoria`.
 - [x] **Fase 3 - Doc/Spec:** Especificação formal elaborada neste documento.
-- [ ] **Fase 4 - Red Test:** Execução comprovando a falha do modelo anterior dependente de pastas locais.
-- [ ] **Fase 5 - Green Implement:** Download canônico implementado em `test_gost_workflows_audit.sh`.
-- [ ] **Fase 6 - Refactor:** Limpeza e padronização com fail-fast no download.
-- [ ] **Fase 7 - Mutation Test:** Mutações de injeção de `docker.io` e `Codeberg Pages` capturadas.
+- [x] **Fase 4 - Red Test:** Execução comprovando a falha do modelo anterior dependente de pastas locais.
+- [x] **Fase 5 - Green Implement:** Download canônico implementado em `test_gost_workflows_audit.sh`.
+- [x] **Fase 6 - Refactor:** Limpeza e padronização com fail-fast no download e remoção de caminhos locais.
+- [x] **Fase 7 - Mutation Test:** Mutações de injeção de `docker.io` e `Codeberg Pages` capturadas.
 - [ ] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 28 suítes verdes.
 - [ ] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
