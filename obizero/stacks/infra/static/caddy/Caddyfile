@@ -223,5 +223,13 @@ apt.2lp.in, apt.{$DOMAIN:lohn.in} {
 	reverse_proxy apt-cache:3142
 }
 
+# Telemetria PWA (Biruta - protegido por Authelia para usuária lumen)
+biruta.{$DOMAIN:lohn.in} {
+	import vpn_only
+	import authelia_auth
+	reverse_proxy biruta:8080
+}
+
+
 
 

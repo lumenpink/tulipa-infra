@@ -1,0 +1,23 @@
+services:
+  biruta:
+    image: biruta:latest
+    container_name: biruta
+    restart: unless-stopped
+    user: "1000:1000"
+    volumes:
+      - /home/lumen/telemetria:/vault:rw
+    environment:
+      - VAULT_DIR=/vault
+    ports:
+      - "8085:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/?manifest=1 || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    external: true

@@ -14,11 +14,16 @@ identity_validation:
 
 session:
   secret: '{{ env "SESSION_SECRET" }}'
+  remember_me: '90d'
+  expiration: '90d'
+  inactivity: '90d'
   cookies:
     - domain: 'lohn.in'
       authelia_url: 'https://auth.lohn.in'
+      remember_me: '90d'
     - domain: 'lumen.pink'
       authelia_url: 'https://auth.lumen.pink'
+      remember_me: '90d'
 
 storage:
   encryption_key: '{{ env "JWT_SECRET" }}'
@@ -54,6 +59,11 @@ access_control:
       resources:
         - '^/(api|opds)([/?].*)?$'
       policy: bypass
+    - domain:
+        - 'biruta.lohn.in'
+      subject:
+        - 'user:lumen'
+      policy: one_factor
     - domain: '*.lohn.in'
       policy: one_factor
     - domain: '*.lumen.pink'
