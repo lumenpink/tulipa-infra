@@ -29,6 +29,6 @@ Além disso, a tentativa de execução do script na esteira de CI gerava depend�
 - [x] **Fase 4 - Red Test:** Verificação prévia da presença do script/teste obsoleto no repositório.
 - [x] **Fase 5 - Green Implement:** Remoção efetiva do script e do teste.
 - [x] **Fase 6 - Refactor:** Atualização de documentação histórica e CHANGELOG.
-- [ ] **Fase 7 - Mutation Test:** Confirmação da inexistência de referências órfãs nos scripts ativos.
+- [x] **Fase 7 - Mutation Test:** Confirmação da inexistência de referências órfãs nos scripts ativos.
 - [ ] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 27 suítes verdes.
 - [ ] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
