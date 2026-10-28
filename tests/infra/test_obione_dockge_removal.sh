@@ -81,7 +81,7 @@ if [[ -f "$CADDYFILE" ]]; then
     fi
 
     if command -v docker >/dev/null 2>&1; then
-        if docker run --rm -v "$CADDYFILE:/etc/caddy/Caddyfile" caddy:alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+        if cat "$CADDYFILE" | docker run --rm -i caddy:alpine caddy validate --adapter caddyfile --config - >/dev/null 2>&1; then
             echo "OK: Sintaxe do Caddyfile validada com sucesso via 'caddy validate'."
         else
             echo "FALHA: caddy validate falhou para $CADDYFILE."

@@ -161,7 +161,7 @@ else
 fi
 
 if command -v docker >/dev/null 2>&1; then
-    if docker run --rm -e CF_TOKEN=0000000000000000000000000000000000000000 -v "$OBIZERO_CADDYFILE:/etc/caddy/Caddyfile" caddy:custom-cloudflare caddy adapt --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+    if cat "$OBIZERO_CADDYFILE" | docker run --rm -i -e CF_TOKEN=0000000000000000000000000000000000000000 caddy:custom-cloudflare caddy adapt --adapter caddyfile --config - >/dev/null 2>&1; then
         echo "OK: Sintaxe do Caddyfile do obizero validada via 'caddy adapt'."
     else
         echo "FALHA: caddy adapt falhou para $OBIZERO_CADDYFILE."
