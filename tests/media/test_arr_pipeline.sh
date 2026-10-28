@@ -153,7 +153,7 @@ if command -v docker >/dev/null 2>&1; then
 fi
 
 # 8. Validações ativas em produção (se containers estiverem em execução no host local)
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^radarr$"; then
+if [[ ! -f /.dockerenv ]] && [[ -z "${CI:-}" ]] && command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^radarr$"; then
     echo "==> Verificando conectividade real dos containers em execução no host..."
 
     # Verificar endpoints locais

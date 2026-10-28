@@ -155,7 +155,7 @@ if command -v docker >/dev/null 2>&1; then
 fi
 
 # 9. Validações ativas em produção (se containers estiverem em execução no host local)
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^komga$"; then
+if [[ ! -f /.dockerenv ]] && [[ -z "${CI:-}" ]] && command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^komga$"; then
     echo "==> Verificando conectividade real dos containers em execução no host..."
 
     check_http() {

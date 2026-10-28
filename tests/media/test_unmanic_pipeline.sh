@@ -127,7 +127,7 @@ if command -v docker >/dev/null 2>&1; then
 fi
 
 # 10. Validações ativas em produção (se container estiver em execução no host local)
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^unmanic$"; then
+if [[ ! -f /.dockerenv ]] && [[ -z "${CI:-}" ]] && command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q "^unmanic$"; then
     echo "==> Verificando conectividade real do container Unmanic em execução no host..."
 
     code=$(curl -sL -o /dev/null -w "%{http_code}" "http://127.0.0.1:8888" || echo "000")
