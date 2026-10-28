@@ -1,7 +1,7 @@
 # Especificação Técnica: Planejamento e Migração do Repositório para o Codeberg
 
 - **Ticket**: [#21](https://github.com/lumenpink/baquara/issues/21)
-- **Status**: Concluído / Validado
+- **Status**: Descomissionado / Obsoleto (Substituído pela Forja Soberana gambi.2lp.in no Ticket #50)
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
