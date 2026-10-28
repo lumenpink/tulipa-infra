@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (test) isolar checagens ativas de producao no host local (#49)
   - (test) hermetizar validacao de caddyfile e dnsmasq via stdin (#47)
   - (infra) baixar workflows canonicos diretamente na auditoria cruzada (#46)
   - (ci) hermetizar teste de backup do forgejo com fixture sqlite (#45)
