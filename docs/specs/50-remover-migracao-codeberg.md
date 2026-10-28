@@ -1,7 +1,7 @@
 # Especificação: Remoção de Script e Teste Obsoleto de Migração para o Codeberg
 
 - **ID do Ticket:** #50
-- **Status:** Em Andamento
+- **Status:** Concluído
 - **Autor:** Lumen
 - **Alinhamento:** GOST 1.5.0 (Shell / Infraestrutura)
 
@@ -31,4 +31,4 @@ Além disso, a tentativa de execução do script na esteira de CI gerava depend�
 - [x] **Fase 6 - Refactor:** Atualização de documentação histórica e CHANGELOG.
 - [x] **Fase 7 - Mutation Test:** Confirmação da inexistência de referências órfãs nos scripts ativos.
 - [x] **Fase 8 - Quality Gate:** Auditoria `cccp check --strict` e 27 suítes verdes.
-- [ ] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
+- [x] **Fase 9 - Close:** Merge via `cccp merge` e fechamento do ticket.
