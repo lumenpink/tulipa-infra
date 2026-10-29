@@ -113,6 +113,11 @@ recover_forgejo_jobs() {
     local token="2c1912103419968a307522910a2ebe375fa69ecc"
     local api_url="https://gambi.2lp.in/api/v1"
 
+    if ! command -v curl >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "Aviso: curl ou jq ausente. Ignorando recuperacao de jobs via API."
+        return 0
+    fi
+
     logger -t "$LOG_TAG" "Aguardando Forgejo estabilizar para recuperar jobs..."
     local ready=0
     for i in {1..30}; do
