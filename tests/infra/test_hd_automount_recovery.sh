@@ -62,6 +62,7 @@ touch "$MOCK_DIR/sccache/.hidden.tmp"
 touch "$MOCK_DIR/sccache/a/valid_cache_object"
 
 # Extrair e executar apenas a função sanitize_sccache em ambiente isolado
+LOG_TAG="test-hd-automount"
 # shellcheck disable=SC1090
 source <(grep -A 35 "sanitize_sccache()" "$RECOVERY_SCRIPT" | sed -n '/sanitize_sccache()/,/^}/p')
 
