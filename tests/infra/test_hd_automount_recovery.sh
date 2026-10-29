@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-RECOVERY_SCRIPT="$REPO_ROOT/scripts/hd-automount-recovery.sh"
+RECOVERY_SCRIPT="${RECOVERY_SCRIPT:-$REPO_ROOT/scripts/hd-automount-recovery.sh}"
 
 echo "=== [TEST] 1. Validando existência e permissão de execução do script canônico ==="
 if [ ! -f "$RECOVERY_SCRIPT" ]; then
