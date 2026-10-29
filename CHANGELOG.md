@@ -24,6 +24,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (infra) rotina resiliente de automount, reparo ntfs e recovery de jobs (closes #51)
   - (biruta) integrar stack biruta, vhost caddy e autenticacao authelia (#48)
   - (mail) integrar template fixo hackawaii no papeli (closes #40)
   - (crates) implantar pull-through cache para crates.io no obizero (closes #38)
