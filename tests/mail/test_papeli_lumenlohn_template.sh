@@ -88,14 +88,16 @@ assert_regex "$TEMPLATE_FILE" '\{\{[[:space:]]*content_html[[:space:]]*\}\}' "Po
 assert_regex_not "$TEMPLATE_FILE" '<mj-image|<img' "Template é 100% autocontido sem tags de imagens externas"
 assert_regex_not_pcre "$TEMPLATE_FILE" '[\x{1F300}-\x{1FAD6}\x{1F900}-\x{1F9FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}]' "Zero emojis no template para compatibilidade corporativa"
 assert_regex "$TEMPLATE_FILE" 'PERÍCIA[[:space:]]*•[[:space:]]*COMPLIANCE[[:space:]]*•[[:space:]]*CONTRATOS[[:space:]]*•[[:space:]]*MEDIAÇÃO DE TI' "Cabeçalho com metadados periciais presente"
+assert_regex "$TEMPLATE_FILE" 'Assistência Técnica Judicial (&|&amp;) Auditoria Pericial de TI' "Subtítulo do cabeçalho blindado e sem quebras presente"
 assert_regex "$TEMPLATE_FILE" 'Bacharela em Direito' "Designação correta de gênero Bacharela em Direito presente"
 assert_regex "$TEMPLATE_FILE" 'prefers-color-scheme:[[:space:]]*dark' "Suporte a modo escuro presente no template"
 
 echo "==> [TEST] Verificando integridade da assinatura e rodapé pericial..."
 assert_regex "$TEMPLATE_FILE" 'pericia@lumenlohn\.com\.br' "E-mail de contato pericia@lumenlohn.com.br presente na assinatura"
 assert_regex "$TEMPLATE_FILE" '\(48\)[[:space:]]*99812-0812' "Telefone de contato institucional presente na assinatura"
-assert_regex "$TEMPLATE_FILE" 'Assistência Técnica Judicial' "Termo processual Assistência Técnica Judicial presente"
+assert_regex "$TEMPLATE_FILE" 'Grande Florianópolis/SC e atuação remota em todo o território nacional' "Jurisdição territorial distribuída na linha dedicada"
 assert_regex "$TEMPLATE_FILE" 'sigilo profissional' "Aviso de sigilo profissional presente no rodapé"
+assert_regex_not_pcre "$TEMPLATE_FILE" '(?s)footer-card.*?Lumen Müller Lohn Freitas' "Nome da titular ausente do rodapé para evitar redundância"
 
 echo "==> [TEST] Verificando configuração do Papéli (papeli.toml)..."
 assert_regex "$PAPELI_TOML" '\[domains\."lumenlohn\.com\.br"\]' "Seção do domínio lumenlohn.com.br declarada no papeli.toml"
