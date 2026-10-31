@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (mail) qualificar formalmente Contratos de TI no cabecalho do template lumenlohn (closes #58)
+  - (mail) refinar layout e blindagem regulatoria do template pericial (closes #57)
   - (test) isolar checagens ativas de producao no host local (#49)
   - (test) hermetizar validacao de caddyfile e dnsmasq via stdin (#47)
   - (infra) baixar workflows canonicos diretamente na auditoria cruzada (#46)
@@ -67,6 +69,8 @@
   - (storage) migrar servidor WebDAV do bytemark para SFTPGo
 
 ### Bug Fixes
+  - (mail) qualificar formalmente Contratos de TI no cabecalho do template lumenlohn (closes #58)
+  - (mail) refinar layout e blindagem regulatoria do template pericial (closes #57)
   - (media) restabelecer otimizador de transcodificacao unmanic (closes #20)
   - (media) restabelecer pipeline de leitura e manga no obizero (closes #19)
   - (media) restabelecer e alinhar pipeline arr no obizero (closes #18)
