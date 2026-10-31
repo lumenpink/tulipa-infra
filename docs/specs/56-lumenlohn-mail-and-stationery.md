@@ -1,7 +1,7 @@
 # Especificação Técnica: Configuração de E-mail e Papel de Carta Pericial para lumenlohn.com.br
 
 - **Ticket**: [#56](https://gambi.2lp.in/lumen/baquara-infra/issues/56)
-- **Status**: Especificado / Em Implementação
+- **Status**: Concluído / Implementado
 - **Data**: 2026-10-31
 - **Autor**: Lumen Pink & Antigravity
 
@@ -70,10 +70,10 @@ Além disso, as mensagens despachadas por este domínio devem receber estilizaç
 ---
 
 ## 3. Critérios de Aceite e Verificação Automatizada
-- [ ] Teste em `tests/mail/test_papeli_lumenlohn_template.sh`:
-  - Valida a existência física de `lumenlohn.mjml`.
-  - Valida a presença obrigatória do placeholder `{{ content_html }}`.
-  - Valida a ausência de emojis ou imagens externas no template MJML.
-  - Valida a configuração `[domains."lumenlohn.com.br"]` em `papeli.toml`.
-  - Valida o mapeamento de catch-all `@lumenlohn.com.br hi@lumen.pink` em `postfix-virtual.cf`.
-  - Valida o domínio `lumenlohn.com.br` no `.env.example` do mail-relay do `obione`.
+- [x] Teste em `tests/mail/test_papeli_lumenlohn_template.sh`:
+  - [x] Valida a existência física de `lumenlohn.mjml`.
+  - [x] Valida a presença obrigatória do placeholder `{{ content_html }}`.
+  - [x] Valida a ausência de emojis ou imagens externas no template MJML.
+  - [x] Valida a configuração `[domains."lumenlohn.com.br"]` em `papeli.toml`.
+  - [x] Valida o mapeamento de catch-all `@lumenlohn.com.br hi@lumen.pink` em `postfix-virtual.cf`.
+  - [x] Valida o domínio `lumenlohn.com.br` no `.env.example` do mail-relay do `obione`.
