@@ -63,11 +63,30 @@ assert_regex_not() {
     fi
 }
 
+assert_regex_not_pcre() {
+    local file="$1"
+    local pattern="$2"
+    local desc="$3"
+
+    if [ ! -f "$file" ]; then
+        echo "  [ERRO] Arquivo não encontrado: $file"
+        ERRORS=$((ERRORS + 1))
+        return
+    fi
+
+    if grep -Pq "$pattern" "$file" 2>/dev/null; then
+        echo "  [ERRO] $desc (padrão indesejado '$pattern' encontrado em $file)"
+        ERRORS=$((ERRORS + 1))
+    else
+        echo "  [OK] $desc"
+    fi
+}
+
 echo "==> [TEST] Verificando existência e integridade do template lumenlohn.mjml..."
 assert_file_exists "$TEMPLATE_FILE" "Arquivo lumenlohn.mjml existe no repositório"
 assert_regex "$TEMPLATE_FILE" '\{\{[[:space:]]*content_html[[:space:]]*\}\}' "Ponto de injeção content_html presente no template"
 assert_regex_not "$TEMPLATE_FILE" '<mj-image|<img' "Template é 100% autocontido sem tags de imagens externas"
-assert_regex_not "$TEMPLATE_FILE" '[\x{1F300}-\x{1FAD6}\x{1F900}-\x{1F9FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}]' "Zero emojis no template para compatibilidade corporativa"
+assert_regex_not_pcre "$TEMPLATE_FILE" '[\x{1F300}-\x{1FAD6}\x{1F900}-\x{1F9FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}]' "Zero emojis no template para compatibilidade corporativa"
 assert_regex "$TEMPLATE_FILE" 'PERÍCIA[[:space:]]*•[[:space:]]*COMPLIANCE[[:space:]]*•[[:space:]]*CONTRATOS[[:space:]]*•[[:space:]]*MEDIAÇÃO DE TI' "Cabeçalho com metadados periciais presente"
 assert_regex "$TEMPLATE_FILE" 'Bacharela em Direito' "Designação correta de gênero Bacharela em Direito presente"
 assert_regex "$TEMPLATE_FILE" 'prefers-color-scheme:[[:space:]]*dark' "Suporte a modo escuro presente no template"

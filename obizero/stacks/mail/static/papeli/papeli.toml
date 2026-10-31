@@ -41,3 +41,11 @@ template_strategy = "static"
 template_html = "hackawaii.mjml"
 template_pool = ["hackawaii.mjml"]
 disclaimer = ""
+
+[domains."lumenlohn.com.br"]
+header_title = "Lumen Müller Lohn Freitas"
+company_name = "Perícia, Compliance e Disputas de TI"
+template_strategy = "static"
+template_html = "lumenlohn.mjml"
+template_pool = ["lumenlohn.mjml"]
+disclaimer = "Comunicação restrita e confidencial resguardada pelo sigilo profissional."
