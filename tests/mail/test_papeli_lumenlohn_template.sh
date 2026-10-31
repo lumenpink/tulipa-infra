@@ -91,9 +91,16 @@ assert_regex "$TEMPLATE_FILE" 'PERÍCIA[[:space:]]*•[[:space:]]*COMPLIANCE[[:s
 assert_regex "$TEMPLATE_FILE" 'Bacharela em Direito' "Designação correta de gênero Bacharela em Direito presente"
 assert_regex "$TEMPLATE_FILE" 'prefers-color-scheme:[[:space:]]*dark' "Suporte a modo escuro presente no template"
 
+echo "==> [TEST] Verificando integridade da assinatura e rodapé pericial..."
+assert_regex "$TEMPLATE_FILE" 'pericia@lumenlohn\.com\.br' "E-mail de contato pericia@lumenlohn.com.br presente na assinatura"
+assert_regex "$TEMPLATE_FILE" '\(48\)[[:space:]]*99812-0812' "Telefone de contato institucional presente na assinatura"
+assert_regex "$TEMPLATE_FILE" 'Assistência Técnica Judicial' "Termo processual Assistência Técnica Judicial presente"
+assert_regex "$TEMPLATE_FILE" 'sigilo profissional' "Aviso de sigilo profissional presente no rodapé"
+
 echo "==> [TEST] Verificando configuração do Papéli (papeli.toml)..."
 assert_regex "$PAPELI_TOML" '\[domains\."lumenlohn\.com\.br"\]' "Seção do domínio lumenlohn.com.br declarada no papeli.toml"
 assert_regex "$PAPELI_TOML" 'template_html[[:space:]]*=[[:space:]]*"lumenlohn\.mjml"' "template_html do domínio configurado para lumenlohn.mjml"
+assert_regex "$PAPELI_TOML" 'template_strategy[[:space:]]*=[[:space:]]*"static"' "template_strategy é estático para envio consistente"
 
 echo "==> [TEST] Verificando configuração do Postfix Virtual (obizero)..."
 assert_regex "$POSTFIX_VIRTUAL" '^@lumenlohn\.com\.br[[:space:]]+hi@lumen\.pink$' "Catch-all de lumenlohn.com.br encaminhando para hi@lumen.pink"
