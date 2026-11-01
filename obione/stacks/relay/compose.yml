@@ -3,6 +3,8 @@ services:
     image: gambi.2lp.in/lumen/lacraia:latest
     container_name: lacraia_relay
     restart: unless-stopped
+    environment:
+      - PORT=8090
     command: ["relay", "--port", "8090"]
     ports:
       - "8090:8090"
