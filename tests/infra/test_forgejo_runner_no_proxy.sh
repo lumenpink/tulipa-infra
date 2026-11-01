@@ -68,9 +68,13 @@ fi
 # ==============================================================================
 echo "=== [MUTAÇÃO] Testando sensibilidade contra omissão de 127.0.0.1 no no_proxy ==="
 TMP_MUTATION=$(mktemp)
-grep -v "no_proxy" "$RUNNER_CONFIG" > "$TMP_MUTATION"
-if ! grep -qF "127.0.0.1" "$TMP_MUTATION"; then
-    echo "✓ Mutante (remoção de no_proxy) capturado com precisão."
+grep -v "no_proxy" "$RUNNER_CONFIG" | grep -v "NO_PROXY" > "$TMP_MUTATION"
+if ! grep -qF "127.0.0.1" "$TMP_MUTATION" && ! grep -qF "crates.2lp.in" "$TMP_MUTATION"; then
+    echo "✓ Mutante (remoção de no_proxy e NO_PROXY) capturado com precisão."
+else
+    echo "FALHA: Mutante não detectado."
+    rm -f "$TMP_MUTATION"
+    exit 1
 fi
 rm -f "$TMP_MUTATION"
 

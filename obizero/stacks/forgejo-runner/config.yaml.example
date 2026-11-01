@@ -42,6 +42,8 @@ container:
     -e SCCACHE_CACHE_SIZE=50G
     -e RUSTC_WRAPPER=/usr/local/bin/sccache
     -e http_proxy=http://172.17.0.1:3142
+    -e no_proxy=localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in
+    -e NO_PROXY=localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in
   workdir_parent: null
   valid_volumes:
   - /home/lumen/.config/.wrangler/config/default.toml
