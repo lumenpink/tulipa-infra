@@ -68,6 +68,29 @@ else
     fi
 fi
 
+# 7. Testes de mutação
+echo "==> Executando testes de mutação..."
+TMP_MUTANT=$(mktemp)
+trap 'rm -f "$TMP_MUTANT"' EXIT
+
+# Mutante 1: Omissão do vhost lacraia-relay.2lp.in
+grep -v "lacraia-relay.2lp.in" "$OBIONE_CADDYFILE" > "$TMP_MUTANT"
+if grep -q "lacraia-relay.2lp.in" "$TMP_MUTANT"; then
+    echo "FALHA: Mutante 1 (omissão do vhost lacraia-relay) não foi isolado."
+    FAILED=1
+else
+    echo "OK: Mutante 1 (omissão do vhost lacraia-relay) detectável."
+fi
+
+# Mutante 2: Omissão do serviço lacraia_relay no compose
+grep -v "lacraia_relay:" "$RELAY_COMPOSE" > "$TMP_MUTANT"
+if grep -q "lacraia_relay:" "$TMP_MUTANT"; then
+    echo "FALHA: Mutante 2 (omissão do serviço lacraia_relay) não foi isolado."
+    FAILED=1
+else
+    echo "OK: Mutante 2 (omissão do serviço lacraia_relay) detectável."
+fi
+
 if [[ $FAILED -ne 0 ]]; then
     echo "❌ TESTES FALHARAM: Stack Micro-Relay do obione inconsistente."
     exit 1

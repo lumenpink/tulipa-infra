@@ -36,3 +36,9 @@ mx.2lp.in {
 gambi.2lp.in {
 	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:3000
 }
+
+# La Craia Micro-Relay WebSocket para Van / 5G
+lacraia-relay.2lp.in {
+	reverse_proxy lacraia_relay:8090
+}
+

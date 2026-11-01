@@ -26,6 +26,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (obione) implantar stack micro-relay lacraia e vhost lacraia-relay (closes #60)
   - (mail) configurar dominio lumenlohn.com.br e template pericial no papeli (closes #56)
   - (infra) rotina resiliente de automount, reparo ntfs e recovery de jobs (closes #51)
   - (biruta) integrar stack biruta, vhost caddy e autenticacao authelia (#48)
