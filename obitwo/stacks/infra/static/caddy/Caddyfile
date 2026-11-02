@@ -31,3 +31,15 @@ dockge.{$DOMAIN:lohn.in} {
 	encode zstd gzip
 	reverse_proxy dockge:5001
 }
+
+# Mocambo Server (Armazenamento, WebDAV, S3 e Timeline no obizero)
+mocambo-server.2lp.in {
+	encode zstd gzip
+
+	request_body {
+		max_size 500MB
+	}
+
+	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:8080
+}
+
