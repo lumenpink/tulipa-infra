@@ -36,8 +36,8 @@ O script `hd-automount-recovery.sh` executou `clean_mount_zombies` incondicional
 ---
 
 ## 3. Critérios de Aceite & DD-TDD
-- [ ] Teste automatizado `tests/infra/test_media_manager_resilience.sh` atualizado para validar:
+- [x] Teste automatizado `tests/infra/test_media_manager_resilience.sh` atualizado para validar:
   - Idempotência de montagem sadia no `hd-automount-recovery.sh`.
   - Tratamento do `filebrowser` na rotina de desconexão/reconexão.
   - Correção na extração de campos `awk -F'[|][|]'` no `media-manager`.
-- [ ] Testes herméticos e testes de mutação cobrindo regressões na checagem de montagem prévia.
+- [x] Testes herméticos e testes de mutação cobrindo regressões na checagem de montagem prévia.
