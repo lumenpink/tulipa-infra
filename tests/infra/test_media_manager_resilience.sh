@@ -70,6 +70,15 @@ for fn in "${REQUIRED_WD_FUNCTIONS[@]}"; do
 done
 
 echo "=== [TEST] 6. Teste hermético da cura de deadlock do sccache no watchdog ==="
+# Garantir que nenhum chmod recursivo seja introduzido nos scripts
+for s in "$MEDIA_MANAGER" "$HD_RECOVERY" "$WATCHDOG_SCRIPT"; do
+    if grep -E "chmod\s+(-[a-zA-Z]*R|--recursive)" "$s" >/dev/null; then
+        echo "FALHA: Uso de chmod recursivo (-R / --recursive) proibido detectado em $s." >&2
+        exit 1
+    fi
+done
+echo "  [PASS] Nenhum chmod recursivo (-R) detectado nos scripts canônicos."
+
 MOCK_DIR=$(mktemp -d)
 trap 'rm -rf "$MOCK_DIR"' EXIT
 
