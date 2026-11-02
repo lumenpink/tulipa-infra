@@ -50,6 +50,15 @@ if grep -q "/var/cache/forgejo-runner" "$RECOVERY_SCRIPT"; then
     exit 1
 fi
 
+echo "=== [TEST] 4.1 Validando política mandatória '--pull never' no hd-automount-recovery ==="
+while IFS= read -r line; do
+    if ! echo "$line" | grep -q -- "--pull never"; then
+        echo "FALHA: Invocação de docker compose up sem '--pull never' encontrada: $line" >&2
+        exit 1
+    fi
+done < <(grep "docker compose" "$RECOVERY_SCRIPT" | grep " up ")
+echo "  [PASS] Todos os 'docker compose up' executam estritamente com '--pull never'."
+
 echo "=== [TEST] 5. Teste unitário hermético da função sanitize_sccache ==="
 MOCK_DIR=$(mktemp -d)
 trap 'rm -rf "$MOCK_DIR"' EXIT
