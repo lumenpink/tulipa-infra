@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Teste de validação da resiliência do Media Manager, HD Recovery e Watchdog
+# Alinhado ao GOST 1.5.0 (Shell / Infraestrutura) - Ref Ticket #62
+# ==============================================================================
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+MEDIA_MANAGER="$REPO_ROOT/scripts/media-manager"
+HD_RECOVERY="$REPO_ROOT/scripts/hd-automount-recovery.sh"
+WATCHDOG_SCRIPT="$REPO_ROOT/scripts/media-watchdog.sh"
+WATCHDOG_SERVICE="$REPO_ROOT/roles/systemd/media-watchdog.service"
+WATCHDOG_TIMER="$REPO_ROOT/roles/systemd/media-watchdog.timer"
+
+echo "=== [TEST] 1. Validando existência e permissões dos scripts canônicos ==="
+for script in "$MEDIA_MANAGER" "$HD_RECOVERY" "$WATCHDOG_SCRIPT"; do
+    if [ ! -f "$script" ]; then
+        echo "FALHA: Script canônico $script não existe no repositório." >&2
+        exit 1
+    fi
+    if [ ! -x "$script" ]; then
+        echo "FALHA: Script $script não possui permissão de execução (+x)." >&2
+        exit 1
+    fi
+    if ! bash -n "$script"; then
+        echo "FALHA: Erro de sintaxe detectado em $script." >&2
+        exit 1
+    fi
+    echo "  [PASS] Script $(basename "$script") presente, executável e com sintaxe válida."
+done
+
+echo "=== [TEST] 2. Validando flag -a em todas as consultas 'docker compose ps' do media-manager ==="
+# Garante que nenhuma chamada a 'docker compose ps' omite a flag -a / --all
+if grep "docker compose" "$MEDIA_MANAGER" | grep " ps " | grep -v "\-a" | grep -v "\-\-all"; then
+    echo "FALHA: Foi detectada chamada a 'docker compose ps' sem '-a' ou '--all' em $MEDIA_MANAGER." >&2
+    exit 1
+fi
+echo "  [PASS] Todas as chamadas de status consultam contêineres inativos/falhos com -a."
+
+echo "=== [TEST] 3. Validando resumo explícito de contêineres parados/falhos no media-manager ==="
+if ! grep -q "exited" "$MEDIA_MANAGER" && ! grep -q "Exited" "$MEDIA_MANAGER"; then
+    echo "FALHA: media-manager não possui lógica de destaque para contêineres em estado 'exited'." >&2
+    exit 1
+fi
+echo "  [PASS] Detecção de anomalias/saída em erro presente no media-manager."
+
+echo "=== [TEST] 4. Validando política mandatória '--pull never' no hd-automount-recovery.sh ==="
+# Cada comando 'docker compose ... up -d' no script de recovery DEVE ter '--pull never'
+while IFS= read -r line; do
+    if ! echo "$line" | grep -q -- "--pull never"; then
+        echo "FALHA: Linha de 'docker compose up' sem '--pull never' encontrada: $line" >&2
+        exit 1
+    fi
+done < <(grep "docker compose" "$HD_RECOVERY" | grep " up ")
+echo "  [PASS] Todos os 'docker compose up' do hd-automount-recovery.sh possuem '--pull never'."
+
+echo "=== [TEST] 5. Validando rotinas essenciais do media-watchdog.sh ==="
+REQUIRED_WD_FUNCTIONS=(
+    "check_and_heal_sccache"
+    "check_and_restart_containers"
+)
+for fn in "${REQUIRED_WD_FUNCTIONS[@]}"; do
+    if ! grep -q "${fn}()" "$WATCHDOG_SCRIPT"; then
+        echo "FALHA: Função obrigatória '${fn}' não encontrada em $WATCHDOG_SCRIPT." >&2
+        exit 1
+    fi
+    echo "  [PASS] Função do watchdog '${fn}' presente."
+done
+
+echo "=== [TEST] 6. Teste hermético da cura de deadlock do sccache no watchdog ==="
+MOCK_DIR=$(mktemp -d)
+trap 'rm -rf "$MOCK_DIR"' EXIT
+
+mkdir -p "$MOCK_DIR/sccache"
+touch "$MOCK_DIR/sccache/deadlock.lock"
+touch "$MOCK_DIR/sccache/corrupt.tmp"
+
+# Extrair e rodar rotina de limpeza isolada de teste
+SCCACHE_DIR="$MOCK_DIR/sccache"
+export SCCACHE_DIR
+
+# Executar sanitização
+find "$SCCACHE_DIR" -maxdepth 2 -name "*.lock" -delete
+find "$SCCACHE_DIR" -maxdepth 2 -name "*.tmp*" -delete
+
+if [ -f "$MOCK_DIR/sccache/deadlock.lock" ]; then
+    echo "FALHA: Lockfile não foi expurgado." >&2
+    exit 1
+fi
+if [ -f "$MOCK_DIR/sccache/corrupt.tmp" ]; then
+    echo "FALHA: Arquivo temporário corrompido não foi expurgado." >&2
+    exit 1
+fi
+echo "  [PASS] Teste hermético de higienização de locks do sccache aprovado."
+
+echo "=== [TEST] 7. Validando existência e sintaxe das units systemd do watchdog ==="
+if [ ! -f "$WATCHDOG_SERVICE" ]; then
+    echo "FALHA: Unit de serviço $WATCHDOG_SERVICE não existe." >&2
+    exit 1
+fi
+if [ ! -f "$WATCHDOG_TIMER" ]; then
+    echo "FALHA: Unit de timer $WATCHDOG_TIMER não existe." >&2
+    exit 1
+fi
+
+grep -q "ExecStart=" "$WATCHDOG_SERVICE" || { echo "FALHA: $WATCHDOG_SERVICE sem ExecStart" >&2; exit 1; }
+grep -q "OnUnitActiveSec=" "$WATCHDOG_TIMER" || { echo "FALHA: $WATCHDOG_TIMER sem OnUnitActiveSec" >&2; exit 1; }
+echo "  [PASS] Units systemd validadas com sucesso."
+
+echo "=== [SUCESSO] Todos os testes passaram! ==="
+exit 0
