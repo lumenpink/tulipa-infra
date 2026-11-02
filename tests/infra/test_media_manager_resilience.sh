@@ -44,7 +44,11 @@ if ! grep -q "exited" "$MEDIA_MANAGER" && ! grep -q "Exited" "$MEDIA_MANAGER"; t
     echo "FALHA: media-manager não possui lógica de destaque para contêineres em estado 'exited'." >&2
     exit 1
 fi
-echo "  [PASS] Detecção de anomalias/saída em erro presente no media-manager."
+if grep -q "awk -F'||'" "$MEDIA_MANAGER"; then
+    echo "FALHA: media-manager utiliza delimitador defeituoso 'awk -F'||'', deve usar 'awk -F\"[|][|]\"'." >&2
+    exit 1
+fi
+echo "  [PASS] Detecção de anomalias e parser seguro no media-manager."
 
 echo "=== [TEST] 4. Validando política mandatória '--pull never' no hd-automount-recovery.sh ==="
 # Cada comando 'docker compose ... up -d' no script de recovery DEVE ter '--pull never'
@@ -55,6 +59,17 @@ while IFS= read -r line; do
     fi
 done < <(grep "docker compose" "$HD_RECOVERY" | grep " up ")
 echo "  [PASS] Todos os 'docker compose up' do hd-automount-recovery.sh possuem '--pull never'."
+
+echo "=== [TEST] 4.1 Validando prevenção de corrida no boot e idempotência no hd-recovery ==="
+if ! grep -q "FILEBROWSER_COMPOSE" "$HD_RECOVERY"; then
+    echo "FALHA: hd-automount-recovery.sh não gerencia FILEBROWSER_COMPOSE para liberação de namespace." >&2
+    exit 1
+fi
+if ! grep -q "Pulando desmontagem" "$HD_RECOVERY" && ! grep -q "ja esta montado" "$HD_RECOVERY"; then
+    echo "FALHA: hd-automount-recovery.sh não possui checagem de idempotência para montagem prévia sadia." >&2
+    exit 1
+fi
+echo "  [PASS] Idempotência no boot e gestão de travas de namespace presentes."
 
 echo "=== [TEST] 5. Validando rotinas essenciais do media-watchdog.sh ==="
 REQUIRED_WD_FUNCTIONS=(
