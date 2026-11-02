@@ -3,6 +3,7 @@
 # Script to handle USB HD reconnection/disconnection and container stack lifecycle
 # Resilient to failures: automount, ntfscheck, sccache sanitization, forgejo rerun
 # Authoritative for HD1 (9830CEF930CEDCFE) and HD2 (644808284807F796)
+# Alinhado ao GOST 1.5.0 (Shell / Infraestrutura) - Ref Ticket #62
 # ==============================================================================
 set -euo pipefail
 
@@ -36,6 +37,61 @@ if [ -z "$TARGET_UUID" ]; then
     logger -t "$LOG_TAG" "Error: No UUID supplied"
     exit 1
 fi
+
+# Helper: Preempção e exclusão mútua - a chamada mais recente sempre assume o controle
+acquire_preemption_lock() {
+    local uuid="$1"
+    local base_dir="${LOCK_BASE_DIR:-/run/lock}"
+    local pid_file="$base_dir/hd-automount-$uuid.pid"
+
+    mkdir -p "$base_dir" 2>/dev/null || true
+
+    # Preempção a nível de systemd: cancelar unit concorrente oposta
+    if command -v systemctl >/dev/null 2>&1; then
+        if [ "${ACTION:-}" = "disconnect" ]; then
+            systemctl stop "hd-recovery@$uuid.service" 2>/dev/null || true
+        elif [ "${ACTION:-}" = "connect" ]; then
+            systemctl stop "hd-disconnect@$uuid.service" 2>/dev/null || true
+        fi
+    fi
+
+    if [ -f "$pid_file" ]; then
+        local old_pid
+        old_pid=$(cat "$pid_file" 2>/dev/null || true)
+        if [ -n "$old_pid" ] && [ "$old_pid" != "$$" ] && kill -0 "$old_pid" 2>/dev/null; then
+            logger -t "$LOG_TAG" "Preempcionando processo anterior defasado (PID $old_pid) para UUID $uuid..."
+            kill -15 "$old_pid" 2>/dev/null || true
+            for _ in {1..20}; do
+                if ! kill -0 "$old_pid" 2>/dev/null; then
+                    break
+                fi
+                sleep 0.1
+            done
+            if kill -0 "$old_pid" 2>/dev/null; then
+                logger -t "$LOG_TAG" "Forcando encerramento do processo defasado (PID $old_pid) com SIGKILL..."
+                kill -9 "$old_pid" 2>/dev/null || true
+            fi
+        fi
+    fi
+
+    echo "$$" > "$pid_file"
+}
+
+# Assumir controle exclusivo para este disco antes de qualquer operação
+acquire_preemption_lock "$TARGET_UUID"
+
+cleanup_lock() {
+    local base_dir="${LOCK_BASE_DIR:-/run/lock}"
+    local pid_file="$base_dir/hd-automount-$TARGET_UUID.pid"
+    if [ -f "$pid_file" ]; then
+        local cur_pid
+        cur_pid=$(cat "$pid_file" 2>/dev/null || true)
+        if [ "$cur_pid" = "$$" ]; then
+            rm -f "$pid_file" 2>/dev/null || true
+        fi
+    fi
+}
+trap cleanup_lock EXIT
 
 UPTIME=$(awk '{print int($1)}' /proc/uptime)
 
@@ -72,8 +128,8 @@ check_and_repair_ntfs() {
     local dev_node
     dev_node=$(readlink -f "/dev/disk/by-uuid/$uuid" 2>/dev/null || true)
     if [ -n "$dev_node" ] && [ -b "$dev_node" ]; then
-        logger -t "$LOG_TAG" "Executando ntfsfix (-b -d) no dispositivo $dev_node..."
-        /usr/bin/ntfsfix -b -d "$dev_node" 2>&1 | while read -r line; do
+        logger -t "$LOG_TAG" "Executando ntfsfix (-b -d) no dispositivo $dev_node com timeout defensivo..."
+        timeout 30 /usr/bin/ntfsfix -b -d "$dev_node" 2>&1 | while read -r line; do
             logger -t "$LOG_TAG" "ntfsfix: $line"
         done || true
     else
@@ -86,7 +142,7 @@ sanitize_sccache() {
     local cache_dir="$1"
     if [ ! -d "$cache_dir" ]; then
         mkdir -p "$cache_dir" 2>/dev/null || true
-        chmod -R 777 "$cache_dir" 2>/dev/null || true
+        chmod 777 "$cache_dir" 2>/dev/null || true
         return 0
     fi
 
@@ -103,8 +159,9 @@ sanitize_sccache() {
         else
             mkdir -p "$cache_dir/$hex" 2>/dev/null || true
         fi
+        chmod 777 "$cache_dir/$hex" 2>/dev/null || true
     done
-    chmod -R 777 "$cache_dir" 2>/dev/null || true
+    chmod 777 "$cache_dir" 2>/dev/null || true
     logger -t "$LOG_TAG" "Sanitizacao do sccache concluida."
 }
 
@@ -120,7 +177,7 @@ recover_forgejo_jobs() {
 
     logger -t "$LOG_TAG" "Aguardando Forgejo estabilizar para recuperar jobs..."
     local ready=0
-    for i in {1..30}; do
+    for _ in {1..30}; do
         if curl -s -f -o /dev/null -H "Authorization: token $token" "$api_url/user" 2>/dev/null; then
             ready=1
             break
@@ -162,12 +219,12 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "Disconnection event triggered for HD1 (UUID=$TARGET_UUID)"
 
         if systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (runner, forgejo, infra caches, media)..."
+            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (runner, media, infra caches, forgejo)..."
             /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
             clean_runner_tasks
-            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
-            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
             /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
         fi
 
         logger -t "$LOG_TAG" "Cleaning stale mount and stopping $MOUNT_UNIT..."
@@ -181,7 +238,7 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
     logger -t "$LOG_TAG" "Reconnection event triggered for HD1 (UUID=$TARGET_UUID)"
 
     # Aguardar dispositivo de bloco
-    for i in {1..20}; do
+    for _ in {1..20}; do
         if [ -b "/dev/disk/by-uuid/$TARGET_UUID" ]; then
             break
         fi
@@ -193,9 +250,9 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "Stopping HD1 dependent stacks to release stale mount locks..."
         /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
         clean_runner_tasks
-        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
-        /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
         /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+        /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
     fi
 
     # Limpeza profunda de processos FUSE pendurados
@@ -219,13 +276,29 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
     # Sanitizar integridade do sccache no HD1
     sanitize_sccache "$MOUNT_POINT/forgejo-cache/sccache"
 
-    # Iniciar stacks dependentes
+    # Validacao defensiva: certificar que o ponto de montagem continua montado antes de subir containers
+    if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "Erro defensivo: $MOUNT_POINT nao esta mais acessivel. Abortando subida de containers."
+        exit 1
+    fi
+
+    # Iniciar stacks dependentes na ordem correta de dependencias com --pull never
     if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Starting HD1 dependent stacks with fresh mounts..."
-        /usr/bin/docker compose -f "$INFRA_COMPOSE" up -d apt-cache crates-cache || true
-        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" up -d || true
-        /usr/bin/docker compose -f "$RUNNER_COMPOSE" up -d || true
-        /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d || true
+        logger -t "$LOG_TAG" "Starting Forgejo first on HD1 (registry gambi.2lp.in)..."
+        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
+
+        # Aguardar prontidao minima do Forgejo para que o registry OCI responda sem 502
+        for _ in {1..30}; do
+            if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
+                break
+            fi
+            sleep 1
+        done
+
+        logger -t "$LOG_TAG" "Starting dependent infrastructure caches and stacks..."
+        /usr/bin/docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
+        /usr/bin/docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
+        /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
         logger -t "$LOG_TAG" "All HD1 dependent stacks started successfully."
 
         # Reconciliar e reiniciar jobs interrompidos
@@ -257,7 +330,7 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
     # ACTION == connect
     logger -t "$LOG_TAG" "Reconnection event triggered for HD2 (UUID=$TARGET_UUID)"
 
-    for i in {1..20}; do
+    for _ in {1..20}; do
         if [ -b "/dev/disk/by-uuid/$TARGET_UUID" ]; then
             break
         fi
@@ -281,9 +354,15 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
     fi
     logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
 
+    # Validacao defensiva do ponto de montagem
+    if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "Erro defensivo: $MOUNT_POINT nao esta mais acessivel. Abortando subida de containers."
+        exit 1
+    fi
+
     if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
         logger -t "$LOG_TAG" "Starting media stack with fresh HD2 mounts..."
-        /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d || true
+        /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
         logger -t "$LOG_TAG" "Media stack refreshed for HD2."
     fi
 fi

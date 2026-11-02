@@ -1,0 +1,15 @@
+[Unit]
+Description=Watchdog de Resiliencia do Media Manager, Stacks e Sccache
+After=docker.service local-fs.target
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/media-watchdog.sh
+TimeoutSec=60
+User=root
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

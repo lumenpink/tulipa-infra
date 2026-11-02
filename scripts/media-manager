@@ -1,0 +1,364 @@
+#!/bin/bash
+# ==============================================================================
+# media-manager - Utilitário de Inspeção, Reconexão e Gestão de Serviços do HD1/HD2
+# Alinhado ao GOST 1.5.0 (Shell / Infraestrutura) - Ref Ticket #62
+# ==============================================================================
+set -euo pipefail
+
+HD1_UUID="9830CEF930CEDCFE"
+HD2_UUID="644808284807F796"
+HD1_MOUNT="/media/hd1"
+HD2_MOUNT="/media/hd2"
+MEDIA_DIR="$HD1_MOUNT/mediacenter_data"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || echo "/home/lumen/src/baquara-infra")"
+
+# Definição dos caminhos das stacks docker compose
+if [ -f "$REPO_ROOT/obizero/stacks/media/compose.yml" ]; then
+    MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yml"
+else
+    MEDIA_COMPOSE="/home/lumen/stacks/media/docker-compose.yml"
+fi
+
+if [ -f "$REPO_ROOT/obizero/stacks/forgejo/compose.yml" ]; then
+    FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yml"
+else
+    FORGEJO_COMPOSE="/home/lumen/stacks/forgejo/compose.yml"
+fi
+
+if [ -f "$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml" ]; then
+    RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml"
+else
+    RUNNER_COMPOSE="/home/lumen/stacks/forgejo-runner/compose.yml"
+fi
+
+if [ -f "$REPO_ROOT/obizero/stacks/infra/compose.yml" ]; then
+    INFRA_COMPOSE="$REPO_ROOT/obizero/stacks/infra/compose.yml"
+else
+    INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
+fi
+
+WATCHDOG_SCRIPT="$SCRIPT_DIR/media-watchdog.sh"
+[ -f "$WATCHDOG_SCRIPT" ] || WATCHDOG_SCRIPT="/usr/local/bin/media-watchdog.sh"
+
+# Cores para formatação
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+YELLOW='\033[1;33m'
+BLUE='\033[1;34m'
+CYAN='\033[1;36m'
+NC='\033[0m'
+
+log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
+log_ok() { echo -e "${GREEN}[OK]${NC} $1"; }
+log_warn() { echo -e "${YELLOW}[AVISO]${NC} $1"; }
+log_err() { echo -e "${RED}[ERRO]${NC} $1"; }
+
+check_sudo() {
+    if [ "$EUID" -ne 0 ]; then
+        if sudo -n true 2>/dev/null; then
+            SUDO="sudo -n"
+        else
+            SUDO="sudo"
+        fi
+    else
+        SUDO=""
+    fi
+}
+check_sudo
+
+# ------------------------------------------------------------------------------
+# 1. VERIFICAR STATUS (status / check)
+# ------------------------------------------------------------------------------
+cmd_status() {
+    echo -e "${CYAN}====================================================${NC}"
+    echo -e "${CYAN}      ESTADO DO HARDWARE, DISCOS E SERVIÇOS HD1/HD2 ${NC}"
+    echo -e "${CYAN}====================================================${NC}"
+
+    # HD 1
+    echo -e "\n${BLUE}▶ Disco HD1 (UUID: $HD1_UUID):${NC}"
+    local DEV_HD1
+    DEV_HD1=$(readlink -f "/dev/disk/by-uuid/$HD1_UUID" 2>/dev/null || true)
+    if [ -n "$DEV_HD1" ] && [ -b "$DEV_HD1" ]; then
+        log_ok "Dispositivo de bloco detectado em: $DEV_HD1"
+    else
+        log_err "Dispositivo USB NÃO detectado pelo kernel! Verifique cabo / porta USB."
+    fi
+
+    if systemctl is-active --quiet media-hd1.mount; then
+        log_ok "Unidade systemd: media-hd1.mount está ATIVA"
+    else
+        log_err "Unidade systemd: media-hd1.mount está INATIVA"
+    fi
+
+    if mountpoint -q "$HD1_MOUNT"; then
+        if [ -d "$MEDIA_DIR" ] && ls "$MEDIA_DIR" >/dev/null 2>&1; then
+            log_ok "Ponto de montagem acessível: $HD1_MOUNT"
+            log_ok "Diretório de mídia acessível: $MEDIA_DIR"
+        else
+            log_err "Ponto de montagem montado, mas com erro de I/O ou inacessível!"
+        fi
+    else
+        log_err "Ponto de montagem NÃO está montado em $HD1_MOUNT"
+    fi
+
+    # HD 2
+    echo -e "\n${BLUE}▶ Disco HD2 (UUID: $HD2_UUID):${NC}"
+    local DEV_HD2
+    DEV_HD2=$(readlink -f "/dev/disk/by-uuid/$HD2_UUID" 2>/dev/null || true)
+    if [ -n "$DEV_HD2" ] && [ -b "$DEV_HD2" ]; then
+        log_ok "Dispositivo de bloco detectado em: $DEV_HD2"
+    else
+        log_warn "Dispositivo USB NÃO detectado pelo kernel."
+    fi
+
+    if systemctl is-active --quiet media-hd2.mount; then
+        log_ok "Unidade systemd: media-hd2.mount está ATIVA"
+    else
+        log_warn "Unidade systemd: media-hd2.mount está INATIVA"
+    fi
+
+    if mountpoint -q "$HD2_MOUNT"; then
+        log_ok "Ponto de montagem acessível: $HD2_MOUNT"
+    else
+        log_warn "Ponto de montagem NÃO está montado em $HD2_MOUNT"
+    fi
+
+    # Contêineres Docker - Stack de Mídia (com -a)
+    echo -e "\n${BLUE}▶ Estado de Todos os Contêineres da Stack de Mídia (-a):${NC}"
+    if [ -f "$MEDIA_COMPOSE" ]; then
+        docker compose -f "$MEDIA_COMPOSE" ps -a --format "table {{.Name}}\t{{.State}}\t{{.Status}}\t{{.Ports}}"
+    else
+        log_err "Arquivo compose não encontrado em $MEDIA_COMPOSE"
+    fi
+
+    # Contêineres Docker - Forgejo (com -a)
+    echo -e "\n${BLUE}▶ Estado do Forgejo (-a):${NC}"
+    if [ -f "$FORGEJO_COMPOSE" ]; then
+        docker compose -f "$FORGEJO_COMPOSE" ps -a --format "table {{.Name}}\t{{.State}}\t{{.Status}}\t{{.Ports}}"
+    else
+        log_err "Arquivo compose não encontrado em $FORGEJO_COMPOSE"
+    fi
+
+    # Contêineres Docker - Forgejo Runner (com -a)
+    echo -e "\n${BLUE}▶ Estado do Forgejo Runner (-a):${NC}"
+    if [ -f "$RUNNER_COMPOSE" ]; then
+        docker compose -f "$RUNNER_COMPOSE" ps -a --format "table {{.Name}}\t{{.State}}\t{{.Status}}"
+    else
+        log_err "Arquivo compose não encontrado em $RUNNER_COMPOSE"
+    fi
+
+    # Contêineres Docker - Caches de Infra (com -a)
+    echo -e "\n${BLUE}▶ Estado dos Caches de Infraestrutura (apt-cache, crates-cache) (-a):${NC}"
+    if [ -f "$INFRA_COMPOSE" ]; then
+        docker compose -f "$INFRA_COMPOSE" ps -a apt-cache crates-cache --format "table {{.Name}}\t{{.State}}\t{{.Status}}\t{{.Ports}}"
+    else
+        log_err "Arquivo compose não encontrado em $INFRA_COMPOSE"
+    fi
+
+    # Resumo Auditado de Falhas e Contêineres Parados
+    echo -e "\n${CYAN}----------------------------------------------------${NC}"
+    echo -e "${CYAN}      AUDITORIA DE ANOMALIAS E CONTÊINERES PARADOS   ${NC}"
+    echo -e "${CYAN}----------------------------------------------------${NC}"
+
+    local anomalies_found=0
+    local all_stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE")
+
+    for cmp in "${all_stacks[@]}"; do
+        [ ! -f "$cmp" ] && continue
+        local non_running
+        non_running=$(docker compose -f "$cmp" ps -a --format "{{.Name}}||{{.State}}||{{.Status}}" 2>/dev/null | grep -E "exited|dead|restarting|created" || true)
+
+        if [ -n "$non_running" ]; then
+            while IFS= read -r item; do
+                [ -z "$item" ] && continue
+                local i_name i_state i_status
+                i_name=$(echo "$item" | awk -F'||' '{print $1}')
+                i_state=$(echo "$item" | awk -F'||' '{print $2}')
+                i_status=$(echo "$item" | awk -F'||' '{print $3}')
+
+                if echo "$i_status" | grep -q "Exited (0)"; then
+                    log_warn "[PARADO/OK] $i_name ($i_status)"
+                else
+                    log_err "[FALHA / PARADO] $i_name (Estado: $i_state, $i_status)"
+                    anomalies_found=$((anomalies_found + 1))
+                fi
+            done <<< "$non_running"
+        fi
+    done
+
+    if [ "$anomalies_found" -eq 0 ]; then
+        log_ok "Todos os serviços dependentes estão em operação saudável."
+    else
+        log_err "$anomalies_found contêiner(es) com falha ou parados requerem atenção."
+    fi
+    echo ""
+}
+
+# ------------------------------------------------------------------------------
+# 2. PARAR SERVIÇOS (stop)
+# ------------------------------------------------------------------------------
+cmd_stop() {
+    log_info "Parando todos os serviços dependentes do HD1 para segurança de dados..."
+
+    if [ -f "$RUNNER_COMPOSE" ]; then
+        log_info "Parando Forgejo Runner..."
+        docker compose -f "$RUNNER_COMPOSE" stop || true
+    fi
+
+    if [ -f "$FORGEJO_COMPOSE" ]; then
+        log_info "Parando Forgejo..."
+        docker compose -f "$FORGEJO_COMPOSE" stop || true
+    fi
+
+    if [ -f "$INFRA_COMPOSE" ]; then
+        log_info "Parando caches de infraestrutura (apt-cache, crates-cache)..."
+        docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+    fi
+
+    if [ -f "$MEDIA_COMPOSE" ]; then
+        log_info "Parando contêineres da stack de mídia..."
+        docker compose -f "$MEDIA_COMPOSE" stop || true
+    fi
+
+    log_ok "Serviços dependentes parados com sucesso."
+}
+
+# ------------------------------------------------------------------------------
+# 3. RECONECTAR PONTOS DE MONTAGEM (reconnect / remount)
+# ------------------------------------------------------------------------------
+cmd_reconnect() {
+    log_info "Iniciando reconexão segura dos pontos de montagem..."
+
+    local DEV_HD1
+    DEV_HD1=$(readlink -f "/dev/disk/by-uuid/$HD1_UUID" 2>/dev/null || true)
+
+    if [ -z "$DEV_HD1" ] || [ ! -b "$DEV_HD1" ]; then
+        log_err "HD1 não está conectado ao barramento USB! Não é possível reconectar."
+        return 1
+    fi
+
+    # Para evitar bloqueios de namespace, paramos os containers dependentes
+    cmd_stop
+
+    log_info "Limpando pontos de montagem órfãos/inoperantes em $HD1_MOUNT..."
+    $SUDO fusermount -u -z "$HD1_MOUNT" 2>/dev/null || $SUDO umount -f -l "$HD1_MOUNT" 2>/dev/null || true
+
+    log_info "Reiniciando media-hd1.mount via systemd..."
+    $SUDO systemctl restart media-hd1.mount
+    sleep 1
+
+    if mountpoint -q "$HD1_MOUNT" && ls "$MEDIA_DIR" >/dev/null 2>&1; then
+        log_ok "HD1 remontado com sucesso em $HD1_MOUNT!"
+    else
+        log_err "Falha ao verificar dados em $MEDIA_DIR após remontagem."
+        return 1
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# 4. RELIGAR SERVIDORES (restart / start)
+# ------------------------------------------------------------------------------
+cmd_restart() {
+    log_info "Verificando integridade física dos discos antes de ligar servidores..."
+
+    if ! mountpoint -q "$HD1_MOUNT" || ! ls "$MEDIA_DIR" >/dev/null 2>&1; then
+        log_err "O ponto de montagem $MEDIA_DIR NÃO está pronto ou acessível!"
+        log_err "Execute primeiro: $0 reconnect"
+        return 1
+    fi
+
+    if [ -f "$FORGEJO_COMPOSE" ]; then
+        log_info "Subindo Forgejo (com --pull never)..."
+        docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
+        log_info "Aguardando prontidão do Forgejo/registry..."
+        for _ in {1..30}; do
+            if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
+                break
+            fi
+            sleep 1
+        done
+    fi
+
+    if [ -f "$INFRA_COMPOSE" ]; then
+        log_info "Subindo caches de infraestrutura (com --pull never)..."
+        docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
+    fi
+
+    if [ -f "$RUNNER_COMPOSE" ]; then
+        log_info "Subindo Forgejo Runner (com --pull never)..."
+        docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
+    fi
+
+    if [ -f "$MEDIA_COMPOSE" ]; then
+        log_info "Subindo / Reiniciando stack de mídia (com --pull never)..."
+        docker compose -f "$MEDIA_COMPOSE" up -d --pull never --remove-orphans || true
+    fi
+
+    log_info "Aguardando 3 segundos para estabilização..."
+    sleep 3
+
+    log_ok "Servidores religados com sucesso!"
+    cmd_status
+}
+
+# ------------------------------------------------------------------------------
+# 5. RECUPERAÇÃO COMPLETA (recover / fix)
+# ------------------------------------------------------------------------------
+cmd_recover() {
+    log_info "Executando ciclo completo de auto-recuperação das stacks..."
+    cmd_reconnect
+    cmd_restart
+}
+
+# ------------------------------------------------------------------------------
+# 6. WATCHDOG E MONITORAMENTO CONTÍNUO (monitor)
+# ------------------------------------------------------------------------------
+cmd_monitor() {
+    log_info "Acionando rotina do watchdog de serviços e sccache..."
+    if [ -x "$WATCHDOG_SCRIPT" ]; then
+        "$WATCHDOG_SCRIPT" "$@"
+        log_ok "Varredura do watchdog concluída."
+    else
+        log_err "Script do watchdog não encontrado ou sem permissão em $WATCHDOG_SCRIPT"
+        return 1
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Menu Principal
+# ------------------------------------------------------------------------------
+case "${1:-}" in
+    status|check)
+        cmd_status
+        ;;
+    stop|down)
+        cmd_stop
+        ;;
+    reconnect|remount)
+        cmd_reconnect
+        ;;
+    restart|up)
+        cmd_restart
+        ;;
+    recover|fix)
+        cmd_recover
+        ;;
+    monitor|watch)
+        shift
+        cmd_monitor "$@"
+        ;;
+    *)
+        echo "Uso: $0 {status|stop|reconnect|restart|recover|monitor}"
+        echo ""
+        echo "Comandos disponíveis:"
+        echo "  status     - Inspeciona o hardware USB, mounts systemd e status completo (-a) dos contêineres"
+        echo "  stop       - Para todas as stacks dependentes do HD1 (mídia, forgejo, runner, caches)"
+        echo "  reconnect  - Libera travas de namespace, limpa montagens zumbis e remonta os discos"
+        echo "  restart    - Religa e estabiliza as stacks dependentes com imagens locais (--pull never)"
+        echo "  recover    - Executa a rotina completa (reconnect + restart)"
+        echo "  monitor    - Executa a rotina do watchdog para contêineres caídos e mitigação do sccache"
+        exit 1
+        ;;
+esac
