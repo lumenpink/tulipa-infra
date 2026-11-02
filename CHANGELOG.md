@@ -26,7 +26,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
-  - (infra) resiliencia do media-manager, hd-recovery sem pull e watchdog do sccache (#62)
+  - (infra) resiliencia do media-manager, hd-recovery sem pull e watchdog do sccache (closes #62)
   - (infra) implantar stack mocambo-server no obizero e proxy reverso no obitwo (closes #61)
   - (obione) implantar stack micro-relay lacraia e vhost lacraia-relay (closes #60)
   - (mail) configurar dominio lumenlohn.com.br e template pericial no papeli (closes #56)
