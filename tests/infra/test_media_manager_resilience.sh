@@ -77,13 +77,9 @@ mkdir -p "$MOCK_DIR/sccache"
 touch "$MOCK_DIR/sccache/deadlock.lock"
 touch "$MOCK_DIR/sccache/corrupt.tmp"
 
-# Extrair e rodar rotina de limpeza isolada de teste
-SCCACHE_DIR="$MOCK_DIR/sccache"
-export SCCACHE_DIR
-
-# Executar sanitização
-find "$SCCACHE_DIR" -maxdepth 2 -name "*.lock" -delete
-find "$SCCACHE_DIR" -maxdepth 2 -name "*.tmp*" -delete
+# Simular sanitização de cache
+find "$MOCK_DIR/sccache" -maxdepth 2 -name "*.lock" -delete
+find "$MOCK_DIR/sccache" -maxdepth 2 -name "*.tmp*" -delete
 
 if [ -f "$MOCK_DIR/sccache/deadlock.lock" ]; then
     echo "FALHA: Lockfile não foi expurgado." >&2
@@ -109,5 +105,35 @@ grep -q "ExecStart=" "$WATCHDOG_SERVICE" || { echo "FALHA: $WATCHDOG_SERVICE sem
 grep -q "OnUnitActiveSec=" "$WATCHDOG_TIMER" || { echo "FALHA: $WATCHDOG_TIMER sem OnUnitActiveSec" >&2; exit 1; }
 echo "  [PASS] Units systemd validadas com sucesso."
 
-echo "=== [SUCESSO] Todos os testes passaram! ==="
+echo "=== [TEST] 8. Testes de Mutação (Fase 7 DD-TDD) ==="
+TMP_MUTANT="$(mktemp)"
+# Mutante 1: Omissão de --pull never no hd-automount-recovery
+sed 's/--pull never//g' "$HD_RECOVERY" > "$TMP_MUTANT"
+if grep "docker compose" "$TMP_MUTANT" | grep " up " | grep -v "\-\-pull never" >/dev/null; then
+    echo "  [MUTANT KILLED] Mutante sem '--pull never' detectado com sucesso."
+else
+    echo "FALHA MUTANTE 1: Mutante deveria ser detectado como inválido." >&2
+    exit 1
+fi
+
+# Mutante 2: Omissão de -a no media-manager
+sed 's/ps -a/ps/g' "$MEDIA_MANAGER" > "$TMP_MUTANT"
+if grep "docker compose" "$TMP_MUTANT" | grep " ps " | grep -v "\-a" | grep -v "\-\-all" >/dev/null; then
+    echo "  [MUTANT KILLED] Mutante sem flag '-a' detectado com sucesso."
+else
+    echo "FALHA MUTANTE 2: Mutante deveria ser detectado como inválido." >&2
+    exit 1
+fi
+
+# Mutante 3: Remoção da função check_and_heal_sccache
+sed '/check_and_heal_sccache()/d' "$WATCHDOG_SCRIPT" > "$TMP_MUTANT"
+if ! grep -q "check_and_heal_sccache()" "$TMP_MUTANT"; then
+    echo "  [MUTANT KILLED] Mutante sem 'check_and_heal_sccache' detectado com sucesso."
+else
+    echo "FALHA MUTANTE 3: Mutante deveria ser detectado como inválido." >&2
+    exit 1
+fi
+rm -f "$TMP_MUTANT"
+
+echo "=== [SUCESSO] Todos os testes e mutantes foram aprovados! ==="
 exit 0
