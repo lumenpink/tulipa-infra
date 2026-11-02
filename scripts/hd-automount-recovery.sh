@@ -100,11 +100,13 @@ MEDIA_COMPOSE="/home/lumen/stacks/media/docker-compose.yml"
 FORGEJO_COMPOSE="/home/lumen/stacks/forgejo/compose.yml"
 RUNNER_COMPOSE="/home/lumen/stacks/forgejo-runner/compose.yml"
 INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
+FILEBROWSER_COMPOSE="/home/lumen/stacks/filebrowser/compose.yml"
 
 [ -f "$MEDIA_COMPOSE" ] || MEDIA_COMPOSE="/home/lumen/src/baquara-infra/obizero/stacks/media/compose.yml"
 [ -f "$FORGEJO_COMPOSE" ] || FORGEJO_COMPOSE="/home/lumen/src/baquara-infra/obizero/stacks/forgejo/compose.yml"
 [ -f "$RUNNER_COMPOSE" ] || RUNNER_COMPOSE="/home/lumen/src/baquara-infra/obizero/stacks/forgejo-runner/compose.yml"
 [ -f "$INFRA_COMPOSE" ] || INFRA_COMPOSE="/home/lumen/src/baquara-infra/obizero/stacks/infra/compose.yml"
+[ -f "$FILEBROWSER_COMPOSE" ] || FILEBROWSER_COMPOSE="/home/lumen/src/baquara-infra/obizero/stacks/filebrowser/compose.yml"
 
 # Helper: Purgar containers de tarefas do runner que ficaram orfaos
 clean_runner_tasks() {
@@ -219,9 +221,10 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "Disconnection event triggered for HD1 (UUID=$TARGET_UUID)"
 
         if systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (runner, media, infra caches, forgejo)..."
+            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (runner, filebrowser, media, infra caches, forgejo)..."
             /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
             clean_runner_tasks
+            [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" stop || true
             /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
             /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
             /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
@@ -245,33 +248,40 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         sleep 0.5
     done
 
-    # Parar servicos e limpar containers zumbis antes de remontar
-    if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Stopping HD1 dependent stacks to release stale mount locks..."
-        /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
-        clean_runner_tasks
-        /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
-        /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
-        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
+    # Checagem de idempotencia: se o disco ja esta montado e operacional (ex: boot normal via fstab),
+    # nao interromper o driver FUSE nem desmontar a particao
+    if mountpoint -q "$MOUNT_POINT" && timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "$MOUNT_POINT ja esta montado e operacional. Pulando desmontagem e reparo preventivo."
+    else
+        # Parar servicos e limpar containers zumbis antes de remontar
+        if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
+            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks to release stale mount locks..."
+            /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
+            clean_runner_tasks
+            [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" stop || true
+            /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
+        fi
+
+        # Limpeza profunda de processos FUSE pendurados
+        clean_mount_zombies "$MOUNT_POINT"
+
+        # Verificacao preventiva do sistema de arquivos NTFS
+        check_and_repair_ntfs "$TARGET_UUID"
+
+        # Iniciar montagem via systemd
+        logger -t "$LOG_TAG" "Iniciando montagem de $MOUNT_POINT via $MOUNT_UNIT..."
+        systemctl restart "$MOUNT_UNIT" || true
+        sleep 1
+
+        # Validar montagem
+        if ! mountpoint -q "$MOUNT_POINT"; then
+            logger -t "$LOG_TAG" "Error: Failed to mount $MOUNT_POINT via $MOUNT_UNIT"
+            exit 1
+        fi
+        logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
     fi
-
-    # Limpeza profunda de processos FUSE pendurados
-    clean_mount_zombies "$MOUNT_POINT"
-
-    # Verificacao preventiva do sistema de arquivos NTFS
-    check_and_repair_ntfs "$TARGET_UUID"
-
-    # Iniciar montagem via systemd
-    logger -t "$LOG_TAG" "Iniciando montagem de $MOUNT_POINT via $MOUNT_UNIT..."
-    systemctl restart "$MOUNT_UNIT" || true
-    sleep 1
-
-    # Validar montagem
-    if ! mountpoint -q "$MOUNT_POINT"; then
-        logger -t "$LOG_TAG" "Error: Failed to mount $MOUNT_POINT via $MOUNT_UNIT"
-        exit 1
-    fi
-    logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
 
     # Sanitizar integridade do sccache no HD1
     sanitize_sccache "$MOUNT_POINT/forgejo-cache/sccache"
@@ -299,6 +309,7 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         /usr/bin/docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
         /usr/bin/docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
         /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
+        [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
         logger -t "$LOG_TAG" "All HD1 dependent stacks started successfully."
 
         # Reconciliar e reiniciar jobs interrompidos
@@ -337,22 +348,27 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
         sleep 0.5
     done
 
-    if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Stopping media stack to release HD2 mount locks..."
-        /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+    # Checagem de idempotencia no HD2: se ja esta montado e legivel, nao desmontar
+    if mountpoint -q "$MOUNT_POINT" && timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "$MOUNT_POINT ja esta montado e operacional. Pulando desmontagem e reparo preventivo."
+    else
+        if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
+            logger -t "$LOG_TAG" "Stopping media stack to release HD2 mount locks..."
+            /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+        fi
+
+        clean_mount_zombies "$MOUNT_POINT"
+        check_and_repair_ntfs "$TARGET_UUID"
+
+        systemctl restart "$MOUNT_UNIT" || true
+        sleep 1
+
+        if ! mountpoint -q "$MOUNT_POINT"; then
+            logger -t "$LOG_TAG" "Error: Failed to mount $MOUNT_POINT via $MOUNT_UNIT"
+            exit 1
+        fi
+        logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
     fi
-
-    clean_mount_zombies "$MOUNT_POINT"
-    check_and_repair_ntfs "$TARGET_UUID"
-
-    systemctl restart "$MOUNT_UNIT" || true
-    sleep 1
-
-    if ! mountpoint -q "$MOUNT_POINT"; then
-        logger -t "$LOG_TAG" "Error: Failed to mount $MOUNT_POINT via $MOUNT_UNIT"
-        exit 1
-    fi
-    logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
 
     # Validacao defensiva do ponto de montagem
     if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then

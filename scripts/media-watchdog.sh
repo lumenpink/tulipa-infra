@@ -105,9 +105,9 @@ check_and_restart_containers() {
         while IFS= read -r entry; do
             [ -z "$entry" ] && continue
             local c_name c_state c_status
-            c_name=$(echo "$entry" | awk -F'||' '{print $1}')
-            c_state=$(echo "$entry" | awk -F'||' '{print $2}')
-            c_status=$(echo "$entry" | awk -F'||' '{print $3}')
+            c_name=$(echo "$entry" | awk -F'[|][|]' '{print $1}')
+            c_state=$(echo "$entry" | awk -F'[|][|]' '{print $2}')
+            c_status=$(echo "$entry" | awk -F'[|][|]' '{print $3}')
 
             # Ignorar tarefas efêmeras legítimas ou contêineres deliberadamente encerrados com 0
             if echo "$c_status" | grep -q "Exited (0)"; then

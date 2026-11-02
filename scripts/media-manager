@@ -39,6 +39,12 @@ else
     INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
 fi
 
+if [ -f "$REPO_ROOT/obizero/stacks/filebrowser/compose.yml" ]; then
+    FILEBROWSER_COMPOSE="$REPO_ROOT/obizero/stacks/filebrowser/compose.yml"
+else
+    FILEBROWSER_COMPOSE="/home/lumen/stacks/filebrowser/compose.yml"
+fi
+
 WATCHDOG_SCRIPT="$SCRIPT_DIR/media-watchdog.sh"
 [ -f "$WATCHDOG_SCRIPT" ] || WATCHDOG_SCRIPT="/usr/local/bin/media-watchdog.sh"
 
@@ -163,7 +169,7 @@ cmd_status() {
     echo -e "${CYAN}----------------------------------------------------${NC}"
 
     local anomalies_found=0
-    local all_stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE")
+    local all_stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE" "$FILEBROWSER_COMPOSE")
 
     for cmp in "${all_stacks[@]}"; do
         [ ! -f "$cmp" ] && continue
@@ -174,9 +180,9 @@ cmd_status() {
             while IFS= read -r item; do
                 [ -z "$item" ] && continue
                 local i_name i_state i_status
-                i_name=$(echo "$item" | awk -F'||' '{print $1}')
-                i_state=$(echo "$item" | awk -F'||' '{print $2}')
-                i_status=$(echo "$item" | awk -F'||' '{print $3}')
+                i_name=$(echo "$item" | awk -F'[|][|]' '{print $1}')
+                i_state=$(echo "$item" | awk -F'[|][|]' '{print $2}')
+                i_status=$(echo "$item" | awk -F'[|][|]' '{print $3}')
 
                 if echo "$i_status" | grep -q "Exited (0)"; then
                     log_warn "[PARADO/OK] $i_name ($i_status)"
@@ -205,6 +211,11 @@ cmd_stop() {
     if [ -f "$RUNNER_COMPOSE" ]; then
         log_info "Parando Forgejo Runner..."
         docker compose -f "$RUNNER_COMPOSE" stop || true
+    fi
+
+    if [ -f "$FILEBROWSER_COMPOSE" ]; then
+        log_info "Parando Filebrowser para liberar namespaces de montagem..."
+        docker compose -f "$FILEBROWSER_COMPOSE" stop || true
     fi
 
     if [ -f "$FORGEJO_COMPOSE" ]; then
@@ -294,6 +305,11 @@ cmd_restart() {
     if [ -f "$MEDIA_COMPOSE" ]; then
         log_info "Subindo / Reiniciando stack de mídia (com --pull never)..."
         docker compose -f "$MEDIA_COMPOSE" up -d --pull never --remove-orphans || true
+    fi
+
+    if [ -f "$FILEBROWSER_COMPOSE" ]; then
+        log_info "Subindo Filebrowser (com --pull never)..."
+        docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
     fi
 
     log_info "Aguardando 3 segundos para estabilização..."
