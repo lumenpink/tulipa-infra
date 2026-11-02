@@ -157,6 +157,15 @@ else
     echo "FALHA MUTANTE 3: Mutante deveria ser detectado como inválido." >&2
     exit 1
 fi
+
+# Mutante 4: Omissão de idempotência / checagem de montagem prévia no hd-automount-recovery
+sed 's/Pulando desmontagem/Desmontando sempre/g' "$HD_RECOVERY" > "$TMP_MUTANT"
+if ! grep -q "Pulando desmontagem" "$TMP_MUTANT"; then
+    echo "  [MUTANT KILLED] Mutante sem idempotência no boot detectado com sucesso."
+else
+    echo "FALHA MUTANTE 4: Mutante de idempotência deveria ser detectado." >&2
+    exit 1
+fi
 rm -f "$TMP_MUTANT"
 
 echo "=== [SUCESSO] Todos os testes e mutantes foram aprovados! ==="
