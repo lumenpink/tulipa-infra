@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (infra) prevencao de corrida no boot e travas de namespace no automount (closes #63)
   - (mail) qualificar formalmente Contratos de TI no cabecalho do template lumenlohn (closes #58)
   - (mail) refinar layout e blindagem regulatoria do template pericial (closes #57)
   - (test) isolar checagens ativas de producao no host local (#49)
