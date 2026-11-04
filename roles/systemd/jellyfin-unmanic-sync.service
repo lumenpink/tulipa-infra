@@ -1,0 +1,14 @@
+[Unit]
+Description=Sincronizador Jellyfin <-> Unmanic (Auto Pause/Resume)
+After=docker.service default.target
+Wants=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/jellyfin-unmanic-sync.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

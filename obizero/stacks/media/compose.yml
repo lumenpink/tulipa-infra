@@ -28,6 +28,9 @@ services:
     ports:
       - 8096:8096
     restart: unless-stopped
+    cpu_shares: 1024
+    blkio_config:
+      weight: 1000
     networks:
       - media_net
 
@@ -52,6 +55,9 @@ services:
       - 6881:6881
       - 6881:6881/udp
     restart: unless-stopped
+    cpu_shares: 256
+    blkio_config:
+      weight: 200
     networks:
       - media_net
 
@@ -162,6 +168,9 @@ services:
       - /tmp/unmanic:/tmp/unmanic
     ports:
       - 8888:8888
+    cpu_shares: 128
+    blkio_config:
+      weight: 100
     networks:
       - media_net
 
