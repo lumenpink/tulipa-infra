@@ -1,0 +1,7 @@
+use strict;
+
+# Descartar e-mails com cabeçalhos malformados/problemáticos (BAD-HEADER-0)
+# sem disparar DSN com remetente vazio (<>) que causam bounce no SMTP2GO.
+$final_bad_header_destiny = D_DISCARD;
+
+1; # Retorno verdadeiro para o interpretador Perl
