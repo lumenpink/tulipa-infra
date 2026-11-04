@@ -16,3 +16,14 @@ Quando o servidor de correio (`mailserver` Docker Mailserver) recebe mensagens e
 ## 3. Critérios de Aceitação
 - Teste `test_amavis_bad_header_discard.sh` aprovado.
 - `cccp check --strict` aprovado com 100% de conformidade.
+
+## 4. Checklist GOST DD-TDD
+- [x] **Fase 1: Ticket** — Ticket #63 aberto no Forgejo e mapeado.
+- [x] **Fase 2: Branch** — Branch `fix/63-replicar-descarte-de-bad-headers-no-amavis-em-baquara-infra` criada.
+- [x] **Fase 3: Spec** — Documento técnico redigido.
+- [x] **Fase 4: Red Test** — Criado `test_amavis_bad_header_discard.sh` falho.
+- [x] **Fase 5: Green Implement** — Adicionado `amavis.cf` com `D_DISCARD`.
+- [x] **Fase 6: Refactor** — Limpeza e validação de scripts.
+- [x] **Fase 7: Mutation Test** — Mutante com `D_BOUNCE` neutralizado.
+- [x] **Fase 8: Quality Gate** — Teste automatizado 100% aprovado.
+- [x] **Fase 9: Finish & Close** — Changelog atualizado e fechamento canônico.
