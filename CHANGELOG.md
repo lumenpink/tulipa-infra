@@ -28,6 +28,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (media) auto-pause do unmanic durante reproducao no jellyfin e tuning de io (closes #64)
   - (infra) resiliencia do media-manager, hd-recovery sem pull e watchdog do sccache (closes #62)
   - (infra) implantar stack mocambo-server no obizero e proxy reverso no obitwo (closes #61)
   - (obione) implantar stack micro-relay lacraia e vhost lacraia-relay (closes #60)
