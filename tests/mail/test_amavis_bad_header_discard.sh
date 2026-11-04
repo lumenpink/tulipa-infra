@@ -17,3 +17,14 @@ if ! grep -q '\$final_bad_header_destiny[[:space:]]*=[[:space:]]*D_DISCARD;' "$A
 fi
 
 echo "✅ [PASS] amavis.cf configurado corretamente com D_DISCARD."
+
+echo "-> Testando mutação: rejeitar caso final_bad_header_destiny não seja D_DISCARD..."
+TMP_MUTANT=$(mktemp)
+sed 's/D_DISCARD/D_BOUNCE/g' "$AMAVIS_CF" > "$TMP_MUTANT"
+if grep -q '\$final_bad_header_destiny[[:space:]]*=[[:space:]]*D_DISCARD;' "$TMP_MUTANT"; then
+    echo "ERRO: Mutante D_BOUNCE passou indevidamente!"
+    rm -f "$TMP_MUTANT"
+    exit 1
+fi
+rm -f "$TMP_MUTANT"
+echo "✅ [PASS] Mutante D_BOUNCE neutralizado."
