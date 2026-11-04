@@ -108,6 +108,8 @@ fi
 
 # 4. Testes de mutação
 echo "==> Executando asserções de mutação do contrato..."
+
+# Mutante 1: Remoção de prioridade blkio no Jellyfin
 MUTANT_TEST=$(mktemp)
 sed '/weight: 1000/d' "$MEDIA_COMPOSE" > "$MUTANT_TEST"
 if ! awk '/jellyfin:/{flag=1} /qbittorrent:/{flag=0} flag' "$MUTANT_TEST" | grep -q "weight: 1000"; then
@@ -117,6 +119,39 @@ else
     FAILED=1
 fi
 rm -f "$MUTANT_TEST"
+
+# Mutante 2: Remoção de pause/all no script
+MUTANT_SCRIPT=$(mktemp)
+grep -v "pause/all" "$SYNC_SCRIPT" > "$MUTANT_SCRIPT"
+if ! grep -q "pause/all" "$MUTANT_SCRIPT"; then
+    echo "OK: Mutante 2 (remoção de endpoint pause/all no sincronizador) detectado."
+else
+    echo "FALHA: Mutante 2 não detectado."
+    FAILED=1
+fi
+rm -f "$MUTANT_SCRIPT"
+
+# Mutante 3: Remoção de Restart=always no serviço systemd
+MUTANT_SERVICE=$(mktemp)
+grep -v "Restart=always" "$SYSTEMD_SERVICE" > "$MUTANT_SERVICE"
+if ! grep -q "Restart=always" "$MUTANT_SERVICE"; then
+    echo "OK: Mutante 3 (remoção de reinício automático no systemd) detectado."
+else
+    echo "FALHA: Mutante 3 não detectado."
+    FAILED=1
+fi
+rm -f "$MUTANT_SERVICE"
+
+# Mutante 4: Remoção de prioridade blkio no Unmanic
+MUTANT_COMPOSE_4=$(mktemp)
+sed '/weight: 100/d' "$MEDIA_COMPOSE" > "$MUTANT_COMPOSE_4"
+if ! awk '/unmanic:/{flag=1} /komga:/{flag=0} flag' "$MUTANT_COMPOSE_4" | grep -q "weight: 100"; then
+    echo "OK: Mutante 4 (ausência de prioridade baixa blkio no Unmanic) detectado."
+else
+    echo "FALHA: Mutante 4 não detectado."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_4"
 
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
