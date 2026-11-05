@@ -71,6 +71,17 @@ if ! grep -q "Pulando desmontagem" "$HD_RECOVERY" && ! grep -q "ja esta montado"
 fi
 echo "  [PASS] Idempotência no boot e gestão de travas de namespace presentes."
 
+echo "=== [TEST] 4.2 Validando suporte a reconexão flexível (HD1 e HD2) no media-manager ==="
+if ! grep -q "media-hd2.mount" "$MEDIA_MANAGER"; then
+    echo "FALHA: media-manager não gerencia a unidade media-hd2.mount para recuperação do HD2." >&2
+    exit 1
+fi
+if ! grep -q "reconnect_hd2" "$MEDIA_MANAGER" && ! grep -q "cmd_reconnect.*hd2" "$MEDIA_MANAGER" && ! grep -q "target_disk" "$MEDIA_MANAGER"; then
+    echo "FALHA: media-manager reconnect não possui suporte granular para direcionamento por disco (hd1/hd2/all)." >&2
+    exit 1
+fi
+echo "  [PASS] Suporte granular para reconexão de HD1 e HD2 presente no media-manager."
+
 echo "=== [TEST] 5. Validando rotinas essenciais do media-watchdog.sh ==="
 REQUIRED_WD_FUNCTIONS=(
     "check_and_heal_sccache"

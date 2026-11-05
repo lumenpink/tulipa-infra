@@ -59,6 +59,44 @@ while IFS= read -r line; do
 done < <(grep "docker compose" "$RECOVERY_SCRIPT" | grep " up ")
 echo "  [PASS] Todos os 'docker compose up' executam estritamente com '--pull never'."
 
+echo "=== [TEST] 4.2 Validando desacoplamento de responsabilidades entre HD1 e HD2 (#65) ==="
+# Extrair blocos específicos de cada disco para análise isolada
+HD1_SECTION=$(sed -n '/TARGET_UUID.*9830CEF930CEDCFE/,/TARGET_UUID.*644808284807F796/p' "$RECOVERY_SCRIPT")
+HD2_SECTION=$(sed -n '/TARGET_UUID.*644808284807F796/,/^[[:space:]]*fi[[:space:]]*$/p' "$RECOVERY_SCRIPT")
+
+# 1. HD1 NÃO deve gerenciar Forgejo nem Runner nem acionar recover_forgejo_jobs
+if echo "$HD1_SECTION" | grep -q "FORGEJO_COMPOSE"; then
+    echo "FALHA: HD1 ainda referencia FORGEJO_COMPOSE. A Forgejo deve residir exclusivamente no HD2." >&2
+    exit 1
+fi
+if echo "$HD1_SECTION" | grep -q "RUNNER_COMPOSE"; then
+    echo "FALHA: HD1 ainda referencia RUNNER_COMPOSE. O Runner deve residir exclusivamente no HD2." >&2
+    exit 1
+fi
+if echo "$HD1_SECTION" | grep -q "recover_forgejo_jobs"; then
+    echo "FALHA: HD1 ainda aciona recover_forgejo_jobs. Deve residir exclusivamente no HD2." >&2
+    exit 1
+fi
+
+# 2. HD2 DEVE gerenciar Forgejo, Runner, Infra Caches, sanitize_sccache e recover_forgejo_jobs
+if ! echo "$HD2_SECTION" | grep -q "FORGEJO_COMPOSE"; then
+    echo "FALHA: HD2 não referencia FORGEJO_COMPOSE no ciclo de recuperação." >&2
+    exit 1
+fi
+if ! echo "$HD2_SECTION" | grep -q "RUNNER_COMPOSE"; then
+    echo "FALHA: HD2 não referencia RUNNER_COMPOSE no ciclo de recuperação." >&2
+    exit 1
+fi
+if ! echo "$HD2_SECTION" | grep -q "sanitize_sccache"; then
+    echo "FALHA: HD2 não executa sanitize_sccache." >&2
+    exit 1
+fi
+if ! echo "$HD2_SECTION" | grep -q "recover_forgejo_jobs"; then
+    echo "FALHA: HD2 não executa recover_forgejo_jobs." >&2
+    exit 1
+fi
+echo "  [PASS] Desacoplamento entre HD1 (Mídia) e HD2 (Dev/CI/Forgejo) auditado com sucesso."
+
 echo "=== [TEST] 5. Teste unitário hermético da função sanitize_sccache ==="
 MOCK_DIR=$(mktemp -d)
 trap 'rm -rf "$MOCK_DIR"' EXIT
