@@ -9,7 +9,7 @@ LOG_TAG="media-watchdog"
 HD1_MOUNT="${HD1_MOUNT:-/media/hd1}"
 HD2_MOUNT="${HD2_MOUNT:-/media/hd2}"
 SCCACHE_BIN="${SCCACHE_BIN:-/usr/local/bin/sccache}"
-SCCACHE_DIR="${SCCACHE_DIR:-$HD1_MOUNT/forgejo-cache/sccache}"
+SCCACHE_DIR="${SCCACHE_DIR:-$HD2_MOUNT/forgejo-cache/sccache}"
 
 # Paths das stacks Docker Compose
 REPO_ROOT="/home/lumen/src/baquara-infra"
@@ -33,22 +33,17 @@ check_and_heal_sccache() {
         return 0
     fi
 
-    # Se HD1 não estiver montado ou diretório inacessível, não forçar I/O
-    if ! mountpoint -q "$HD1_MOUNT" 2>/dev/null || [ ! -d "$SCCACHE_DIR" ]; then
+    # Se HD2 não estiver montado ou diretório inacessível, não forçar I/O
+    if ! mountpoint -q "$HD2_MOUNT" 2>/dev/null || [ ! -d "$SCCACHE_DIR" ]; then
         return 0
     fi
 
     local deadlock_detected=0
 
-    # Probe 1: Responsividade a comandos de estatísticas com timeout estrito de 5s
+    # Probe: Responsividade a comandos de estatísticas com timeout estrito de 5s
+    # Apenas declara deadlock se o daemon realmente não responder
     if ! timeout 5 env SCCACHE_DIR="$SCCACHE_DIR" "$SCCACHE_BIN" --show-stats >/dev/null 2>&1; then
         logger -t "$LOG_TAG" "ALERTA: sccache não respondeu ao probe em 5 segundos (deadlock provável)."
-        deadlock_detected=1
-    fi
-
-    # Probe 2: Identificação de processos zumbis ou defunct do sccache
-    if pgrep -f "\[sccache\] <defunct>" >/dev/null 2>&1; then
-        logger -t "$LOG_TAG" "ALERTA: Processo zumbi '[sccache] <defunct>' identificado no sistema."
         deadlock_detected=1
     fi
 
@@ -73,62 +68,62 @@ check_and_heal_sccache() {
 # 2. AUTO-REINÍCIO DE CONTÊINERES CAÍDOS OU FALHOS
 # ------------------------------------------------------------------------------
 check_and_restart_containers() {
-    # Validar se o daemon do Docker está rodando
     if command -v systemctl >/dev/null 2>&1 && ! systemctl is-active --quiet docker; then
         return 0
     fi
 
-    # Só atuar se o HD1 estiver montado e respondendo normalmente
-    if ! mountpoint -q "$HD1_MOUNT" 2>/dev/null || ! timeout 2 ls "$HD1_MOUNT" >/dev/null 2>&1; then
+    local dead_or_exited
+    dead_or_exited=$(docker ps -a --filter "status=dead" --filter "status=exited" --format "{{.Names}} {{.Status}}" 2>/dev/null || true)
+
+    if [ -z "$dead_or_exited" ]; then
         return 0
     fi
 
-    local active_stacks=()
-    [ -f "$FORGEJO_COMPOSE" ] && active_stacks+=("$FORGEJO_COMPOSE")
-    [ -f "$INFRA_COMPOSE" ] && active_stacks+=("$INFRA_COMPOSE")
-    [ -f "$RUNNER_COMPOSE" ] && active_stacks+=("$RUNNER_COMPOSE")
-
-    # Stack de mídia requer HD2 montado além de HD1
-    if mountpoint -q "$HD2_MOUNT" 2>/dev/null && timeout 2 ls "$HD2_MOUNT" >/dev/null 2>&1; then
-        [ -f "$MEDIA_COMPOSE" ] && active_stacks+=("$MEDIA_COMPOSE")
-    fi
-
-    for compose_file in "${active_stacks[@]}"; do
-        # Listar contêineres em estado anormal (exited não zero ou dead)
-        local failed_entries
-        failed_entries=$(docker compose -f "$compose_file" ps -a --format "{{.Name}}||{{.State}}||{{.Status}}" 2>/dev/null || true)
-
-        if [ -z "$failed_entries" ]; then
-            continue
-        fi
-
-        while IFS= read -r entry; do
-            [ -z "$entry" ] && continue
-            local c_name c_state c_status
-            c_name=$(echo "$entry" | awk -F'[|][|]' '{print $1}')
-            c_state=$(echo "$entry" | awk -F'[|][|]' '{print $2}')
-            c_status=$(echo "$entry" | awk -F'[|][|]' '{print $3}')
-
-            # Ignorar tarefas efêmeras legítimas ou contêineres deliberadamente encerrados com 0
-            if echo "$c_status" | grep -q "Exited (0)"; then
+    while read -r name status; do
+        [ -z "$name" ] && continue
+        case "$name" in
+            FORGEJO-ACTIONS-TASK-*|*runner*run*|*init*)
                 continue
-            fi
+                ;;
+        esac
 
-            if [ "$c_state" = "exited" ] || [ "$c_state" = "dead" ]; then
-                logger -t "$LOG_TAG" "ALERTA: Contêiner falho detectado: $c_name (Estado: $c_state, Status: $c_status)."
-                logger -t "$LOG_TAG" "Reiniciando serviço para $c_name via docker compose (--pull never)..."
-                docker compose -f "$compose_file" up -d --pull never || true
-            fi
-        done <<< "$failed_entries"
-    done
+        case "$status" in
+            *"Exited (0)"*)
+                continue
+                ;;
+            *)
+                logger -t "$LOG_TAG" "Contêiner anormal detectado: $name ($status). Tentando reinício suave..."
+                docker restart "$name" >/dev/null 2>&1 || true
+                ;;
+        esac
+    done <<< "$dead_or_exited"
 }
 
 # ------------------------------------------------------------------------------
-# Execução Principal
+# 3. VERIFICAÇÃO DE SAÚDE DAS STACKS ESSENCIAIS
 # ------------------------------------------------------------------------------
+check_compose_stacks() {
+    if command -v systemctl >/dev/null 2>&1 && ! systemctl is-active --quiet docker; then
+        return 0
+    fi
+
+    local stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE")
+    for compose_file in "${stacks[@]}"; do
+        if [ -f "$compose_file" ]; then
+            local stack_dir
+            stack_dir=$(dirname "$compose_file")
+            if ! docker compose -f "$compose_file" ps --status running --format "{{.Name}}" 2>/dev/null | grep -q .; then
+                logger -t "$LOG_TAG" "AVISO: Stack em $stack_dir sem contêineres ativos. Acionando compose up..."
+                docker compose -f "$compose_file" up -d 2>/dev/null || true
+            fi
+        fi
+    done
+}
+
 main() {
     check_and_heal_sccache
     check_and_restart_containers
+    check_compose_stacks
 }
 
 main "$@"

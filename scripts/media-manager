@@ -239,9 +239,8 @@ cmd_stop() {
 # ------------------------------------------------------------------------------
 # 3. RECONECTAR PONTOS DE MONTAGEM (reconnect / remount)
 # ------------------------------------------------------------------------------
-cmd_reconnect() {
-    log_info "Iniciando reconexão segura dos pontos de montagem..."
-
+cmd_reconnect_hd1() {
+    log_info "Reconectando HD1 ($HD1_MOUNT)..."
     local DEV_HD1
     DEV_HD1=$(readlink -f "/dev/disk/by-uuid/$HD1_UUID" 2>/dev/null || true)
 
@@ -249,9 +248,6 @@ cmd_reconnect() {
         log_err "HD1 não está conectado ao barramento USB! Não é possível reconectar."
         return 1
     fi
-
-    # Para evitar bloqueios de namespace, paramos os containers dependentes
-    cmd_stop
 
     log_info "Limpando pontos de montagem órfãos/inoperantes em $HD1_MOUNT..."
     $SUDO fusermount -u -z "$HD1_MOUNT" 2>/dev/null || $SUDO umount -f -l "$HD1_MOUNT" 2>/dev/null || true
@@ -268,48 +264,119 @@ cmd_reconnect() {
     fi
 }
 
+cmd_reconnect_hd2() {
+    log_info "Reconectando HD2 ($HD2_MOUNT)..."
+    local DEV_HD2
+    DEV_HD2=$(readlink -f "/dev/disk/by-uuid/$HD2_UUID" 2>/dev/null || true)
+
+    if [ -z "$DEV_HD2" ] || [ ! -b "$DEV_HD2" ]; then
+        log_err "HD2 não está conectado ao barramento USB! Não é possível reconectar."
+        return 1
+    fi
+
+    log_info "Limpando pontos de montagem órfãos/inoperantes em $HD2_MOUNT..."
+    $SUDO fusermount -u -z "$HD2_MOUNT" 2>/dev/null || $SUDO umount -f -l "$HD2_MOUNT" 2>/dev/null || true
+
+    log_info "Reiniciando media-hd2.mount via systemd..."
+    $SUDO systemctl restart media-hd2.mount
+    sleep 1
+
+    if mountpoint -q "$HD2_MOUNT" && ls "$HD2_MOUNT" >/dev/null 2>&1; then
+        log_ok "HD2 remontado com sucesso em $HD2_MOUNT!"
+    else
+        log_err "Falha ao verificar dados em $HD2_MOUNT após remontagem."
+        return 1
+    fi
+}
+
+cmd_reconnect() {
+    local target_disk="${1:-all}"
+    log_info "Iniciando reconexão segura para alvo: $target_disk..."
+
+    case "$target_disk" in
+        hd1)
+            cmd_reconnect_hd1
+            ;;
+        hd2)
+            cmd_reconnect_hd2
+            ;;
+        all|"")
+            cmd_stop
+            cmd_reconnect_hd1 || true
+            cmd_reconnect_hd2 || true
+            ;;
+        *)
+            log_err "Alvo de reconexão desconhecido: $target_disk. Use 'hd1', 'hd2' ou 'all'."
+            return 1
+            ;;
+    esac
+}
+
 # ------------------------------------------------------------------------------
 # 4. RELIGAR SERVIDORES (restart / start)
 # ------------------------------------------------------------------------------
 cmd_restart() {
     log_info "Verificando integridade física dos discos antes de ligar servidores..."
 
-    if ! mountpoint -q "$HD1_MOUNT" || ! ls "$MEDIA_DIR" >/dev/null 2>&1; then
-        log_err "O ponto de montagem $MEDIA_DIR NÃO está pronto ou acessível!"
+    local hd1_ready=0
+    local hd2_ready=0
+
+    if mountpoint -q "$HD1_MOUNT" && ls "$MEDIA_DIR" >/dev/null 2>&1; then
+        hd1_ready=1
+        log_ok "HD1 operacional para stacks de mídia e arquivos."
+    else
+        log_warn "HD1 não está montado ou acessível em $MEDIA_DIR."
+    fi
+
+    if mountpoint -q "$HD2_MOUNT" && ls "$HD2_MOUNT" >/dev/null 2>&1; then
+        hd2_ready=1
+        log_ok "HD2 operacional para stacks de dev, CI e Forgejo."
+    else
+        log_warn "HD2 não está montado ou acessível em $HD2_MOUNT."
+    fi
+
+    if [ "$hd1_ready" -eq 0 ] && [ "$hd2_ready" -eq 0 ]; then
+        log_err "Nenhum disco externo está pronto ou acessível!"
         log_err "Execute primeiro: $0 reconnect"
         return 1
     fi
 
-    if [ -f "$FORGEJO_COMPOSE" ]; then
-        log_info "Subindo Forgejo (com --pull never)..."
-        docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
-        log_info "Aguardando prontidão do Forgejo/registry..."
-        for _ in {1..30}; do
-            if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
-                break
-            fi
-            sleep 1
-        done
+    # Subir stacks do HD2 (Forgejo, Caches, Runner)
+    if [ "$hd2_ready" -eq 1 ]; then
+        if [ -f "$FORGEJO_COMPOSE" ]; then
+            log_info "Subindo Forgejo no HD2 (com --pull never)..."
+            docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
+            log_info "Aguardando prontidão do Forgejo/registry..."
+            for _ in {1..30}; do
+                if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
+                    break
+                fi
+                sleep 1
+            done
+        fi
+
+        if [ -f "$INFRA_COMPOSE" ]; then
+            log_info "Subindo caches de infraestrutura no HD2 (com --pull never)..."
+            docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
+        fi
+
+        if [ -f "$RUNNER_COMPOSE" ]; then
+            log_info "Subindo Forgejo Runner no HD2 (com --pull never)..."
+            docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
+        fi
     fi
 
-    if [ -f "$INFRA_COMPOSE" ]; then
-        log_info "Subindo caches de infraestrutura (com --pull never)..."
-        docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
-    fi
+    # Subir stacks do HD1 (Media, Filebrowser)
+    if [ "$hd1_ready" -eq 1 ]; then
+        if [ -f "$MEDIA_COMPOSE" ]; then
+            log_info "Subindo / Reiniciando stack de mídia no HD1 (com --pull never)..."
+            docker compose -f "$MEDIA_COMPOSE" up -d --pull never --remove-orphans || true
+        fi
 
-    if [ -f "$RUNNER_COMPOSE" ]; then
-        log_info "Subindo Forgejo Runner (com --pull never)..."
-        docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
-    fi
-
-    if [ -f "$MEDIA_COMPOSE" ]; then
-        log_info "Subindo / Reiniciando stack de mídia (com --pull never)..."
-        docker compose -f "$MEDIA_COMPOSE" up -d --pull never --remove-orphans || true
-    fi
-
-    if [ -f "$FILEBROWSER_COMPOSE" ]; then
-        log_info "Subindo Filebrowser (com --pull never)..."
-        docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
+        if [ -f "$FILEBROWSER_COMPOSE" ]; then
+            log_info "Subindo Filebrowser no HD1 (com --pull never)..."
+            docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
+        fi
     fi
 
     log_info "Aguardando 3 segundos para estabilização..."
@@ -353,7 +420,8 @@ case "${1:-}" in
         cmd_stop
         ;;
     reconnect|remount)
-        cmd_reconnect
+        shift 2>/dev/null || true
+        cmd_reconnect "$@"
         ;;
     restart|up)
         cmd_restart

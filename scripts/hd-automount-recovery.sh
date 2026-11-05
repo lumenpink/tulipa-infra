@@ -211,7 +211,7 @@ recover_forgejo_jobs() {
 }
 
 # ==============================================================================
-# HD 1 (UUID: 9830CEF930CEDCFE) -> Media, Forgejo, Runner/sccache, Infra caches
+# HD 1 (UUID: 9830CEF930CEDCFE) -> Media Center & Filebrowser
 # ==============================================================================
 if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
     MOUNT_UNIT="media-hd1.mount"
@@ -221,13 +221,9 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "Disconnection event triggered for HD1 (UUID=$TARGET_UUID)"
 
         if systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (runner, filebrowser, media, infra caches, forgejo)..."
-            /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
-            clean_runner_tasks
+            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (filebrowser, media)..."
             [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" stop || true
             /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
-            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
-            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
         fi
 
         logger -t "$LOG_TAG" "Cleaning stale mount and stopping $MOUNT_UNIT..."
@@ -256,12 +252,8 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         # Parar servicos e limpar containers zumbis antes de remontar
         if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
             logger -t "$LOG_TAG" "Stopping HD1 dependent stacks to release stale mount locks..."
-            /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
-            clean_runner_tasks
             [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" stop || true
             /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
-            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
-            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
         fi
 
         # Limpeza profunda de processos FUSE pendurados
@@ -283,41 +275,22 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
     fi
 
-    # Sanitizar integridade do sccache no HD1
-    sanitize_sccache "$MOUNT_POINT/forgejo-cache/sccache"
-
     # Validacao defensiva: certificar que o ponto de montagem continua montado antes de subir containers
     if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
         logger -t "$LOG_TAG" "Erro defensivo: $MOUNT_POINT nao esta mais acessivel. Abortando subida de containers."
         exit 1
     fi
 
-    # Iniciar stacks dependentes na ordem correta de dependencias com --pull never
+    # Iniciar stacks de midia no HD1 com --pull never
     if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Starting Forgejo first on HD1 (registry gambi.2lp.in)..."
-        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
-
-        # Aguardar prontidao minima do Forgejo para que o registry OCI responda sem 502
-        for _ in {1..30}; do
-            if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
-                break
-            fi
-            sleep 1
-        done
-
-        logger -t "$LOG_TAG" "Starting dependent infrastructure caches and stacks..."
-        /usr/bin/docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
-        /usr/bin/docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
+        logger -t "$LOG_TAG" "Starting media and filebrowser stacks on HD1..."
         /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
         [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
-        logger -t "$LOG_TAG" "All HD1 dependent stacks started successfully."
-
-        # Reconciliar e reiniciar jobs interrompidos
-        recover_forgejo_jobs
+        logger -t "$LOG_TAG" "HD1 media stacks started successfully."
     fi
 
 # ==============================================================================
-# HD 2 (UUID: 644808284807F796) -> Media stack (secondary libraries)
+# HD 2 (UUID: 644808284807F796) -> Dev, CI & Forgejo (Forgejo, Runner, Caches, Sccache)
 # ==============================================================================
 elif [ "$TARGET_UUID" = "644808284807F796" ]; then
     MOUNT_UNIT="media-hd2.mount"
@@ -327,8 +300,11 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
         logger -t "$LOG_TAG" "Disconnection event triggered for HD2 (UUID=$TARGET_UUID)"
 
         if systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping media stack for HD2 disconnect..."
-            /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+            logger -t "$LOG_TAG" "Stopping HD2 dependent dev stacks (runner, infra caches, forgejo)..."
+            /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
+            clean_runner_tasks
+            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
         fi
 
         logger -t "$LOG_TAG" "Cleaning stale mount and stopping $MOUNT_UNIT..."
@@ -353,8 +329,11 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
         logger -t "$LOG_TAG" "$MOUNT_POINT ja esta montado e operacional. Pulando desmontagem e reparo preventivo."
     else
         if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping media stack to release HD2 mount locks..."
-            /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
+            logger -t "$LOG_TAG" "Stopping HD2 dependent dev stacks to release mount locks..."
+            /usr/bin/docker compose -f "$RUNNER_COMPOSE" stop || true
+            clean_runner_tasks
+            /usr/bin/docker compose -f "$INFRA_COMPOSE" stop apt-cache crates-cache || true
+            /usr/bin/docker compose -f "$FORGEJO_COMPOSE" stop || true
         fi
 
         clean_mount_zombies "$MOUNT_POINT"
@@ -370,15 +349,35 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
         logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
     fi
 
+    # Sanitizar integridade do sccache no HD2
+    sanitize_sccache "$MOUNT_POINT/forgejo-cache/sccache"
+
     # Validacao defensiva do ponto de montagem
     if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
         logger -t "$LOG_TAG" "Erro defensivo: $MOUNT_POINT nao esta mais acessivel. Abortando subida de containers."
         exit 1
     fi
 
+    # Iniciar stacks dependentes na ordem correta de dependencias com --pull never
     if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Starting media stack with fresh HD2 mounts..."
+        logger -t "$LOG_TAG" "Starting Forgejo on HD2 (registry gambi.2lp.in)..."
+        /usr/bin/docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
+
+        # Aguardar prontidao minima do Forgejo para que o registry OCI responda sem 502
+        for _ in {1..30}; do
+            if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
+                break
+            fi
+            sleep 1
+        done
+
+        logger -t "$LOG_TAG" "Starting dependent infrastructure caches and runner on HD2..."
+        /usr/bin/docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
+        /usr/bin/docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
         /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
-        logger -t "$LOG_TAG" "Media stack refreshed for HD2."
+        logger -t "$LOG_TAG" "All HD2 dependent stacks started successfully."
+
+        # Reconciliar e reiniciar jobs interrompidos
+        recover_forgejo_jobs
     fi
 fi

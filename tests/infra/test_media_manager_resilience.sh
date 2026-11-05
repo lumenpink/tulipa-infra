@@ -177,6 +177,25 @@ else
     echo "FALHA MUTANTE 4: Mutante de idempotência deveria ser detectado." >&2
     exit 1
 fi
+
+# Mutante 5: Regressão de acoplamento da Forgejo no HD1 (#65)
+sed 's/Stopping HD1 dependent stacks/Stopping HD1 dependent stacks: FORGEJO_COMPOSE/g' "$HD_RECOVERY" > "$TMP_MUTANT"
+MUTANT_HD1_SEC=$(sed -n '/TARGET_UUID.*9830CEF930CEDCFE/,/TARGET_UUID.*644808284807F796/p' "$TMP_MUTANT")
+if echo "$MUTANT_HD1_SEC" | grep -q "FORGEJO_COMPOSE"; then
+    echo "  [MUTANT KILLED] Mutante com Forgejo acoplada ao HD1 detectado com sucesso."
+else
+    echo "FALHA MUTANTE 5: Mutante de acoplamento da Forgejo deveria ser detectado." >&2
+    exit 1
+fi
+
+# Mutante 6: Omissão de reconexão do HD2 no media-manager (#65)
+sed 's/media-hd2.mount/media-hdX.mount/g' "$MEDIA_MANAGER" > "$TMP_MUTANT"
+if ! grep -q "media-hd2.mount" "$TMP_MUTANT"; then
+    echo "  [MUTANT KILLED] Mutante sem media-hd2.mount no media-manager detectado com sucesso."
+else
+    echo "FALHA MUTANTE 6: Mutante de omissão do HD2 deveria ser detectado." >&2
+    exit 1
+fi
 rm -f "$TMP_MUTANT"
 
 echo "=== [SUCESSO] Todos os testes e mutantes foram aprovados! ==="

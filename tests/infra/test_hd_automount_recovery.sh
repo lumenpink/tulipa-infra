@@ -62,7 +62,7 @@ echo "  [PASS] Todos os 'docker compose up' executam estritamente com '--pull ne
 echo "=== [TEST] 4.2 Validando desacoplamento de responsabilidades entre HD1 e HD2 (#65) ==="
 # Extrair blocos específicos de cada disco para análise isolada
 HD1_SECTION=$(sed -n '/TARGET_UUID.*9830CEF930CEDCFE/,/TARGET_UUID.*644808284807F796/p' "$RECOVERY_SCRIPT")
-HD2_SECTION=$(sed -n '/TARGET_UUID.*644808284807F796/,/^[[:space:]]*fi[[:space:]]*$/p' "$RECOVERY_SCRIPT")
+HD2_SECTION=$(sed -n '/TARGET_UUID.*644808284807F796/,$p' "$RECOVERY_SCRIPT")
 
 # 1. HD1 NÃO deve gerenciar Forgejo nem Runner nem acionar recover_forgejo_jobs
 if echo "$HD1_SECTION" | grep -q "FORGEJO_COMPOSE"; then
