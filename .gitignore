@@ -31,3 +31,4 @@ stacks-backup/
 *.sqlite3
 *.db
 .antigravity/
+__pycache__/
