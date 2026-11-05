@@ -46,7 +46,7 @@ services:
       - CRATES_IO_PROXY_CACHE_DIR=/var/cache/crates-io-proxy
       - CRATES_IO_PROXY_CACHE_TTL=86400
     volumes:
-      - /media/hd1/crates-cache:/var/cache/crates-io-proxy
+      - /media/hd2/crates-cache:/var/cache/crates-io-proxy
     networks:
       - internal_net
       - public_net
@@ -60,7 +60,7 @@ services:
     ports:
       - "3142:3142"
     volumes:
-      - /media/hd1/apt-cache:/var/cache/apt-cacher-ng:rw
+      - /media/hd2/apt-cache:/var/cache/apt-cacher-ng:rw
     networks:
       - internal_net
       - public_net
