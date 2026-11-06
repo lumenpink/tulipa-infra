@@ -118,6 +118,27 @@ services:
     networks:
       - media_net
 
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+    volumes:
+      - ./config/bazarr:/config
+      # Mapeamento RAIZ: vital para sincronizar legendas em filmes e séries
+      - type: bind
+        source: /media/hd1/mediacenter_data
+        target: /data
+        bind:
+          create_host_path: false
+    ports:
+      - 6767:6767
+    restart: unless-stopped
+    networks:
+      - media_net
+
   jellyseerr:
     image: ghcr.io/seerr-team/seerr:latest
     container_name: jellyseerr

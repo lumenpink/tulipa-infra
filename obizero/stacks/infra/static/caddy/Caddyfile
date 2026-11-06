@@ -97,6 +97,12 @@ prowlarr.{$DOMAIN:lohn.in} {
 	reverse_proxy prowlarr:9696
 }
 
+bazarr.{$DOMAIN:lohn.in} {
+	import vpn_only
+	import authelia_auth
+	reverse_proxy bazarr:6767
+}
+
 unmanic.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy unmanic:8888
