@@ -82,6 +82,13 @@ if ! grep -q "reconnect_hd2" "$MEDIA_MANAGER" && ! grep -q "cmd_reconnect.*hd2" 
 fi
 echo "  [PASS] Suporte granular para reconexão de HD1 e HD2 presente no media-manager."
 
+echo "=== [TEST] 4.3 Validando inclusão explícita do Bazarr no monitoramento do media-manager (#67) ==="
+if ! grep -q "bazarr" "$MEDIA_MANAGER"; then
+    echo "FALHA: media-manager não referencia explicitamente o 'bazarr' na lista de serviços monitorados." >&2
+    exit 1
+fi
+echo "  [PASS] Serviço 'bazarr' presente na lista de monitoramento do media-manager."
+
 echo "=== [TEST] 5. Validando rotinas essenciais do media-watchdog.sh ==="
 REQUIRED_WD_FUNCTIONS=(
     "check_and_heal_sccache"
@@ -194,6 +201,15 @@ if ! grep -q "media-hd2.mount" "$TMP_MUTANT"; then
     echo "  [MUTANT KILLED] Mutante sem media-hd2.mount no media-manager detectado com sucesso."
 else
     echo "FALHA MUTANTE 6: Mutante de omissão do HD2 deveria ser detectado." >&2
+    exit 1
+fi
+
+# Mutante 7: Omissão do bazarr no media-manager (#67)
+sed 's/bazarr//g' "$MEDIA_MANAGER" > "$TMP_MUTANT"
+if ! grep -q "bazarr" "$TMP_MUTANT"; then
+    echo "  [MUTANT KILLED] Mutante sem 'bazarr' no media-manager detectado com sucesso."
+else
+    echo "FALHA MUTANTE 7: Mutante de omissão do bazarr deveria ser detectado." >&2
     exit 1
 fi
 rm -f "$TMP_MUTANT"
