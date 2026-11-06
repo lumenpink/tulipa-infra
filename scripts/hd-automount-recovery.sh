@@ -221,7 +221,7 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
         logger -t "$LOG_TAG" "Disconnection event triggered for HD1 (UUID=$TARGET_UUID)"
 
         if systemctl is-active --quiet docker; then
-            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (filebrowser, media)..."
+            logger -t "$LOG_TAG" "Stopping HD1 dependent stacks (filebrowser, media com bazarr)..."
             [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" stop || true
             /usr/bin/docker compose -f "$MEDIA_COMPOSE" stop || true
         fi
@@ -283,7 +283,7 @@ if [ "$TARGET_UUID" = "9830CEF930CEDCFE" ]; then
 
     # Iniciar stacks de midia no HD1 com --pull never
     if [ "$UPTIME" -ge 60 ] && systemctl is-active --quiet docker; then
-        logger -t "$LOG_TAG" "Starting media and filebrowser stacks on HD1..."
+        logger -t "$LOG_TAG" "Starting media (com bazarr) and filebrowser stacks on HD1..."
         /usr/bin/docker compose -f "$MEDIA_COMPOSE" up -d --pull never || true
         [ -f "$FILEBROWSER_COMPOSE" ] && /usr/bin/docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
         logger -t "$LOG_TAG" "HD1 media stacks started successfully."
