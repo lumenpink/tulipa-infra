@@ -37,11 +37,11 @@ else
     echo "OK: Serviço 'apt-cache:' presente no compose.yml."
 fi
 
-if ! grep -qF "/media/hd1/apt-cache:/var/cache/apt-cacher-ng" "$COMPOSE_FILE"; then
-    echo "FALHA: Volume de persistência '/media/hd1/apt-cache' ausente no compose.yml."
+if ! grep -qF "/media/hd2/apt-cache:/var/cache/apt-cacher-ng" "$COMPOSE_FILE"; then
+    echo "FALHA: Volume de persistência '/media/hd2/apt-cache' ausente no compose.yml."
     FAILED=1
 else
-    echo "OK: Volume '/media/hd1/apt-cache' configurado."
+    echo "OK: Volume '/media/hd2/apt-cache' configurado."
 fi
 
 if ! grep -qF '"3142:3142"' "$COMPOSE_FILE"; then
@@ -93,10 +93,10 @@ fi
 # ==============================================================================
 echo "=== [MUTAÇÃO] Testando sensibilidade contra ausência do volume no compose ==="
 TMP_COMPOSE=$(mktemp)
-grep -v "/media/hd1/apt-cache" "$COMPOSE_FILE" > "$TMP_COMPOSE"
+grep -v "/media/hd2/apt-cache" "$COMPOSE_FILE" > "$TMP_COMPOSE"
 
-if ! grep -qF "/media/hd1/apt-cache" "$TMP_COMPOSE"; then
-    echo "✓ Mutante (remoção do volume hd1) capturado com precisão."
+if ! grep -qF "/media/hd2/apt-cache" "$TMP_COMPOSE"; then
+    echo "✓ Mutante (remoção do volume hd2) capturado com precisão."
     rm -f "$TMP_COMPOSE"
 else
     echo "FALHA: Mutante não foi capturado."

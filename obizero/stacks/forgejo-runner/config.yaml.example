@@ -33,13 +33,13 @@ container:
     -v /home/lumen/.android:/root/.android:ro
     -v /home/lumen/.ssh/id_ed25519:/root/.ssh/id_obitwo:ro
     -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
-    -v /media/hd1/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
-    -v /media/hd1/forgejo-cache/cargo/git:/root/.cargo/git:rw
-    -v /media/hd1/forgejo-cache/sccache:/root/.cache/sccache:rw
+    -v /media/hd2/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
+    -v /media/hd2/forgejo-cache/cargo/git:/root/.cargo/git:rw
+    -v /media/hd2/forgejo-cache/sccache:/root/.cache/sccache:rw
     -v /usr/bin/docker:/usr/bin/docker:ro
     -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
     -e SCCACHE_DIR=/root/.cache/sccache
-    -e SCCACHE_CACHE_SIZE=50G
+    -e SCCACHE_CACHE_SIZE=100G
     -e RUSTC_WRAPPER=/usr/local/bin/sccache
     -e http_proxy=http://172.17.0.1:3142
     -e no_proxy=localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in
@@ -50,9 +50,9 @@ container:
   - /home/lumen/.android
   - /home/lumen/.ssh/id_ed25519
   - /home/lumen/stacks/resenha
-  - /media/hd1/forgejo-cache/cargo/registry
-  - /media/hd1/forgejo-cache/cargo/git
-  - /media/hd1/forgejo-cache/sccache
+  - /media/hd2/forgejo-cache/cargo/registry
+  - /media/hd2/forgejo-cache/cargo/git
+  - /media/hd2/forgejo-cache/sccache
   - /var/run/docker.sock
   - /usr/bin/docker
   - /usr/libexec/docker/cli-plugins

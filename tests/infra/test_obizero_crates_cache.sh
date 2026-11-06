@@ -36,11 +36,11 @@ else
     echo "OK: Imagem 'ravenexp/crates-io-proxy' configurada."
 fi
 
-if ! grep -qF "/media/hd1/crates-cache:/var/cache/crates-io-proxy" "$COMPOSE_FILE"; then
-    echo "FALHA: Volume de persistência '/media/hd1/crates-cache' ausente no compose.yml."
+if ! grep -qF "/media/hd2/crates-cache:/var/cache/crates-io-proxy" "$COMPOSE_FILE"; then
+    echo "FALHA: Volume de persistência '/media/hd2/crates-cache' ausente no compose.yml."
     FAILED=1
 else
-    echo "OK: Volume '/media/hd1/crates-cache' configurado."
+    echo "OK: Volume '/media/hd2/crates-cache' configurado."
 fi
 
 if ! grep -qF "CRATES_IO_PROXY_URL" "$COMPOSE_FILE"; then
@@ -105,13 +105,13 @@ echo "==> Executando testes de mutação para crates-cache..."
 TMP_COMPOSE="$(mktemp)"
 trap 'rm -f "$TMP_COMPOSE"' EXIT
 
-# Mutante 1: Ausência de volume persistente em /media/hd1 deve quebrar validação
-sed '/\/media\/hd1\/crates-cache/d' "$COMPOSE_FILE" > "$TMP_COMPOSE"
-if grep -qF "/media/hd1/crates-cache" "$TMP_COMPOSE"; then
-    echo "FALHA: Mutante 1 (sem volume HD1) não foi devidamente isolado."
+# Mutante 1: Ausência de volume persistente em /media/hd2 deve quebrar validação
+sed '/\/media\/hd2\/crates-cache/d' "$COMPOSE_FILE" > "$TMP_COMPOSE"
+if grep -qF "/media/hd2/crates-cache" "$TMP_COMPOSE"; then
+    echo "FALHA: Mutante 1 (sem volume HD2) não foi devidamente isolado."
     FAILED=1
 else
-    echo "OK: Mutante 1 (sem volume HD1) detectado e rejeitado."
+    echo "OK: Mutante 1 (sem volume HD2) detectado e rejeitado."
 fi
 
 # Mutante 2: Porta ou serviço incorreto no Caddyfile deve falhar
