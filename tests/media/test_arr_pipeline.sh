@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TESTE: Restabelecimento e Alinhamento do Pipeline Arr no Obizero (#18)
+# TESTE: Restabelecimento e Alinhamento do Pipeline Arr no Obizero (#18, #66)
 #
 # Topologia auditada:
 # - Radarr: Porta 7878, bind /media/hd1/mediacenter_data -> /data (hardlinks)
 # - Sonarr: Porta 8989, bind /media/hd1/mediacenter_data -> /data (hardlinks)
+# - Bazarr: Porta 6767, bind /media/hd1/mediacenter_data -> /data (legendas)
 # - Prowlarr: Porta 9696, indexação centralizada
 # - Jellyseerr: Porta 5055, portal de requisições de mídia
 # - Flaresolverr: Porta 8191, bypass de desafios Cloudflare
@@ -17,10 +18,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MEDIA_DIR="$REPO_ROOT/obizero/stacks/media"
 MEDIA_COMPOSE="$MEDIA_DIR/compose.yml"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
+DASHBOARD_INDEX="$MEDIA_DIR/static/caddy/www/index.html"
 
 FAILED=0
 
-echo "==> Executando testes do pipeline Arr (Radarr, Sonarr, Prowlarr, Jellyseerr, Flaresolverr)..."
+echo "==> Executando testes do pipeline Arr (Radarr, Sonarr, Bazarr, Prowlarr, Jellyseerr, Flaresolverr)..."
 
 # 1. Validar existência do compose.yml da stack de mídia
 if [[ ! -f "$MEDIA_COMPOSE" ]]; then
@@ -30,7 +32,7 @@ else
     echo "OK: Arquivo compose.yml da stack de mídia encontrado."
 
     # 2. Validar serviços e imagens do pipeline Arr
-    services=("radarr" "sonarr" "prowlarr" "jellyseerr" "flaresolverr")
+    services=("radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "flaresolverr")
     for s in "${services[@]}"; do
         if ! grep -qE "^\s*${s}:" "$MEDIA_COMPOSE"; then
             echo "FALHA: Serviço '$s:' não declarado no compose."
@@ -51,6 +53,11 @@ else
         FAILED=1
     fi
 
+    if ! grep -q "lscr.io/linuxserver/bazarr:latest" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Imagem 'lscr.io/linuxserver/bazarr:latest' ausente no compose."
+        FAILED=1
+    fi
+
     if ! grep -q "lscr.io/linuxserver/prowlarr:latest" "$MEDIA_COMPOSE"; then
         echo "FALHA: Imagem 'lscr.io/linuxserver/prowlarr:latest' ausente no compose."
         FAILED=1
@@ -67,7 +74,7 @@ else
     fi
 
     # 3. Validar mapeamento de portas
-    ports=("7878:7878" "8989:8989" "9696:9696" "5055:5055" "8191:8191")
+    ports=("7878:7878" "8989:8989" "6767:6767" "9696:9696" "5055:5055" "8191:8191")
     for p in "${ports[@]}"; do
         if ! grep -q "$p" "$MEDIA_COMPOSE"; then
             echo "FALHA: Mapeamento de porta $p ausente no compose."
@@ -84,12 +91,20 @@ else
         echo "OK: Bind do Radarr protegido contra desconexão de HD externo."
     fi
 
-    SONARR_BIND_PROTECTED=$(awk '/sonarr:/{flag=1} /jellyseerr:/{flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
+    SONARR_BIND_PROTECTED=$(awk '/sonarr:/{flag=1} /bazarr:/{flag=0} /jellyseerr:/{flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
     if [[ "$SONARR_BIND_PROTECTED" -lt 1 ]]; then
         echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do Sonarr."
         FAILED=1
     else
         echo "OK: Bind do Sonarr protegido contra desconexão de HD externo."
+    fi
+
+    BAZARR_BIND_PROTECTED=$(awk '/bazarr:/{flag=1} /^[a-z0-9_-]+:/{if (!/bazarr:/) flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
+    if [[ "$BAZARR_BIND_PROTECTED" -lt 1 ]]; then
+        echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do Bazarr."
+        FAILED=1
+    else
+        echo "OK: Bind do Bazarr protegido contra desconexão de HD externo."
     fi
 
     # 5. Validar rede media_net vinculada aos serviços
@@ -118,7 +133,7 @@ if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
     exit 1
 fi
 
-caddy_routes=("seerr" "radarr" "sonarr" "prowlarr")
+caddy_routes=("seerr" "radarr" "sonarr" "prowlarr" "bazarr")
 for r in "${caddy_routes[@]}"; do
     if ! grep -qF "${r}.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
         echo "FALHA: Bloco ${r}.{\$DOMAIN:lohn.in} ausente no Caddyfile."
@@ -133,14 +148,38 @@ for r in "${caddy_routes[@]}"; do
     fi
 done
 
-# Validar authelia_auth para radarr, sonarr, prowlarr
-auth_routes=("radarr" "sonarr" "prowlarr")
+# Validar authelia_auth para radarr, sonarr, prowlarr, bazarr
+auth_routes=("radarr" "sonarr" "prowlarr" "bazarr")
 for r in "${auth_routes[@]}"; do
     if ! awk "/${r}\.{\\\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}" "$OBIZERO_CADDYFILE" | grep -q "import authelia_auth"; then
         echo "FALHA: Rota do $r deve conter 'import authelia_auth'."
         FAILED=1
     fi
 done
+
+# Validar proxy reverso específico do bazarr para a porta 6767
+if ! awk '/bazarr\.{\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "reverse_proxy bazarr:6767"; then
+    echo "FALHA: Bloco bazarr.{\$DOMAIN:lohn.in} deve conter 'reverse_proxy bazarr:6767'."
+    FAILED=1
+else
+    echo "OK: Proxy reverso do bazarr validado para porta 6767."
+fi
+
+# 8. Validar card do Bazarr na Landing Page (Dashboard media.lohn.in)
+if [[ ! -f "$DASHBOARD_INDEX" ]]; then
+    echo "FALHA: Arquivo de dashboard $DASHBOARD_INDEX não encontrado."
+    FAILED=1
+else
+    if ! grep -q "bazarr.lohn.in" "$DASHBOARD_INDEX"; then
+        echo "FALHA: Referência a bazarr.lohn.in ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    elif ! grep -q 'data-sub="bazarr"' "$DASHBOARD_INDEX"; then
+        echo "FALHA: Tag data-sub=\"bazarr\" ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    else
+        echo "OK: Card do Bazarr presente e configurado no dashboard $DASHBOARD_INDEX."
+    fi
+fi
 
 # Validar Caddyfile sintaxe via caddy adapt se container disponível
 if command -v docker >/dev/null 2>&1; then
