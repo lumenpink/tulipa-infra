@@ -28,6 +28,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (media) adicionar bazarr com proxy reverso e landing page (closes #66)
   - (infra) desacoplar hd-recovery e media-manager entre hd1 e hd2 (closes #65)
   - (media) auto-pause do unmanic durante reproducao no jellyfin e tuning de io (closes #64)
   - (infra) resiliencia do media-manager, hd-recovery sem pull e watchdog do sccache (closes #62)
