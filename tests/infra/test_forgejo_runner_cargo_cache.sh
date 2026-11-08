@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TESTE: Persistência de Cache do Rust (Cargo/sccache) no HD2 (#35, #65, #69)
+# TESTE: Persistência de Cache do Rust (Cargo no HD2 / sccache no SSD) (#35, #65, #69, #70)
 # ==============================================================================
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml"
 RUNNER_CONFIG="$REPO_ROOT/obizero/stacks/forgejo-runner/config.yaml.example"
-RUNNER_SPEC="$REPO_ROOT/docs/specs/69-atualizar-testes-cache-hd2.md"
+RUNNER_SPEC="$REPO_ROOT/docs/specs/70-migrar-sccache-para-ssd-ext4-com-teto-de-20g.md"
 
 FAILED=0
 
-echo "==> Executando testes de persistência de cache do Rust no HD2 para o Forgejo Runner..."
+echo "==> Executando testes de persistência de cache do Rust (Cargo HD2 / sccache SSD) para o Forgejo Runner..."
 
 # 1. Validar existência dos arquivos de configuração e especificação
 if [[ ! -f "$RUNNER_SPEC" ]]; then
@@ -49,12 +49,13 @@ else
     FAILED=1
 fi
 
-echo -n "-> Verificando cache de compilação sccache em container.options... "
-if grep -q "/media/hd2/forgejo-cache/sccache:/root/\.cache/sccache:rw" "$RUNNER_CONFIG" && \
-   grep -q "SCCACHE_DIR=/root/\.cache/sccache" "$RUNNER_CONFIG"; then
-    echo "OK: sccache declarado com SCCACHE_DIR em container.options."
+echo -n "-> Verificando cache de compilação sccache no SSD em container.options... "
+if grep -q "/var/cache/sccache:/root/\.cache/sccache:rw" "$RUNNER_CONFIG" && \
+   grep -q "SCCACHE_DIR=/root/\.cache/sccache" "$RUNNER_CONFIG" && \
+   grep -q "SCCACHE_CACHE_SIZE=20G" "$RUNNER_CONFIG"; then
+    echo "OK: sccache declarado no SSD com SCCACHE_DIR e teto de 20G em container.options."
 else
-    echo "FALHA: sccache ausente ou sem SCCACHE_DIR em container.options."
+    echo "FALHA: sccache ausente, fora do SSD ou sem teto de 20G em container.options."
     FAILED=1
 fi
 
@@ -62,7 +63,7 @@ fi
 echo -n "-> Verificando autorização estrita em container.valid_volumes... "
 if grep -q -- "- /media/hd2/forgejo-cache/cargo/registry" "$RUNNER_CONFIG" && \
    grep -q -- "- /media/hd2/forgejo-cache/cargo/git" "$RUNNER_CONFIG" && \
-   grep -q -- "- /media/hd2/forgejo-cache/sccache" "$RUNNER_CONFIG"; then
+   grep -q -- "- /var/cache/sccache" "$RUNNER_CONFIG"; then
     echo "OK: Todos os volumes de cache devidamente autorizados em valid_volumes."
 else
     echo "FALHA: Volumes de cache ausentes em valid_volumes de config.yaml.example."
