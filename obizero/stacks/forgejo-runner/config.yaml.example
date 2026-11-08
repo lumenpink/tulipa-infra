@@ -35,11 +35,11 @@ container:
     -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
     -v /media/hd2/forgejo-cache/cargo/registry:/root/.cargo/registry:rw
     -v /media/hd2/forgejo-cache/cargo/git:/root/.cargo/git:rw
-    -v /media/hd2/forgejo-cache/sccache:/root/.cache/sccache:rw
+    -v /var/cache/sccache:/root/.cache/sccache:rw
     -v /usr/bin/docker:/usr/bin/docker:ro
     -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
     -e SCCACHE_DIR=/root/.cache/sccache
-    -e SCCACHE_CACHE_SIZE=100G
+    -e SCCACHE_CACHE_SIZE=20G
     -e RUSTC_WRAPPER=/usr/local/bin/sccache
     -e http_proxy=http://172.17.0.1:3142
     -e no_proxy=localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in
@@ -52,7 +52,7 @@ container:
   - /home/lumen/stacks/resenha
   - /media/hd2/forgejo-cache/cargo/registry
   - /media/hd2/forgejo-cache/cargo/git
-  - /media/hd2/forgejo-cache/sccache
+  - /var/cache/sccache
   - /var/run/docker.sock
   - /usr/bin/docker
   - /usr/libexec/docker/cli-plugins

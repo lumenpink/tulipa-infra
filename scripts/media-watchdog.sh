@@ -9,7 +9,7 @@ LOG_TAG="media-watchdog"
 HD1_MOUNT="${HD1_MOUNT:-/media/hd1}"
 HD2_MOUNT="${HD2_MOUNT:-/media/hd2}"
 SCCACHE_BIN="${SCCACHE_BIN:-/usr/local/bin/sccache}"
-SCCACHE_DIR="${SCCACHE_DIR:-$HD2_MOUNT/forgejo-cache/sccache}"
+SCCACHE_DIR="${SCCACHE_DIR:-/var/cache/sccache}"
 
 # Paths das stacks Docker Compose
 REPO_ROOT="/home/lumen/src/tulipa-infra"
@@ -34,17 +34,22 @@ check_and_heal_sccache() {
         return 0
     fi
 
-    # Se HD2 não estiver montado ou diretório inacessível, não forçar I/O
-    if ! mountpoint -q "$HD2_MOUNT" 2>/dev/null || [ ! -d "$SCCACHE_DIR" ]; then
+    # Se diretório de cache estiver inacessível, não forçar I/O
+    if [ ! -d "$SCCACHE_DIR" ]; then
+        return 0
+    fi
+
+    # Não interferir se houver compilação de CI ou cargo em andamento
+    if docker ps --format "{{.Names}}" 2>/dev/null | grep -q "FORGEJO-ACTIONS-TASK" || pgrep -f "cargo" >/dev/null 2>&1; then
         return 0
     fi
 
     local deadlock_detected=0
 
-    # Probe: Responsividade a comandos de estatísticas com timeout estrito de 5s
-    # Apenas declara deadlock se o daemon realmente não responder
-    if ! timeout 5 env SCCACHE_DIR="$SCCACHE_DIR" "$SCCACHE_BIN" --show-stats >/dev/null 2>&1; then
-        logger -t "$LOG_TAG" "ALERTA: sccache não respondeu ao probe em 5 segundos (deadlock provável)."
+    # Probe: Responsividade a comandos de estatísticas com timeout estrito de 15s
+    # Apenas declara deadlock se o daemon realmente não responder quando ocioso
+    if ! timeout 15 env SCCACHE_DIR="$SCCACHE_DIR" "$SCCACHE_BIN" --show-stats >/dev/null 2>&1; then
+        logger -t "$LOG_TAG" "ALERTA: sccache não respondeu ao probe em 15 segundos (deadlock provável)."
         deadlock_detected=1
     fi
 
