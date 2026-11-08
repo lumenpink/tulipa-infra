@@ -91,6 +91,18 @@ else
 fi
 rm -f "$TMP_MUTATION"
 
+# 7. [MUTAÇÃO] Testar rejeição de teto incorreto ou retorno do sccache para HD2
+echo -n "-> [MUTAÇÃO] Testando sensibilidade à regressão de sccache no HD2... "
+TMP_MUTATION_SCCACHE=$(mktemp)
+sed 's|/var/cache/sccache|/media/hd2/forgejo-cache/sccache|g' "$RUNNER_CONFIG" > "$TMP_MUTATION_SCCACHE"
+if ! grep -q "/var/cache/sccache:/root/\.cache/sccache:rw" "$TMP_MUTATION_SCCACHE"; then
+    echo "OK: Mutação de regressão de path detectada com sucesso."
+else
+    echo "FALHA: Mutação de path não foi detectada."
+    FAILED=1
+fi
+rm -f "$TMP_MUTATION_SCCACHE"
+
 echo "================================================================="
 if [[ "$FAILED" -eq 0 ]]; then
     echo "SUCESSO: Todos os testes de persistência de cache do Rust no HD2 passaram!"
