@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (infra) purgar redes e volumes do runner e sanar race condition (closes #54)
   - (runner) migrar sccache para ssd ext4 com teto de 20g (closes #70)
 
 ### Features
