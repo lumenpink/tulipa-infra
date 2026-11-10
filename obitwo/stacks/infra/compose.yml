@@ -18,19 +18,6 @@ services:
       - APP_DOMAIN=${APP_DOMAIN:-lohn.in}
       - FUXICO_DOMAIN=${FUXICO_DOMAIN:-fuxico.lohn.in}
 
-  dockge:
-    image: louislam/dockge:latest
-    container_name: dockge
-    restart: always
-    environment:
-      - DOCKGE_STACKS_DIR=/app/stacks
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./data/dockge:/app/data
-      - ../../:/app/stacks
-    networks:
-      - public_net
-
 networks:
   public_net:
     external: true

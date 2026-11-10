@@ -1,6 +1,5 @@
 ---
 - 🏠 Baquara (Homelab Local):
-    - Dockge: { icon: dockge.png, href: "https://dockge.{{HOMEPAGE_VAR_DOMAIN}}", description: Dockge Stack Manager (Baquara) }
     - Caddy: { icon: caddy.png, href: "https://caddy.{{HOMEPAGE_VAR_DOMAIN}}", description: Caddy Reverse Proxy }
     - Home Assistant: { icon: home-assistant.png, href: "https://home.{{HOMEPAGE_VAR_DOMAIN}}", description: Automação Residencial }
     - Open-WebUI: { icon: open-webui.png, href: "https://ai.{{HOMEPAGE_VAR_DOMAIN}}", description: Local LLM Interface }
@@ -11,10 +10,8 @@
     - Technitium DNS: { icon: technitium.png, href: "http://technitium:53", description: Servidor DNS Local }
 
 - 🌐 obione (Web Edge Node):
-    - Dockge obione: { icon: dockge.png, href: "https://dockge-obione.{{HOMEPAGE_VAR_DOMAIN}}", description: Dockge Stack Manager (obione) }
     - Blog: { icon: wordpress.png, href: "https://blog.{{HOMEPAGE_VAR_DOMAIN}}", description: Blog Pessoal PHP }
 
 - ✉️ obitwo (Mail & Finder Node):
-    - Dockge obitwo: { icon: dockge.png, href: "https://dockge-obitwo.{{HOMEPAGE_VAR_DOMAIN}}", description: Dockge Stack Manager (obitwo) }
     - Headscale Finder: { icon: headscale.png, href: "https://headscale.{{HOMEPAGE_VAR_DOMAIN}}", description: Headscale VPN Control Plane }
     - Stalwart Admin: { icon: stalwart.png, href: "https://mail-admin.{{HOMEPAGE_VAR_DOMAIN}}", description: Stalwart Mail Admin Edge }

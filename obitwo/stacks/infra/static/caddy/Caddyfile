@@ -26,12 +26,6 @@
 	reverse_proxy fuxico:8080
 }
 
-# Dockge (Gerenciador Visual de Stacks)
-dockge.{$DOMAIN:lohn.in} {
-	encode zstd gzip
-	reverse_proxy dockge:5001
-}
-
 # Mocambo Server (Armazenamento, WebDAV, S3 e Timeline no obizero)
 mocambo-server.2lp.in {
 	encode zstd gzip
