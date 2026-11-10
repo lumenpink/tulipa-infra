@@ -30,6 +30,9 @@
   - (obione) remover servico dockge e rotas associadas do obione (closes #9)
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
+### Documentation
+  - (governance) sanear termos de dominacao e soberania alinhando a cooperacao horizontal (closes #79)
+
 ### Features
   - (media) adicionar readarr e audiobookshelf na stack de midia, caddy e dashboard (closes #72)
   - (infra) implantar sccache-prune com teto preventivo e janela lru (closes #68)

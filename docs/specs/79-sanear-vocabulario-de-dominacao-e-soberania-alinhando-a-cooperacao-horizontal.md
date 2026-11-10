@@ -3,7 +3,7 @@
 - **Ticket:** [#79](https://gambi.2lp.in/lumen/baquara-infra/issues/79)
 - **Branch:** `docs/79-sanear-vocabulario-de-dominacao-e-soberania-alinhando-a-cooperacao-horizontal`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -47,8 +47,8 @@ Esses termos devem ser substituídos por designações técnicas exatas e horizo
 
 ## 3. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste automatizado `tests/infra/test_vocabulary_sanitization.sh` falha ao detectar termos proibidos (`soberan`, `autoritativo` fora de RFC DNS) em manifestos, Caddyfiles, CSS de temas e documentação ativa.
-- [ ] Fase 5 (Green Implement): Com o saneamento realizado, o teste passa integralmente (`GREEN`).
-- [ ] Fase 6 (Refactor): Nenhuma quebra de links ou tags é introduzida pelas substituições.
-- [ ] Fase 7 (Mutation): Mutante que reintroduz termo proibido (ex: `forja soberana` ou `autoridade de correio`) é imediatamente detectado e reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Verificação estrita de sintaxe via `bash -n` e integridade das composições Docker e Caddyfiles.
+- [x] Fase 4 (Red Test): O teste automatizado `tests/infra/test_vocabulary_sanitization.sh` falha ao detectar termos proibidos (`soberan`, `autoritativo` fora de RFC DNS) em manifestos, Caddyfiles, CSS de temas e documentação ativa.
+- [x] Fase 5 (Green Implement): Com o saneamento realizado, o teste passa integralmente (`GREEN`).
+- [x] Fase 6 (Refactor): Nenhuma quebra de links ou tags é introduzida pelas substituições.
+- [x] Fase 7 (Mutation): Mutante que reintroduz termo proibido (ex: `forja soberana` ou `autoridade de correio`) é imediatamente detectado e reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Verificação estrita de sintaxe via `bash -n` e integridade das composições Docker e Caddyfiles.
