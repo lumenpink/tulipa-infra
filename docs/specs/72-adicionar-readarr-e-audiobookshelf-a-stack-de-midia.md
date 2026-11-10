@@ -1,7 +1,7 @@
 # Especificação Técnica: Integração de Readarr e Audiobookshelf na Stack de Mídia
 
 - **Ticket**: [#72](https://gambi.2lp.in/lumen/baquara-infra/issues/72)
-- **Status**: Em Implementação
+- **Status**: Concluído / Validado
 - **Data**: 2026-11-10
 - **Autor**: Lumen Pink & Antigravity
 
@@ -117,9 +117,9 @@ Inclusão de `readarr` e `audiobookshelf` na lista `media_services` do script de
 
 ## 3. Critérios de Aceite e Testes (DD-TDD)
 
-- [ ] Declaração de `readarr` e `audiobookshelf` em `obizero/stacks/media/compose.yml`.
-- [ ] Binds protegidos com `create_host_path: false` para evitar criação espúria em caso de desconexão de HD.
-- [ ] Rotas `readarr.{$DOMAIN:lohn.in}` e `audiobooks.{$DOMAIN:lohn.in}` declaradas no Caddyfile com as proteções devidas.
-- [ ] Cards de Readarr e Audiobookshelf presentes e dinâmicos no dashboard estático.
-- [ ] Testes automatizados cobrindo os novos componentes em `tests/media/test_arr_pipeline.sh`.
-- [ ] Replicação funcional e subida no nó `obizero`.
+- [x] Declaração de `readarr` e `audiobookshelf` em `obizero/stacks/media/compose.yml`.
+- [x] Binds protegidos com `create_host_path: false` para evitar criação espúria em caso de desconexão de HD.
+- [x] Rotas `readarr.{$DOMAIN:lohn.in}` e `audiobooks.{$DOMAIN:lohn.in}` declaradas no Caddyfile com as proteções devidas.
+- [x] Cards de Readarr e Audiobookshelf presentes e dinâmicos no dashboard estático.
+- [x] Testes automatizados cobrindo os novos componentes em `tests/media/test_arr_pipeline.sh`.
+- [x] Replicação funcional e subida no nó `obizero`.
