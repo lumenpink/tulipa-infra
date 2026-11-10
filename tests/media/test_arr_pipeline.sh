@@ -92,6 +92,16 @@ else
         fi
     done
 
+    # 3.1 Validar delegação de autenticação externa para SSO (Authelia) nos serviços Servarr
+    for auth_var in "RADARR__AUTH__METHOD=External" "SONARR__AUTH__METHOD=External" "READARR__AUTH__METHOD=External" "PROWLARR__AUTH__METHOD=External"; do
+        if ! grep -q "$auth_var" "$MEDIA_COMPOSE"; then
+            echo "FALHA: Variavel de ambiente '$auth_var' ausente no compose da stack de midia."
+            FAILED=1
+        else
+            echo "OK: Variavel de ambiente '$auth_var' declarada no compose."
+        fi
+    done
+
     # 4. Validar proteção de volumes contra desconexão de HD (create_host_path: false)
     RADARR_BIND_PROTECTED=$(awk '/radarr:/{flag=1} /sonarr:/{flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
     if [[ "$RADARR_BIND_PROTECTED" -lt 1 ]]; then
