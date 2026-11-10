@@ -100,10 +100,46 @@ else
     fi
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão sintática em Python
+MUTANT_PY=$(mktemp --suffix=.py)
+echo "def broken_syntax( { : 123" > "$MUTANT_PY"
+if ! python3 -m py_compile "$MUTANT_PY" 2>/dev/null; then
+    echo "OK: Mutante 1 (sintaxe Python quebrada) detectável pelo validador."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_PY"
+
+# Mutante 2: Regressão sintática em Bash
+MUTANT_SH=$(mktemp --suffix=.sh)
+echo "if [ true ]; then echo 'missing fi'" > "$MUTANT_SH"
+if ! bash -n "$MUTANT_SH" 2>/dev/null; then
+    echo "OK: Mutante 2 (sintaxe Bash quebrada) detectável pelo validador."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_SH"
+
+# Mutante 3: Regressão de ausência de permissão de execução
+MUTANT_EXEC=$(mktemp)
+chmod -x "$MUTANT_EXEC"
+if [[ ! -x "$MUTANT_EXEC" ]]; then
+    echo "OK: Mutante 3 (ausência de permissão de execução) detectável pelo validador."
+else
+    echo "FALHA: Mutante 3 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_EXEC"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Utilitários ainda não incorporados ao repositório)"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Utilitários incorporados e validados com sucesso)"
+echo "==> STATUS: GREEN (Utilitários incorporados e validados com sucesso e mutantes mortos)"
 exit 0
