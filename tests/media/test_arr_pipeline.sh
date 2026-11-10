@@ -335,6 +335,17 @@ else
 fi
 rm -f "$MUTANT_CADDY_2"
 
+# Mutante 3: Remoção do proxy reverso do Readarr
+MUTANT_CADDY_3=$(mktemp)
+grep -v "reverse_proxy readarr:8787" "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY_3"
+if ! grep -q "reverse_proxy readarr:8787" "$MUTANT_CADDY_3"; then
+    echo "OK: Mutante 3 (ausência de reverse_proxy para Readarr) detectável."
+else
+    echo "FALHA: Mutante 3 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY_3"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
