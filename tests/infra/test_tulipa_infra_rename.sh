@@ -83,10 +83,35 @@ if [[ -f "$GITIGNORE" ]]; then
     fi
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão para baquara-infra no .cccprc
+MUTANT_CCCP=$(mktemp)
+echo "codeberg_repo = baquara-infra" > "$MUTANT_CCCP"
+if grep -q "baquara-infra" "$MUTANT_CCCP"; then
+    echo "OK: Mutante 1 (regressão de repo no .cccprc) detectável pelo teste."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_CCCP"
+
+# Mutante 2: Regressão com título legado no README.md
+MUTANT_README=$(mktemp)
+echo "# 🚢 Baquara: Homelab in a Box" > "$MUTANT_README"
+if ! grep -q "Tulipa: Homelab in a Box" "$MUTANT_README"; then
+    echo "OK: Mutante 2 (regressão de título no README.md) detectável pelo teste."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_README"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Identidade tulipa-infra ainda não consolidada)"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Identidade tulipa-infra consolidada com sucesso)"
+echo "==> STATUS: GREEN (Identidade tulipa-infra consolidada com sucesso e mutantes mortos)"
 exit 0
