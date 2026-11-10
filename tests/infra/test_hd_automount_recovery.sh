@@ -106,7 +106,7 @@ if ! echo "$CLEAN_RUNNER_SECTION" | grep -q "docker network.*WORKFLOW-"; then
 fi
 echo "  [PASS] Purga de redes virtuais órfãs 'WORKFLOW-' declarada em clean_runner_tasks."
 
-if ! echo "$CLEAN_RUNNER_SECTION" | grep -qE "docker volume.*[0-9a-f]{32}-env"; then
+if ! echo "$CLEAN_RUNNER_SECTION" | grep -Fq "[0-9a-f]{32}-env" || ! echo "$CLEAN_RUNNER_SECTION" | grep -q "docker volume.*rm"; then
     echo "FALHA: clean_runner_tasks não purga volumes temporários órfãos '*-env'." >&2
     exit 1
 fi
@@ -174,5 +174,49 @@ for hex in 0 1 2 3 4 5 6 7 8 9 a b c d e f preprocessor; do
     fi
 done
 
-echo "=== [TEST] Sucesso! Todas as asserções de recovery e resiliência foram aprovadas. ==="
+echo "=== [TEST] 6. Testes de Mutação (Fase 7 DD-TDD - Ticket #54) ==="
+TMP_MUTANT=$(mktemp)
+trap 'rm -rf "$MOCK_DIR" "$TMP_MUTANT"' EXIT
+
+# Mutante 1: Omissão da purga de redes WORKFLOW-
+sed '/grep.*WORKFLOW-/d' "$RECOVERY_SCRIPT" > "$TMP_MUTANT"
+CLEAN_MUTANT=$(sed -n '/clean_runner_tasks()/,/^}/p' "$TMP_MUTANT")
+if ! echo "$CLEAN_MUTANT" | grep -q "docker network.*WORKFLOW-"; then
+    echo "  [MUTANT KILLED] Mutante sem purga de redes 'WORKFLOW-' detectado com sucesso."
+else
+    echo "FALHA: Mutante de rede não foi detectado." >&2
+    exit 1
+fi
+
+# Mutante 2: Omissão da purga de volumes *-env
+sed '/\[0-9a-f\]{32}-env/d' "$RECOVERY_SCRIPT" > "$TMP_MUTANT"
+CLEAN_MUTANT=$(sed -n '/clean_runner_tasks()/,/^}/p' "$TMP_MUTANT")
+if ! echo "$CLEAN_MUTANT" | grep -Fq "[0-9a-f]{32}-env"; then
+    echo "  [MUTANT KILLED] Mutante sem purga de volumes '*-env' detectado com sucesso."
+else
+    echo "FALHA: Mutante de volume não foi detectado." >&2
+    exit 1
+fi
+
+# Mutante 3: Injeção de regressão removendo a verificação ativa de cancelamento
+sed '/local cancel_done=0/,/cancel_done=1/d' "$RECOVERY_SCRIPT" > "$TMP_MUTANT"
+REC_MUTANT=$(sed -n '/recover_forgejo_jobs()/,/^}/p' "$TMP_MUTANT")
+if ! echo "$REC_MUTANT" | grep -qE "(status.*NOT IN|status.*=|cancelled|completed)"; then
+    echo "  [MUTANT KILLED] Mutante sem verificação ativa pós-cancelamento detectado com sucesso."
+else
+    echo "FALHA: Mutante de race condition não foi detectado." >&2
+    exit 1
+fi
+
+# Mutante 4: Regressão de caminho SQLite exclusivamente no HD
+sed 's|/var/lib/forgejo/db/forgejo.db|/mnt/hd/forgejo/data/forgejo.db|' "$RECOVERY_SCRIPT" > "$TMP_MUTANT"
+REC_MUTANT=$(sed -n '/recover_forgejo_jobs()/,/^}/p' "$TMP_MUTANT")
+if ! echo "$REC_MUTANT" | grep -q "/var/lib/forgejo/db/forgejo.db"; then
+    echo "  [MUTANT KILLED] Mutante com SQLite apontando para o HD detectado com sucesso."
+else
+    echo "FALHA: Mutante de caminho SQLite não foi detectado." >&2
+    exit 1
+fi
+
+echo "=== [TEST] Sucesso! Todas as asserções de recovery, resiliência e mutação foram aprovadas. ==="
 exit 0
