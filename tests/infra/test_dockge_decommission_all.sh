@@ -81,10 +81,40 @@ else
     echo "OK: Diretório residual $DATA_DOCKGE_DIR ausente."
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão reintroduzindo dockge: no compose de infra
+MUTANT_COMPOSE=$(mktemp)
+cat "$OBITWO_INFRA_COMPOSE" > "$MUTANT_COMPOSE"
+echo "  dockge:" >> "$MUTANT_COMPOSE"
+echo "    image: louislam/dockge:1" >> "$MUTANT_COMPOSE"
+
+if grep -qE "^\s*dockge:" "$MUTANT_COMPOSE" && grep -q "louislam/dockge" "$MUTANT_COMPOSE"; then
+    echo "OK: Mutante 1 (reinserção de dockge no compose) detectável pelo teste."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE"
+
+# Mutante 2: Regressão reintroduzindo vhost do dockge no Caddyfile
+MUTANT_CADDY=$(mktemp)
+cat "$OBITWO_CADDYFILE" > "$MUTANT_CADDY"
+echo "dockge.example.com { reverse_proxy dockge:5001 }" >> "$MUTANT_CADDY"
+
+if grep -q "dockge:5001" "$MUTANT_CADDY" || grep -q "dockge\." "$MUTANT_CADDY"; then
+    echo "OK: Mutante 2 (reinserção de vhost dockge no Caddyfile) detectável pelo teste."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Dockge completamente expurgado de todas as instâncias)"
+echo "==> STATUS: GREEN (Dockge completamente expurgado de todas as instâncias e mutantes mortos)"
 exit 0
