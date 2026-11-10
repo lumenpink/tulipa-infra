@@ -23,6 +23,7 @@
   - (caddy) declarar vhost lauda.lohn.in e roteamento no obizero (closes #24)
 
 ### Removed
+  - (infra) expurgar dockge de todas as instancias e dashboards (closes #78)
   - (meta) remover script e teste obsoletos de migracao para o codeberg (#50)
   - (infra) descomissionar watchtower e sanear manifestos docker compose (closes #29)
   - (joaju) descomissionar instancia do joaju na borda (obitwo) e rota do caddy (ref #16)

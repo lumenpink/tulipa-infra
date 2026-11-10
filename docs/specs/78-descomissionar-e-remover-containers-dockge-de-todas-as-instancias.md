@@ -3,7 +3,7 @@
 - **Ticket:** [#78](https://gambi.2lp.in/lumen/baquara-infra/issues/78)
 - **Branch:** `fix/78-descomissionar-e-remover-containers-dockge-de-todas-as-instancias`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -53,8 +53,8 @@ Esta especificação define o expurgo total e definitivo do Dockge em todos os t
 
 ## 3. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste automatizado `tests/infra/test_dockge_decommission_all.sh` falha ao detectar serviços, rotas, scripts ou entradas DNS do Dockge.
-- [ ] Fase 5 (Green Implement): Com o expurgo completo dos arquivos e blocos declarativos, a suíte de testes passa com 100% GREEN.
-- [ ] Fase 6 (Refactor): Nenhum resquício de `louislam/dockge` ou portas `5001` permanece nos manifestos do repositório.
-- [ ] Fase 7 (Mutation): Mutante introduzindo declaração artificial de `dockge:` é imediatamente capturado e reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Verificação estrita de sintaxe via `bash -n` e integridade das composições compose e Caddyfiles.
+- [x] Fase 4 (Red Test): O teste automatizado `tests/infra/test_dockge_decommission_all.sh` falha ao detectar serviços, rotas, scripts ou entradas DNS do Dockge.
+- [x] Fase 5 (Green Implement): Com o expurgo completo dos arquivos e blocos declarativos, a suíte de testes passa com 100% GREEN.
+- [x] Fase 6 (Refactor): Nenhum resquício de `louislam/dockge` ou portas `5001` permanece nos manifestos do repositório.
+- [x] Fase 7 (Mutation): Mutante introduzindo declaração artificial de `dockge:` é imediatamente capturado e reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Verificação estrita de sintaxe via `bash -n` e integridade das composições compose e Caddyfiles.
