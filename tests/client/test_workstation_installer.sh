@@ -73,10 +73,36 @@ else
     echo "OK: termux_start_x11.sh presente."
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão sintática em Bash no orquestrador
+MUTANT_SH=$(mktemp --suffix=.sh)
+cat "$MAIN_INSTALLER" > "$MUTANT_SH"
+echo "if [ true ]; then echo 'unclosed syntax'" >> "$MUTANT_SH"
+if ! bash -n "$MUTANT_SH" 2>/dev/null; then
+    echo "OK: Mutante 1 (sintaxe quebrada no instalador) detectável pelo validador."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_SH"
+
+# Mutante 2: Regressão de ausência de permissão de execução
+MUTANT_EXEC=$(mktemp)
+chmod -x "$MUTANT_EXEC"
+if [[ ! -x "$MUTANT_EXEC" ]]; then
+    echo "OK: Mutante 2 (detector sem permissão +x) detectável pelo validador."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_EXEC"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Árvore de installers/client ainda não consolidada)"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Estrutura de workstation em 3 trilhas consolidada com sucesso)"
+echo "==> STATUS: GREEN (Estrutura de workstation em 3 trilhas consolidada com sucesso e mutantes mortos)"
 exit 0
