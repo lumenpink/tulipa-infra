@@ -356,6 +356,17 @@ else
 fi
 rm -f "$MUTANT_CADDY_3"
 
+# Mutante 4: Remoção de delegação de autenticação externa (RADARR__AUTH__METHOD)
+MUTANT_COMPOSE_4=$(mktemp)
+sed '/RADARR__AUTH__METHOD=External/d' "$MEDIA_COMPOSE" > "$MUTANT_COMPOSE_4"
+if ! grep -q "RADARR__AUTH__METHOD=External" "$MUTANT_COMPOSE_4"; then
+    echo "OK: Mutante 4 (ausência de RADARR__AUTH__METHOD=External) detectável."
+else
+    echo "FALHA: Mutante 4 falhou ao reproduzir mutação."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_4"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
