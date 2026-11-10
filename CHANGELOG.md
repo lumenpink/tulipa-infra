@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (scripts) auditar e incorporar utilitarios do repo scripts (closes #75)
   - (forgejo) mover banco sqlite para o ssd e manter repositorios no hd2 (closes #73)
   - (media) delegar autenticacao da stack arr para o authelia sso (closes #80)
   - (media) adicionar readarr e audiobookshelf a stack de midia (closes #72)

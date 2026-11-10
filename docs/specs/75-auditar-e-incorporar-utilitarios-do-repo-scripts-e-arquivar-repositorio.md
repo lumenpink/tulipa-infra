@@ -3,7 +3,7 @@
 - **Ticket:** [#75](https://gambi.2lp.in/lumen/baquara-infra/issues/75)
 - **Branch:** `feat/75-auditar-e-incorporar-utilitarios-do-repo-scripts-e-arquivar-repositorio`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -50,9 +50,9 @@ Para unificar a governança em `tulipa-infra` (garantindo clareza e manutenção
 
 ## 4. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste `tests/infra/test_scripts_consolidation.sh` falha ao detectar ausência de `gmail_migrator.py`, `install-dnsclient.sh` ou `lagrange_amfora_installer.sh`.
-- [ ] Fase 5 (Green Implement): Com os arquivos incorporados e com permissão de execução, o teste passa integralmente (`GREEN`).
-- [ ] Fase 6 (Refactor): Os scripts passam na verificação estrita de sintaxe (`bash -n` e `python3 -m py_compile`).
-- [ ] Fase 7 (Mutation): Mutante simulando script corrompido ou ausente é imediatamente reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Validação de toda a suíte de infraestrutura.
-- [ ] Fase 9 (Finish): Remoção do catálogo do CCCP, arquivamento na forja e expurgo local de `/home/lumen/src/scripts`.
+- [x] Fase 4 (Red Test): O teste `tests/infra/test_scripts_consolidation.sh` falha ao detectar ausência de `gmail_migrator.py`, `install-dnsclient.sh` ou `lagrange_amfora_installer.sh`.
+- [x] Fase 5 (Green Implement): Com os arquivos incorporados e com permissão de execução, o teste passa integralmente (`GREEN`).
+- [x] Fase 6 (Refactor): Os scripts passam na verificação estrita de sintaxe (`bash -n` e `python3 -m py_compile`).
+- [x] Fase 7 (Mutation): Mutante simulando script corrompido ou ausente é imediatamente reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Validação de toda a suíte de infraestrutura.
+- [x] Fase 9 (Finish): Remoção do catálogo do CCCP, arquivamento na forja e expurgo local de `/home/lumen/src/scripts`.
