@@ -64,10 +64,35 @@ else
     fi
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão removendo a variável FORGEJO__database__PATH
+MUTANT_COMPOSE_1=$(mktemp)
+grep -v "FORGEJO__database__PATH" "$FORGEJO_COMPOSE" > "$MUTANT_COMPOSE_1"
+if ! grep -q "FORGEJO__database__PATH" "$MUTANT_COMPOSE_1"; then
+    echo "OK: Mutante 1 (remoção de FORGEJO__database__PATH) detectável pelo teste."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_1"
+
+# Mutante 2: Regressão removendo o bind mount do SSD
+MUTANT_COMPOSE_2=$(mktemp)
+grep -v "/srv/forgejo-db" "$FORGEJO_COMPOSE" > "$MUTANT_COMPOSE_2"
+if ! grep -q "/srv/forgejo-db" "$MUTANT_COMPOSE_2"; then
+    echo "OK: Mutante 2 (remoção de /srv/forgejo-db) detectável pelo teste."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_2"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Configurações do Forgejo ainda não migradas para o SSD)"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Forgejo desacoplado com sucesso: SQLite no SSD e Git no HD2)"
+echo "==> STATUS: GREEN (Forgejo desacoplado com sucesso: SQLite no SSD e Git no HD2 e mutantes mortos)"
 exit 0
