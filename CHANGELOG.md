@@ -35,6 +35,9 @@
 ### Documentation
   - (governance) sanear termos de dominacao e soberania alinhando a cooperacao horizontal (closes #79)
 
+### Refactor
+  - (core) renomear baquara-infra para tulipa-infra e expurgar referencias legadas (closes #74)
+
 ### Features
   - (media) adicionar readarr e audiobookshelf na stack de midia, caddy e dashboard (closes #72)
   - (infra) implantar sccache-prune com teto preventivo e janela lru (closes #68)

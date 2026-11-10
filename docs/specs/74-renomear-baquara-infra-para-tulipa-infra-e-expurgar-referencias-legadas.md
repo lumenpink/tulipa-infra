@@ -3,7 +3,7 @@
 - **Ticket:** [#74](https://gambi.2lp.in/lumen/baquara-infra/issues/74)
 - **Branch:** `refactor/74-renomear-baquara-infra-para-tulipa-infra-e-expurgar-referencias-legadas`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -58,8 +58,8 @@ Para sanar essas ambiguidades e garantir clareza arquitetural (preservando o amb
 
 ## 3. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste `tests/infra/test_tulipa_infra_rename.sh` falha ao detectar ausência de `tulipa_tags.sh`, presença de referências ativas a `baquara-infra` no `.cccprc`, ou falta de suporte aos novos caminhos `.tulipa.conf`.
-- [ ] Fase 5 (Green Implement): Todas as renomeações e atualizações de caminhos são aplicadas, fazendo a suíte passar 100% GREEN.
-- [ ] Fase 6 (Refactor): Os scripts preservam retrocompatibilidade caso scripts antigos chamem caminhos anteriores.
-- [ ] Fase 7 (Mutation): Mutante revertendo `.cccprc` ou removendo `tulipa_tags.sh` é imediatamente capturado e reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Validação de todos os scripts e integridade dos testes de infraestrutura.
+- [x] Fase 4 (Red Test): O teste `tests/infra/test_tulipa_infra_rename.sh` falha ao detectar ausência de `tulipa_tags.sh`, presença de referências ativas a `baquara-infra` no `.cccprc`, ou falta de suporte aos novos caminhos `.tulipa.conf`.
+- [x] Fase 5 (Green Implement): Todas as renomeações e atualizações de caminhos são aplicadas, fazendo a suíte passar 100% GREEN.
+- [x] Fase 6 (Refactor): Os scripts preservam retrocompatibilidade caso scripts antigos chamem caminhos anteriores.
+- [x] Fase 7 (Mutation): Mutante revertendo `.cccprc` ou removendo `tulipa_tags.sh` é imediatamente capturado e reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Validação de todos os scripts e integridade dos testes de infraestrutura.
