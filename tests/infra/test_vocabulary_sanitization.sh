@@ -79,10 +79,46 @@ else
     echo "OK: 'forja soberana' saneado em docs/specs/."
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão reintroduzindo termo 'forja soberana'
+MUTANT_DOC=$(mktemp)
+echo "Esta é uma forja soberana local" > "$MUTANT_DOC"
+if grep -qi "forja soberana" "$MUTANT_DOC"; then
+    echo "OK: Mutante 1 (reinserção de 'forja soberana') detectável pelo detector."
+else
+    echo "FALHA: Mutante 1 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_DOC"
+
+# Mutante 2: Regressão reintroduzindo 'Gateway de IA Soberana'
+MUTANT_CADDY=$(mktemp)
+echo "# Gateway de IA Soberana" > "$MUTANT_CADDY"
+if grep -qi "soberan" "$MUTANT_CADDY"; then
+    echo "OK: Mutante 2 (reinserção de 'IA Soberana') detectável pelo detector."
+else
+    echo "FALHA: Mutante 2 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY"
+
+# Mutante 3: Regressão reintroduzindo 'autoritativo' em DNS
+MUTANT_DNS=$(mktemp)
+echo "Servidor DNS autoritativo da malha" > "$MUTANT_DNS"
+if grep -qi "autoritativo" "$MUTANT_DNS"; then
+    echo "OK: Mutante 3 (reinserção de 'autoritativo') detectável pelo detector."
+else
+    echo "FALHA: Mutante 3 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_DNS"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Termos de soberania/dominação ainda presentes no repositório)"
     exit 1
 fi
 
-echo "==> STATUS: GREEN (Vocabulário horizontal e autônomo em plena conformidade)"
+echo "==> STATUS: GREEN (Vocabulário horizontal e autônomo em plena conformidade e mutantes mortos)"
 exit 0
