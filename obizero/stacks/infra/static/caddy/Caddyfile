@@ -248,7 +248,3 @@ biruta.{$DOMAIN:lohn.in} {
 	import authelia_auth
 	reverse_proxy biruta:8080
 }
-
-
-
-
