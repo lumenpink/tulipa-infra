@@ -12,7 +12,8 @@ SCCACHE_BIN="${SCCACHE_BIN:-/usr/local/bin/sccache}"
 SCCACHE_DIR="${SCCACHE_DIR:-$HD2_MOUNT/forgejo-cache/sccache}"
 
 # Paths das stacks Docker Compose
-REPO_ROOT="/home/lumen/src/baquara-infra"
+REPO_ROOT="/home/lumen/src/tulipa-infra"
+[ -d "$REPO_ROOT" ] || REPO_ROOT="/home/lumen/src/baquara-infra"
 if [ -d "$REPO_ROOT" ]; then
     MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yml"
     FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yml"

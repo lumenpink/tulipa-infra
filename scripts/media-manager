@@ -12,7 +12,7 @@ HD2_MOUNT="/media/hd2"
 MEDIA_DIR="$HD1_MOUNT/mediacenter_data"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || echo "/home/lumen/src/baquara-infra")"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || echo "/home/lumen/src/tulipa-infra")"
 
 # Definição dos caminhos das stacks docker compose
 if [ -f "$REPO_ROOT/obizero/stacks/media/compose.yml" ]; then

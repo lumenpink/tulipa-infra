@@ -1,4 +1,4 @@
-# Gitignore - Baquara & OCI Homelab
+# Gitignore - Tulipa & OCI Homelab
 
 # Dados e Caches de Runtime (Ignorados no Git / Alvo de Backup)
 **/data/
@@ -6,9 +6,11 @@
 
 # Arquivos de ambiente e segredos
 **/.env
+.tulipa.conf
 .baquara.conf
 .system_secrets
 .ssh_viewed
+tulipa_credentials.txt
 baquara_credentials.txt
 
 # Backups temporários e ferramentas

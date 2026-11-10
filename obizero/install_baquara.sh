@@ -1,1 +1,1 @@
-install_obizero.sh
+install_tulipa.sh

@@ -1,8 +1,8 @@
 ---
-- 🏠 Baquara (Homelab Local):
+- 🏠 Tulipa (Homelab Local):
     - Caddy: { icon: caddy.png, href: "https://caddy.{{HOMEPAGE_VAR_DOMAIN}}", description: Caddy Reverse Proxy }
     - Home Assistant: { icon: home-assistant.png, href: "https://home.{{HOMEPAGE_VAR_DOMAIN}}", description: Automação Residencial }
-    - Open-WebUI: { icon: open-webui.png, href: "https://ai.{{HOMEPAGE_VAR_DOMAIN}}", description: Local LLM Interface }
+    - IA Baquara: { icon: open-webui.png, href: "https://ai.{{HOMEPAGE_VAR_DOMAIN}}", description: Local LLM API Gateway }
     - Paperless: { icon: paperless.png, href: "https://docs.{{HOMEPAGE_VAR_DOMAIN}}", description: Gestão de Documentos }
     - Webmail: { icon: roundcube.png, href: "https://mail.{{HOMEPAGE_VAR_DOMAIN}}", description: Stalwart Webmail }
     - Zotero WebDAV: { icon: nextcloud.png, href: "https://dav.{{HOMEPAGE_VAR_DOMAIN}}", description: Armazenamento Zotero }

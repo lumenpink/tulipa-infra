@@ -1,14 +1,15 @@
-# 🚢 Baquara: Homelab in a Box & Ecossistema de IA
+# 🌷 Tulipa: Homelab in a Box & Infraestrutura de Nós
 > **Documentação elaborada com muito carinho para a Natasha.** 💖
 > 
-> O **Baquara** é o nosso ecossistema privado (e por consequência nossa IA privada também).
+> O **Tulipa** (`tulipa-infra`) é a nossa infraestrutura privada de nós de homelab local e nuvem.
+> O **Baquara** é a nossa IA local autônoma e privada (executada sob aceleração no nó `obizero`).
 > Este documento serve como o manual definitivo de arquitetura, topologia, instalação e operação da infraestrutura. Foi desenhado para ser um ambiente totalmente reprodutível, seguro e descartável.
 
 ---
 
 ## 🗺️ Visão Geral e Topologia
 
-A infraestrutura do Baquara é distribuída em nós interconectados de forma segura através de uma rede privada VPN (Headscale/Tailscale), batizados com trocadilhos do universo Star Wars:
+A infraestrutura do Tulipa é distribuída em nós interconectados de forma segura através de uma rede privada VPN (Headscale/Tailscale), batizados com trocadilhos do universo Star Wars:
 
 ```mermaid
 graph TD
@@ -111,8 +112,8 @@ Toda a infraestrutura é descartável. Se o servidor for limpo, basta clonar o r
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/lumenpink/baquara-infra.git
-cd baquara-infra
+git clone https://gambi.2lp.in/lumen/tulipa-infra.git
+cd tulipa-infra
 
 # 2. Execute o instalador do nó correspondente:
 # No obizero (Servidor Físico Local):
@@ -131,7 +132,7 @@ Para reinstalar tudo limpando apenas os dados das stacks e caches no nó local `
 ```bash
 sudo ./obizero/install_obizero.sh --wipe
 ```
-*As respostas do usuário ficam salvas de forma segura no arquivo `/root/.baquara.conf` com permissão `600`, que é preservado durante o wipe.*
+*As respostas do usuário ficam salvas de forma segura no arquivo `/root/.tulipa.conf` (com suporte retrocompatível a `.baquara.conf`) com permissão `600`, que é preservado durante o wipe.*
 
 ---
 

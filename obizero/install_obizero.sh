@@ -1,15 +1,17 @@
 #!/bin/bash
-# Baquara Installer V24 (Hardened & Homelab-in-a-Box Edition)
+# Tulipa Installer V24 (Hardened & Homelab-in-a-Box Edition)
 
 set -e
 
 # --- Configurações ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_NAME="Baquara"
+APP_NAME="Tulipa"
 BASE_DIR="/data"
-CREDENTIALS_FILE="/root/baquara_credentials.txt"
+CREDENTIALS_FILE="/root/tulipa_credentials.txt"
+[ ! -f "$CREDENTIALS_FILE" ] && [ -f "/root/baquara_credentials.txt" ] && CREDENTIALS_FILE="/root/baquara_credentials.txt"
 SECRETS_FILE="$BASE_DIR/.system_secrets"
-CONFIG_FILE="/root/.baquara.conf"
+CONFIG_FILE="/root/.tulipa.conf"
+[ ! -f "$CONFIG_FILE" ] && [ -f "/root/.baquara.conf" ] && CONFIG_FILE="/root/.baquara.conf"
 SILENT_MODE=false
 WIPE_MODE=false
 
@@ -70,7 +72,7 @@ done
 
 if [ "$WIPE_MODE" = true ]; then
     clear
-    echo -e "${RED}!!! WIPE MODE (Preservando .baquara.conf) !!!${NC}"
+    echo -e "${RED}!!! WIPE MODE (Preservando $CONFIG_FILE) !!!${NC}"
     echo -n "Digite 'SIM' para apagar os dados das Stacks, Volumes e Segredos: "
     read CONFIRM
     if [ "$CONFIRM" != "SIM" ]; then error "Cancelado."; fi
@@ -134,7 +136,7 @@ save_config() {
 
 if [ "$SILENT_MODE" = false ]; then
     if [ -z "$APP_NAME" ]; then
-        NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "Baquara" 3>&1 1>&2 2>&3 || echo "Baquara")
+        NEW_NAME=$(whiptail --inputbox "Host Name:" 10 60 "Tulipa" 3>&1 1>&2 2>&3 || echo "Tulipa")
         APP_NAME=$(sanitize_input "$NEW_NAME")
     fi
     [ -z "$GIT_NAME" ] && GIT_NAME=$(whiptail --inputbox "Git Name:" 10 60 "Admin User" 3>&1 1>&2 2>&3 || echo "Admin User")
@@ -158,7 +160,7 @@ if [ "$SILENT_MODE" = false ]; then
     fi
 
     if [ -z "$CHOICES" ]; then
-        CHOICES=$(whiptail --title "Instalação Baquara" --checklist "Módulos:" 20 78 10 \
+        CHOICES=$(whiptail --title "Instalação Tulipa" --checklist "Módulos:" 20 78 10 \
         "CORE" "Base (Docker/Nvidia)" ON "HOMELAB" "Servidor Homelab" ON "UNIV" "Apps Univ" ON "REMOTE" "Acesso Remoto" ON "DEV" "Dev Tools" ON 3>&1 1>&2 2>&3 || echo "CORE HOMELAB")
         CHOICES=$(echo $CHOICES | sed 's/"//g')
     fi
@@ -466,14 +468,15 @@ if [[ $CHOICES == *"REMOTE"* ]]; then
 fi
 
 # Updater Script Diário às 04:00 AM
-cat << EOF > /usr/local/bin/baquara-updater.sh
+cat << EOF > /usr/local/bin/tulipa-updater.sh
 #!/bin/bash
 pgrep -x "sunshine" && exit 0; pgrep -x "obsidian" && exit 0; pgrep -x "code" && exit 0 
 apt-get update -qq && apt-get dist-upgrade -y -qq && apt-get autoremove -y -qq
-date +%s > /var/log/baquara_last_run
+date +%s > /var/log/tulipa_last_run
 EOF
-chmod +x /usr/local/bin/baquara-updater.sh
-(crontab -l 2>/dev/null | grep -v "baquara-updater"; echo "0 4 * * * /usr/local/bin/baquara-updater.sh") | crontab -
+chmod +x /usr/local/bin/tulipa-updater.sh
+ln -sf /usr/local/bin/tulipa-updater.sh /usr/local/bin/baquara-updater.sh
+(crontab -l 2>/dev/null | grep -Ev "tulipa-updater|baquara-updater"; echo "0 4 * * * /usr/local/bin/tulipa-updater.sh") | crontab -
 
 success "Operação Concluída com Sucesso!"
 echo -e "${CYAN}---------------------------------------------${NC}"
