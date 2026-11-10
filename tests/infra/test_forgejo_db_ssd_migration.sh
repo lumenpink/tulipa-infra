@@ -43,7 +43,7 @@ else
 fi
 
 # 1.4 Verificar proteção create_host_path: false para o HD2
-HD2_PROTECTED=$(awk '/source:\s*\/media\/hd2\/forgejo/{flag=1} /bind:/{if(flag) bflag=1} /create_host_path:\s*false/{if(bflag) {count++; flag=0; bflag=0}} END {print count+0}' "$FORGEJO_COMPOSE")
+HD2_PROTECTED=$(awk '/source:[[:space:]]*\/media\/hd2\/forgejo/{flag=1} /bind:/{if(flag) bflag=1} /create_host_path:[[:space:]]*false/{if(bflag) {count++; flag=0; bflag=0}} END {print count+0}' "$FORGEJO_COMPOSE")
 if [[ "$HD2_PROTECTED" -lt 1 ]]; then
     echo "FALHA: Diretiva 'create_host_path: false' ausente no bind mount do HD2 em $FORGEJO_COMPOSE."
     FAILED=1
