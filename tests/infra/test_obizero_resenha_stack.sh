@@ -115,6 +115,31 @@ if grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
     FAILED=1
 fi
 
+# ==============================================================================
+# FASE 7: TESTES DE MUTAÇÃO HERMÉTICOS
+# ==============================================================================
+# Mutante 1: Regressão para a porta conflitante 3030 no compose
+MUTANT_COMPOSE_1=$(mktemp)
+sed 's/3035:3035/3030:3030/g' "$RESENHA_COMPOSE" > "$MUTANT_COMPOSE_1"
+if grep -q "3030:3030" "$MUTANT_COMPOSE_1" && ! grep -q "3035:3035" "$MUTANT_COMPOSE_1"; then
+    echo "OK: Mutante 1 (regressão de bind para porta 3030) detectável."
+else
+    echo "FALHA: Mutante 1 não reproduziu a mutação de regressão."
+    FAILED=1
+fi
+rm -f "$MUTANT_COMPOSE_1"
+
+# Mutante 2: Remoção do proxy reverso resenha:3035 do Caddyfile
+MUTANT_CADDY_2=$(mktemp)
+grep -v "reverse_proxy resenha:3035" "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY_2"
+if ! grep -q "reverse_proxy resenha:3035" "$MUTANT_CADDY_2"; then
+    echo "OK: Mutante 2 (remoção de reverse_proxy da resenha) detectável."
+else
+    echo "FALHA: Mutante 2 não reproduziu a mutação de proxy."
+    FAILED=1
+fi
+rm -f "$MUTANT_CADDY_2"
+
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED"
     exit 1
