@@ -43,13 +43,13 @@ graph TD
    - **`ishcondidim`**: Autocrypt Level 1 server-side com OpenPGP transparente (Ed25519/X25519) e decriptação automática.
    - **`webmail`**: Interface web ultraleve via SnappyMail.
 2. **🌐 `obione` (OCI VPS 1):**  
-   Edge de borda pública HTTP/HTTPS (`80` / `443`), blog e **Servidor Split-Horizon DNS (`dnsmasq`)** autoritativo da malha:
-   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático e Dockge (`5001`).
+   Edge de borda pública HTTP/HTTPS (`80` / `443`), blog e **resolvedor DNS interno da malha (`dnsmasq`)**:
+   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático.
    - **`dns`**: Container `dnsmasq` escutando na interface Tailscale (`100.124.111.43:53`), resolvendo os domínios `lohn.in`, `2lp.in` e `lumen.pink` para nós da VPN e repassando requisições externas para `1.1.1.1`/`8.8.8.8`.
    - **`mail-relay`**: Postfix Relay e encaminhamentos seguros.
 3. **✉️ `obitwo` (OCI VPS 2):**  
-   Edge e nó de serviços de nuvem na OCI. Totalmente modularizado em stacks atômicas no Dockge conectadas via rede `public_net`:
-   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático e painel central Dockge (`5001`).
+   Edge e nó de serviços de nuvem na OCI. Totalmente modularizado em stacks atômicas conectadas via rede `public_net`:
+   - **`infra`**: Caddy Edge (`80`/`443`) com HTTPS automático.
    - **`mail-relay`**: SMTP Postfix Store-and-Forward na porta 25 pública com fila de 5 dias, encaminhando para o `obizero` via Tailscale.
    - **`blog`**: IndieInABox Web/Cron, Syncthing, Watcher de git sync automático, Gemini (Agate) e Gopher.
    - **`fuxico`**: File Vault e encurtador de URLs seguro com uploads de grande porte (512 MB).
@@ -60,7 +60,7 @@ graph TD
 
 ## ✉️ Arquitetura de Correio Híbrido (Store-and-Forward + Homelab)
 
-O sistema de mensageria combina a alta disponibilidade de uma VPS na nuvem com a privacidade e soberania do servidor local:
+O sistema de mensageria combina a alta disponibilidade de uma VPS na nuvem com a privacidade e autonomia do servidor local:
 
 ```mermaid
 sequenceDiagram
@@ -154,10 +154,10 @@ O cluster utiliza **Split-Horizon DNS** provido pelo container `dnsmasq` rodando
 
 ---
 
-## 🛠️ Gerenciamento das Stacks via Dockge
-Substituímos o antigo Portainer pelo **Dockge** em todas as máquinas.
-- O Dockge é ultraleve (~15MB RAM) e edita arquivos `compose.yml` diretamente do disco.
-- Ao abrir o Dockge no `obizero`, você pode adicionar os nós `obione` e `obitwo` usando a opção **"+ Add Server"**. Isso permite monitorar e atualizar as stacks de todas as VPS e do Homelab em uma única tela unificada.
+## 🛠️ Gerenciamento Declarativo das Stacks
+O gerenciamento de todas as stacks nos nós do cluster é 100% declarativo e versionado como código:
+- Cada serviço é definido em seu respectivo `compose.yml` e versionado neste repositório.
+- A orquestração é realizada diretamente via linha de comando com `docker compose` e o utilitário canônico `cccp`.
 
 ---
 

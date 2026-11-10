@@ -71,8 +71,8 @@ if [[ -f "$AUDIT_SCRIPT" ]]; then
     fi
 fi
 
-# 6. Verificar specs em docs/specs/
-if git -C "$REPO_ROOT" grep -i "forja soberana" docs/specs/ >/dev/null 2>&1; then
+# 6. Verificar specs em docs/specs/ (excluindo a própria spec do ticket #79 que cita os termos)
+if git -C "$REPO_ROOT" grep -i "forja soberana" -- docs/specs/ ':(exclude)docs/specs/79-*' >/dev/null 2>&1; then
     echo "FALHA: 'forja soberana' encontrado em specs sob docs/specs/"
     FAILED=1
 else

@@ -7,7 +7,7 @@
 
 ## 1. Contexto & Motivação
 A stack do Forgejo (`https://git.2lp.in`) opera com persistência de dados em `/media/hd1/forgejo`.
-Discos externos e barramentos USB/SATA removíveis estão sujeitos a desconexões esporádicas. Para garantir soberania dos dados e resiliência a desastres sem sobrecarregar a partição raiz `/`, implementa-se uma rotina de snapshot a quente do SQLite e metadados de configuração no SSD interno.
+Discos externos e barramentos USB/SATA removíveis estão sujeitos a desconexões esporádicas. Para garantir autonomia dos dados e resiliência a desastres sem sobrecarregar a partição raiz `/`, implementa-se uma rotina de snapshot a quente do SQLite e metadados de configuração no SSD interno.
 
 ## 2. Requisitos Técnicos
 1. **Verificação de Montagem:**

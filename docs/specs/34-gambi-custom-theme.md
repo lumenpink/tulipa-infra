@@ -2,7 +2,7 @@
 > Estética: *Engenharia de Garagem — Feito entre goteiras, rebites e manchas de óleo.*
 
 ## 1. Contexto e Motivação
-A forja soberana `gambi.2lp.in` adota a identidade visual **Engenharia de Garagem / Oficina de Código**: visual industrial de bancada, dark mode asfalto/óleo (`#16161e`, `#1a1b26`), realces em amarelo trator/industrial (`#ffd166`), botões afiados (`border-radius: 1px`), diffs em faixas sólidas, tipografia monospace e sobrescrita de vocabulário para jargões de mecânica e bancada.
+A forja independente `gambi.2lp.in` adota a identidade visual **Engenharia de Garagem / Oficina de Código**: visual industrial de bancada, dark mode asfalto/óleo (`#16161e`, `#1a1b26`), realces em amarelo trator/industrial (`#ffd166`), botões afiados (`border-radius: 1px`), diffs em faixas sólidas, tipografia monospace e sobrescrita de vocabulário para jargões de mecânica e bancada.
 
 O repositório `baquara-infra` atua como **Fonte Única da Verdade (SST)** para todas as stacks do obizero. Toda a árvore de customização do Forgejo deve ser versionada no repositório e replicada para o volume persistente da forja (`/media/hd1/forgejo/custom`).
 

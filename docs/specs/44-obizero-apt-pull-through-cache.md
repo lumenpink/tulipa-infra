@@ -7,7 +7,7 @@
 
 ## 1. Contexto & Motivação
 A esteira de CI/CD (Forgejo Runner) e compilação de imagens de containers (`gost-ci`) realizam frequentemente o download de pacotes Debian (`.deb`) via `apt-get`. Instabilidades transitórias nos espelhos externos (`deb.debian.org`) causaram interrupções nos pipelines.
-Para garantir resiliência, imunidade a oscilações externas e soberania local, foi implantado um pull-through proxy cache transparente com `apt-cacher-ng` no nó `obizero` (stack `infra`), persistindo os pacotes baixados no disco secundário `/media/hd1/apt-cache` e servindo localmente e via Caddy sob o domínio `apt.2lp.in` e `apt.lohn.in`.
+Para garantir resiliência, imunidade a oscilações externas e autonomia local, foi implantado um pull-through proxy cache transparente com `apt-cacher-ng` no nó `obizero` (stack `infra`), persistindo os pacotes baixados no disco secundário `/media/hd1/apt-cache` e servindo localmente e via Caddy sob o domínio `apt.2lp.in` e `apt.lohn.in`.
 
 ## 2. Requisitos de Arquitetura
 

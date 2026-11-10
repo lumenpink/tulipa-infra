@@ -1,7 +1,7 @@
 # Especificação Técnica — Renomear Forge Primária para gambi.2lp.in (#33)
 
 ## 1. Contexto e Motivação
-A forja soberana do ecossistema GOST adota oficialmente a identidade e domínio canônico **`gambi.2lp.in`** (abreviação identitária de Gambiarra / Gambi).
+A forja independente do ecossistema GOST adota oficialmente a identidade e domínio canônico **`gambi.2lp.in`** (abreviação identitária de Gambiarra / Gambi).
 Conforme determinação explícita de governança e saneamento de infraestrutura, o domínio legado `git.2lp.in` **NÃO** deve ser mantido como alias. Todo tráfego deve falhar imediatamente se tentar acessar o nome legado, expondo dependências residuais no ecossistema de desenvolvimento.
 
 ## 2. Requisitos de Infraestrutura e Rede

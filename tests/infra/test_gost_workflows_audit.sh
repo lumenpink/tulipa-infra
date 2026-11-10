@@ -38,7 +38,7 @@ else
     echo "OK: Especificação #46 presente."
 fi
 
-# 2. Baixar workflows diretamente da forja soberana
+# 2. Baixar workflows diretamente da forja independente
 echo "-> Baixando workflows canônicos de gambi.2lp.in para diretório efêmero..."
 if ! curl -fsSL "$BASE_GAMBI_RAW/gost-ci/raw/branch/main/.forgejo/workflows/build-images.yml" -o "$GOST_CI_WF"; then
     echo "FALHA: Não foi possível baixar build-images.yml de gost-ci."

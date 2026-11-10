@@ -6,7 +6,7 @@
 - **Alinhamento:** GOST 1.5.0 / Forgejo Actions
 
 ## 1. Contexto & Motivação
-O Forgejo Actions runner rejeita e polui logs quando encontra diretivas `permissions:` nos workflows (como `permissions: contents: write`). No ecossistema soberano hospedado no Forgejo (`gambi.2lp.in`), a execução ocorre sob contexto soberano com tokens locais, dispensando e tornando inválida a sintaxe específica do GitHub Actions.
+O Forgejo Actions runner rejeita e polui logs quando encontra diretivas `permissions:` nos workflows (como `permissions: contents: write`). No ecossistema independente hospedado no Forgejo (`gambi.2lp.in`), a execução ocorre sob contexto autônomo com tokens locais, dispensando e tornando inválida a sintaxe específica do GitHub Actions.
 
 ## 2. Escopo da Auditoria e Saneamento
 A auditoria e remoção de `permissions:` abrangeu 21 repositórios do ecossistema Baquara/Lumen:

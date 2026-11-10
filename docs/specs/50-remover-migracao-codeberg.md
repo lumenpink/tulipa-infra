@@ -8,7 +8,7 @@
 ## 1. Contexto & Motivação
 O script `scripts/migrate_to_codeberg.sh` e o respectivo teste de integração `tests/meta/test_codeberg_migration_plan.sh` foram implementados na especificação #21 quando avaliava-se a migração do repositório para o Codeberg.
 
-Com a consolidação definitiva da forja própria soberana `gambi.2lp.in` (Forgejo do Baquara Homelab) e o desacoplamento de dependências externas, o planejamento de migração para o Codeberg perdeu seu propósito, tornando o script e sua suíte de validação obsoletos.
+Com a consolidação definitiva da forja própria independente `gambi.2lp.in` (Forgejo do Baquara Homelab) e o desacoplamento de dependências externas, o planejamento de migração para o Codeberg perdeu seu propósito, tornando o script e sua suíte de validação obsoletos.
 
 Além disso, a tentativa de execução do script na esteira de CI gerava dependências artificiais de ferramentas como `gh` e `tea`.
 

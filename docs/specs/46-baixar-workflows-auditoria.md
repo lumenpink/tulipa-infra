@@ -9,10 +9,10 @@
 O script `tests/infra/test_gost_workflows_audit.sh` foi concebido para validar a conformidade das esteiras dos repositórios `gost` e `gost-ci`.
 Anteriormente, o script assumia o layout local do host (`../gost-ci` e `../gost`), falhando em ambientes conteinerizados ou de CI onde o repositório é clonado de forma isolada.
 
-Conforme diretriz técnica: **não deve ser utilizado nenhum bind/mount ou caminho local de repositórios vizinhos**. O teste deve **sempre baixar os arquivos de workflow** diretamente do endpoint canônico da forja soberana (`gambi.2lp.in`) para um diretório temporário efêmero.
+Conforme diretriz técnica: **não deve ser utilizado nenhum bind/mount ou caminho local de repositórios vizinhos**. O teste deve **sempre baixar os arquivos de workflow** diretamente do endpoint canônico da forja independente (`gambi.2lp.in`) para um diretório temporário efêmero.
 
 ## 2. Requisitos Técnicos
-1. **Download Estrito via HTTP(S) Soberano:**
+1. **Download Estrito via HTTP(S) Independente:**
    - Criar diretório efêmero via `mktemp -d` com `trap 'rm -rf ...' EXIT`.
    - Baixar os arquivos necessários via `curl -fsSL`:
      - `https://gambi.2lp.in/lumen/gost-ci/raw/branch/main/.forgejo/workflows/build-images.yml`

@@ -61,10 +61,10 @@ services:
 
 A interface gráfica web (`baquara_ui` / Open WebUI) foi descontinuada e removida da stack de IA. Em um processador Intel Core i5 modesto, a interface gráfica apenas consumia memória e processamento sem agregar valor ao fluxo de trabalho programático. Toda a operação de IA do Baquara é agora 100% headless e orientada a APIs padronizadas.
 
-O domínio `ai.{$DOMAIN:lohn.in}` atua como **Gateway de IA Soberana com Rotas Predefinidas** através do proxy reverso Caddy:
+O domínio `ai.{$DOMAIN:lohn.in}` atua como **Gateway de IA Local e Independente com Rotas Predefinidas** através do proxy reverso Caddy:
 
 ```caddy
-# Gateway de IA Soberana (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
+# Gateway de IA Local e Independente (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
 ai.{$DOMAIN:lohn.in} {
 	import vpn_only
 

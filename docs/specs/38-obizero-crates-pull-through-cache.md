@@ -6,7 +6,7 @@
 - **Alinhamento:** GOST 1.5.0 (Shell / Infraestrutura)
 
 ## 1. Contexto & Motivação
-A esteira de CI/CD (Forgejo Runner) e os ambientes de desenvolvimento no homelab compilam ferramentas em Rust com frequência. O download direto e repetido de índices e crates do `crates.io` consome largura de banda externa, expõe o pipeline a oscilações/quedas da conexão externa e não aproveita a soberania de armazenamento local.
+A esteira de CI/CD (Forgejo Runner) e os ambientes de desenvolvimento no homelab compilam ferramentas em Rust com frequência. O download direto e repetido de índices e crates do `crates.io` consome largura de banda externa, expõe o pipeline a oscilações/quedas da conexão externa e não aproveita a autonomia de armazenamento local.
 O objetivo é implantar um pull-through proxy cache transparente e offline-first (`ravenexp/crates-io-proxy`) no nó central `obizero` (stack `infra`), persistindo os pacotes baixados em disco secundário `/media/hd1/crates-cache` e servindo via Caddy sob o domínio `crates.2lp.in` e `crates.lohn.in`.
 
 ## 2. Requisitos de Arquitetura

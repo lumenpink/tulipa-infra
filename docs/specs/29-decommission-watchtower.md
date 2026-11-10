@@ -9,7 +9,7 @@
 
 ## 1. Contexto & Motivação
 
-O serviço **Watchtower** atuava como agente autônomo para atualização de imagens Docker em `obizero`. Com a adoção da Seção 9 do perfil Lumen (Continuous Deployment Soberano de Servidores via Forgejo Runner com healthcheck e rollback síncrono), o Watchtower torna-se tecnicamente obsoleto e contraproducente:
+O serviço **Watchtower** atuava como agente autônomo para atualização de imagens Docker em `obizero`. Com a adoção da Seção 9 do perfil Lumen (Continuous Deployment Independente de Servidores via Forgejo Runner com healthcheck e rollback síncrono), o Watchtower torna-se tecnicamente obsoleto e contraproducente:
 1. Elimina polling desnecessário contra o Docker Hub.
 2. Elimina a necessidade de expor webhooks HTTP para recarregar containers.
 3. Transfere a responsabilidade de deploy determinístico para o Forgejo Runner, que possui acesso direto ao Docker socket do nó local.

@@ -43,7 +43,7 @@ A stack de Inteligência Artificial do nó `obizero` foi originalmente concebida
 No proxy reverso Caddy do `obizero` (`obizero/stacks/infra/static/caddy/Caddyfile`), o domínio `ai.{$DOMAIN:lohn.in}` deixa de apontar para a interface gráfica extinta (`baquara_ui`) e passa a atuar como **Gateway de IA com Rotas Predefinidas**:
 
 ```caddy
-# Gateway de IA Soberana (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
+# Gateway de IA Local e Independente (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
 ai.{$DOMAIN:lohn.in} {
 	import vpn_only
 

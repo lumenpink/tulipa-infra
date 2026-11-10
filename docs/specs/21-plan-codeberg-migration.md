@@ -1,7 +1,7 @@
 # Especificação Técnica: Planejamento e Migração do Repositório para o Codeberg
 
 - **Ticket**: [#21](https://github.com/lumenpink/baquara/issues/21)
-- **Status**: Descomissionado / Obsoleto (Substituído pela Forja Soberana gambi.2lp.in no Ticket #50)
+- **Status**: Descomissionado / Obsoleto (Substituído pela Forja Independente gambi.2lp.in no Ticket #50)
 - **Data**: 2026-10-16
 - **Autor**: Lumen Pink & Antigravity
 
@@ -9,7 +9,7 @@
 
 ## 1. Contexto e Motivação
 
-Como parte da estratégia de soberania digital e unificação de ecossistema do Baquara Homelab, o repositório de infraestrutura `baquara` (`baquara-infra`), atualmente hospedado no GitHub sob a conta `lumenpink/baquara`, deve ser migrado para o **Codeberg** sob a conta `lumenpink/baquara-infra`.
+Como parte da estratégia de autonomia digital e unificação de ecossistema do Baquara Homelab, o repositório de infraestrutura `baquara` (`baquara-infra`), atualmente hospedado no GitHub sob a conta `lumenpink/baquara`, deve ser migrado para o **Codeberg** sob a conta `lumenpink/baquara-infra`.
 
 O ticket [#21](https://github.com/lumenpink/baquara/issues/21) estabelece os seguintes requisitos:
 1. **Preservação Integral de Histórico e Tags**: Todas as branches e tags Git devem ser mantidas intactas.

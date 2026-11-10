@@ -148,7 +148,7 @@ dav.{$DOMAIN:lohn.in} {
 	reverse_proxy webdav:8080
 }
 
-# Gateway de IA Soberana (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
+# Gateway de IA Local e Independente (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
 ai.{$DOMAIN:lohn.in} {
 	import vpn_only
 
