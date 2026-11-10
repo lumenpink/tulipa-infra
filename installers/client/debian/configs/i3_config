@@ -1,0 +1,237 @@
+# i3wm config file template for Antigravity transition
+
+# Tecla Modificadora Principal: Mod4 = Tecla Windows (Super)
+set $mod Mod4
+
+# Fonte utilizada no título das janelas e barras
+font pango:DejaVu Sans Mono 12
+
+# Use Mouse+$mod para arrastar janelas flutuantes
+floating_modifier $mod
+
+# --- Atalhos Básicos ---
+
+# Iniciar o Terminal st (Simple Terminal)
+bindsym $mod+Return exec /usr/local/bin/st
+
+# Fechar janela focada
+bindsym $mod+Shift+q kill
+
+# Abrir Omnibox (Rofi em modo drun - busca de aplicativos instalados)
+bindsym $mod+d exec rofi -show drun -show-icons -theme Arc-Dark
+
+# Captura de tela (Screenshot usando Flameshot)
+bindsym Print exec flameshot gui
+
+# Recuperação forçada de exibição física da tela (Fix Display)
+bindsym $mod+Shift+d exec --no-startup-id ~/.config/i3/scripts/fix_display.sh
+
+# Abrir o gerenciador de Wi-Fi/Rede (nmtui) no terminal Kitty (como fallback)
+bindsym $mod+Shift+w exec kitty -e nmtui
+
+# --- Atalhos Idempotentes (Run or Raise / Focar ou Abrir) ---
+# Navegador Chrome
+bindsym $mod+i exec --no-startup-id ~/.config/i3/scripts/run_or_raise.sh Google-chrome google-chrome-stable
+# IDE Antigravity
+bindsym $mod+c exec --no-startup-id ~/.config/i3/scripts/run_or_raise.sh Antigravity /usr/local/bin/antigravity-ide
+# Mail Betterbird
+bindsym $mod+m exec --no-startup-id ~/.config/i3/scripts/run_or_raise.sh eu.betterbird.Betterbird betterbird
+# Gerenciador de Arquivos Gráfico Thunar
+bindsym $mod+n exec --no-startup-id ~/.config/i3/scripts/run_or_raise.sh Thunar thunar
+
+# --- Controle de Luz Azul (Redshift) ---
+# Mod+F11 (Luz mais quente / vermelha)
+bindsym $mod+F11 exec ~/.config/i3/scripts/adjust_redshift.sh down
+# Mod+F12 (Luz mais fria / clara)
+bindsym $mod+F12 exec ~/.config/i3/scripts/adjust_redshift.sh up
+
+# --- Movimentação e Foco (Estilo Vim & Setas) ---
+
+# Mudar foco de janela
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Mover janela focada
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l exec --no-startup-id i3lock -c 000000
+
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# --- Divisão e Layouts ---
+
+# Dividir janela na horizontal
+bindsym $mod+b split h
+
+# Dividir janela na vertical
+bindsym $mod+v split v
+
+# Alternar para modo tela cheia (Fullscreen)
+bindsym $mod+f fullscreen toggle
+
+# Mudar layout de janelas
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# Alternar flutuante (floating)
+bindsym $mod+Shift+space floating toggle
+
+# Alternar foco entre janelas flutuantes e normais (tiling)
+bindsym $mod+space focus mode_toggle
+
+# Foco na janela pai
+bindsym $mod+a focus parent
+
+# --- Workspaces (Áreas de Trabalho) ---
+
+# Nomes das workspaces
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+
+# Mudar de workspace
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+# Mover janela focada para workspace
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+# --- Sair/Recarregar i3wm ---
+
+# Reiniciar o i3 no local (para aplicar alterações de configuração sem fechar apps)
+bindsym $mod+Shift+r restart
+
+# Sair do i3wm (fazer logout da sessão gráfica)
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'Deseja realmente sair do i3?' -B 'Sim, sair' 'i3-msg exit'"
+
+# --- Redimensionar Janelas (Modo de Redimensionamento) ---
+
+mode "resize" {
+        bindsym h resize shrink width 10 px or 10 ppt
+        bindsym j resize grow height 10 px or 10 ppt
+        bindsym k resize shrink height 10 px or 10 ppt
+        bindsym l resize grow width 10 px or 10 ppt
+
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        # voltar ao normal ao pressionar Enter ou Escape
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+}
+
+bindsym $mod+r mode "resize"
+
+# Iniciar o Redshift de forma automática com cor quente padrão (3700K) e compensação de brilho
+exec --no-startup-id ~/.config/i3/scripts/adjust_redshift.sh init
+
+# Iniciar o compositor Picom com VSync ativo para remover tearing e engasgos visuais
+exec --no-startup-id picom --backend glx --vsync &
+
+# --- Scratchpad (Terminais estilo Quake suspensos) ---
+# 1. Terminal Quake Geral (st)
+exec --no-startup-id /usr/local/bin/st -n scratchpad -c scratchpad
+for_window [instance="scratchpad"] floating enable, resize set 95 ppt 95 ppt, move position center, move scratchpad
+bindsym $mod+Escape exec --no-startup-id ~/.config/i3/scripts/toggle_scratchpad.sh
+
+# 2. Terminal Quake Yazi (Gerenciador de arquivos em modo texto)
+exec --no-startup-id /usr/local/bin/st -n yazi_scratch -c yazi_scratch -e yazi
+for_window [instance="yazi_scratch"] floating enable, resize set 95 ppt 95 ppt, move position center, move scratchpad
+bindsym $mod+y exec --no-startup-id ~/.config/i3/scripts/toggle_yazi.sh
+
+# 3. Terminal Quake Aerc (Cliente de e-mail em modo texto)
+exec --no-startup-id /usr/local/bin/st -n aerc_scratch -c aerc_scratch -e aerc
+for_window [instance="aerc_scratch"] floating enable, resize set 95 ppt 95 ppt, move position center, move scratchpad
+bindsym $mod+u exec --no-startup-id ~/.config/i3/scripts/toggle_aerc.sh
+bindsym $mod+Shift+u exec --no-startup-id ~/.config/i3/scripts/sync_mail.sh
+
+# 4. Terminal Quake Tuitatá (Cliente TUI IA Gemini - tt)
+for_window [instance="tuitata_scratch"] floating enable, resize set 95 ppt 95 ppt, move position center, move scratchpad
+bindsym $mod+g exec --no-startup-id ~/.config/i3/scripts/toggle_tuitata.sh
+
+# 5. Janela flutuante temporária para e-mails em HTML do Aerc (Netsurf em modo Scratchpad)
+for_window [class="mail-scratch"] floating enable, move scratchpad, scratchpad show, resize set 1100 800, move position center
+
+# --- Teclas de Atalho de Hardware (Volume e Brilho) ---
+# Controle de Volume (Teclas de mídia + atalhos adicionais Mod+F2/F3/F1)
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh volup
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh voldown
+bindsym XF86AudioMute exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh mute
+
+bindsym $mod+F3 exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh volup
+bindsym $mod+F2 exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh voldown
+bindsym $mod+F1 exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh mute
+
+# Controle de Brilho da Tela (Teclas de mídia + atalhos adicionais Mod+F6/F5)
+bindsym XF86MonBrightnessUp exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh brightup
+bindsym XF86MonBrightnessDown exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh brightdown
+
+bindsym $mod+F6 exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh brightup
+bindsym $mod+F5 exec --no-startup-id ~/.config/i3/scripts/volume_brightness.sh brightdown
+
+# Iniciar o nm-applet para gerenciar conexões e Wi-Fi na bandeja do sistema
+exec --no-startup-id nm-applet
+
+# Configuração da barra de status com i3blocks no topo
+bar {
+        status_command i3blocks
+        position top
+        # Habilitar bandeja de ícones na tela principal (systray)
+        tray_output primary
+        # Estilo simples e minimalista
+        colors {
+                background #222222
+                statusline #ffffff
+                separator #666666
+
+                focused_workspace  #4c7899 #285577 #ffffff
+                active_workspace   #333333 #5f676a #ffffff
+                inactive_workspace #333333 #222222 #888888
+                urgent_workspace   #2f343a #900000 #ffffff
+                binding_mode       #2f343a #900000 #ffffff
+        }
+}
+
+# --- Sincronização periódica autônoma de e-mail gerenciada via Crontab ---
+
+# --- Configuração específica de hardware/dispositivo ---
+include ~/.config/i3/config.local
+

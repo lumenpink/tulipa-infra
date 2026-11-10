@@ -1,0 +1,6 @@
+customCommands:
+  - key: "g"
+    context: "files"
+    description: "Gerar commit com Gemini"
+    command: "bash ~/.config/i3/scripts/lazygit_gemini_commit.sh"
+    subprocess: true

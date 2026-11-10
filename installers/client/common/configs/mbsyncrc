@@ -1,0 +1,51 @@
+# Configuração global de sincronização
+CopyArrivalDate yes
+Create Near
+Expunge Both
+SyncState *
+
+# CONEXÃO COM O LOHN STUDIO / LUMEN PINK
+IMAPAccount lumenpink
+Host mail.lohn.in
+User hi@lumen.pink
+Pass SUA_SENHA_AQUI
+TLSType IMAPS
+AuthMechs PLAIN
+
+# REPOSITÓRIO REMOTO
+IMAPStore lumenpink-remote
+Account lumenpink
+
+# REPOSITÓRIO LOCAL (MAILDIR)
+MaildirStore lumenpink-local
+SubFolders Verbatim
+Path ~/.mail/lumenpink/
+Inbox ~/.mail/lumenpink/INBOX
+
+# CANAIS DE SINCRONIZAÇÃO
+Channel lumenpink-inbox
+Far :lumenpink-remote:INBOX
+Near :lumenpink-local:INBOX
+
+Channel lumenpink-sent
+Far :lumenpink-remote:Sent
+Near :lumenpink-local:Sent
+
+Channel lumenpink-trash
+Far :lumenpink-remote:Trash
+Near :lumenpink-local:Trash
+
+Channel lumenpink-drafts
+Far :lumenpink-remote:Drafts
+Near :lumenpink-local:Drafts
+
+Channel lumenpink-junk
+Far :lumenpink-remote:Junk
+Near :lumenpink-local:Junk
+
+Group lumenpink
+Channel lumenpink-inbox
+Channel lumenpink-sent
+Channel lumenpink-trash
+Channel lumenpink-drafts
+Channel lumenpink-junk

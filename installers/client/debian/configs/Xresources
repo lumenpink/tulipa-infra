@@ -1,0 +1,47 @@
+! ~/.Xresources - st terminal settings (Catppuccin Mocha)
+
+! Font Configuration
+st.font: Fira Code:size=13:antialias=true:autohint=true
+st.chscale: 1.0
+st.cwscale: 1.0
+st.borderpx: 8
+
+! Transparency (needs composite manager like picom)
+st.alpha: 1.0
+
+! Catppuccin Mocha Colors
+st.background: #1e1e2e
+st.foreground: #cdd6f4
+st.cursorColor: #f5e0dc
+
+! Black
+st.color0: #45475a
+st.color8: #585b70
+
+! Red
+st.color1: #f38ba8
+st.color9: #f38ba8
+
+! Green
+st.color2: #a6e3a1
+st.color10: #a6e3a1
+
+! Yellow
+st.color3: #f9e2af
+st.color11: #f9e2af
+
+! Blue
+st.color4: #89b4fa
+st.color12: #89b4fa
+
+! Magenta
+st.color5: #f5c2e7
+st.color13: #f5c2e7
+
+! Cyan
+st.color6: #94e2d5
+st.color14: #94e2d5
+
+! White
+st.color7: #bac2de
+st.color15: #a6adc8

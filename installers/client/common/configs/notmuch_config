@@ -1,0 +1,16 @@
+[database]
+path=HOME_DIR/.mail
+
+[user]
+name=Lumen Pink
+primary_email=hi@lumen.pink
+
+[new]
+tags=unread;inbox;
+ignore=
+
+[search]
+exclude_tags=deleted;spam;
+
+[maildir]
+synchronize_flags=true

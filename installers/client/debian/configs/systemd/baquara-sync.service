@@ -1,0 +1,9 @@
+[Unit]
+Description=Sincronização periódica do RAG Baquara (Código e Obsidian)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/baquara-sync
+StandardOutput=journal
+StandardError=journal

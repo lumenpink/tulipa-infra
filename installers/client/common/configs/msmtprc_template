@@ -1,0 +1,17 @@
+# Configuração do msmtp para envio de e-mails
+defaults
+auth             on
+tls              on
+tls_trust_file   /etc/ssl/certs/ca-certificates.crt
+logfile          ~/.msmtp.log
+
+# Conta padrão do Lumen Pink (Lohn Studio)
+account          default
+host             mail.lohn.in
+port             587
+tls_starttls     on
+from             hi@lumen.pink
+user             hi@lumen.pink
+password         "SUA_SENHA_AQUI"
+
+account          lumenpink : default

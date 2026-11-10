@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wrapper para garantir que nvim execute com argv[0] == "nvim"
+# Evita modo de compatibilidade legado do Neovim quando invocado via /usr/bin/vim
+exec nvim "$@"

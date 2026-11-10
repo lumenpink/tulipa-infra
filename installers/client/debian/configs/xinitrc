@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Carregar recursos do X11
+if [ -f ~/.Xresources ]; then
+    xrdb -merge ~/.Xresources
+fi
+
+# Importar variáveis do X11 para o ambiente systemd do usuário
+if [ -n "$DISPLAY" ]; then
+    dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+fi
+
+# Permitir que o NoMachine (usuário nx) acesse o servidor X11 local
+xhost +SI:localuser:nx
+
+# Iniciar o gerenciador de janelas i3wm
+exec i3

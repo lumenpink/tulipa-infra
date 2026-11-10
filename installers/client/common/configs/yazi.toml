@@ -1,0 +1,14 @@
+# Yazi Configuration
+[manager]
+show_hidden = false
+show_symlink = true
+
+[opener]
+
+[preview]
+max_width = 800
+max_height = 800
+image_filter = "triangle"
+image_quality = 75
+
+# O Yazi detecta o Kitty automaticamente e usa seu protocolo de imagens

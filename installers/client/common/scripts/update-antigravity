@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Detecção Automática de Ambiente (Debian vs Termux)
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$_SCRIPT_DIR/env_detect.sh" ]; then
+    source "$_SCRIPT_DIR/env_detect.sh"
+elif [ -f ~/.config/i3/scripts/env_detect.sh ]; then
+    source ~/.config/i3/scripts/env_detect.sh
+else
+    IS_TERMUX=false
+fi
+
+if [ "$IS_TERMUX" = true ]; then
+    echo "=== Instalando/Atualizando Antigravity CLI para Termux (wallentx/antigravity-cli-termux) ==="
+    export AGY_INSTALL_SKIP_LAUNCH=1
+    curl -sSL https://raw.githubusercontent.com/wallentx/antigravity-cli-termux/dev/install.sh | bash
+    exit 0
+else
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "Erro: No Linux/Debian, execute como root ou via sudo: sudo $0" >&2
+        exit 1
+    fi
+
+    install_root="/opt/antigravity-cli"
+    command_link="/usr/local/bin/antigravity"
+    agy_link="/usr/local/bin/agy"
+
+    case "$(uname -m)" in
+        x86_64 | amd64) platform="linux_amd64" ;;
+        aarch64 | arm64 | armv8*) platform="linux_arm64" ;;
+        *)
+            echo "Arquitetura não suportada: $(uname -m)" >&2
+            exit 1
+            ;;
+    esac
+
+    manifest_url="https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/${platform}.json"
+
+    echo "   Consultando repositório de lançamentos da CLI Antigravity (${platform})..."
+    manifest_fields=$(
+        python3 - "$manifest_url" <<'PY'
+import sys, json, urllib.request
+
+manifest_url = sys.argv[1]
+try:
+    req = urllib.request.urlopen(manifest_url)
+    data = json.loads(req.read().decode("utf-8"))
+    print(data["version"], data["url"])
+except Exception as e:
+    sys.exit(f"Erro ao consultar o manifesto da CLI Antigravity: {e}")
+PY
+    )
+    read -r version download_url <<<"$manifest_fields"
+
+    tmp_parent="${TMPDIR:-/var/tmp}"
+    mkdir -p "$tmp_parent"
+    tmpdir=$(mktemp -d "$tmp_parent/antigravity-cli.XXXXXX")
+    trap 'rm -rf "$tmpdir"' EXIT
+    archive="$tmpdir/cli.tar.gz"
+
+    printf 'Baixando Antigravity CLI %s para %s (Debian)...\n' "$version" "$platform"
+    curl -fsSL --retry 3 -o "$archive" "$download_url"
+
+    mkdir -p "$tmpdir/extracted"
+    tar -xzf "$archive" -C "$tmpdir/extracted"
+
+    mkdir -p "$install_root"
+    cp -a "$tmpdir/extracted/antigravity" "$install_root/antigravity"
+    chmod +x "$install_root/antigravity"
+    printf '%s\n' "$version" >"$install_root/.version"
+
+    mkdir -p "$(dirname "$command_link")"
+    ln -sfn "$install_root/antigravity" "$command_link"
+    ln -sfn "$command_link" "$agy_link"
+
+    printf 'Instalação da CLI Antigravity (agy) %s concluída com sucesso em %s\n' "$version" "$install_root"
+fi
