@@ -29,6 +29,7 @@
   - (infra) remover servico obsoleto web-terminal (WeTTY) do obizero (closes #8)
 
 ### Features
+  - (media) adicionar readarr e audiobookshelf na stack de midia, caddy e dashboard (closes #72)
   - (infra) implantar sccache-prune com teto preventivo e janela lru (closes #68)
   - (infra) incluir bazarr no monitoramento do media-manager e hd-recovery (closes #67)
   - (media) adicionar bazarr com proxy reverso e landing page (closes #66)
