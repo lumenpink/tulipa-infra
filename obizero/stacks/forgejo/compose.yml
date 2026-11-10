@@ -6,6 +6,7 @@ services:
     environment:
       - USER_UID=1000
       - USER_GID=1000
+      - FORGEJO__database__PATH=/var/lib/forgejo/db/forgejo.db
     networks:
       - internal_net
       - public_net
@@ -13,6 +14,11 @@ services:
       - "3030:3000"
       - "2222:22"
     volumes:
+      - type: bind
+        source: /srv/forgejo-db
+        target: /var/lib/forgejo/db
+        bind:
+          create_host_path: true
       - type: bind
         source: /media/hd2/forgejo
         target: /mnt/hd/forgejo

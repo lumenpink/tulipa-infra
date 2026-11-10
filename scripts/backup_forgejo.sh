@@ -5,15 +5,25 @@
 
 set -euo pipefail
 
-FORGEJO_DIR="${FORGEJO_DIR:-/media/hd1/forgejo}"
-FORGEJO_DB="$FORGEJO_DIR/data/forgejo.db"
-FORGEJO_CONF="$FORGEJO_DIR/custom/conf/app.ini"
+if [ -n "${FORGEJO_DB:-}" ]; then
+    # FORGEJO_DB explicitamente configurado via ambiente
+    :
+elif [ -n "${FORGEJO_DIR:-}" ] && [ -f "$FORGEJO_DIR/data/forgejo.db" ]; then
+    FORGEJO_DB="$FORGEJO_DIR/data/forgejo.db"
+elif [ -f "/srv/forgejo-db/forgejo.db" ]; then
+    FORGEJO_DB="/srv/forgejo-db/forgejo.db"
+else
+    FORGEJO_DB="${FORGEJO_DIR:-/media/hd2/forgejo}/data/forgejo.db"
+fi
+
+FORGEJO_DIR="${FORGEJO_DIR:-/media/hd2/forgejo}"
+FORGEJO_CONF="${FORGEJO_CONF:-$FORGEJO_DIR/custom/conf/app.ini}"
 BACKUP_DEST_DIR="${BACKUP_DEST_DIR:-/home/lumen/.local/share/forgejo-backup}"
 RETENTION_DAYS="${RETENTION_DAYS:-7}"
 
 # 1. Validação de montagem do disco e existência da base
 if [ ! -f "$FORGEJO_DB" ]; then
-    echo "[ERRO] Banco de dados $FORGEJO_DB não encontrado. Verifique se o disco ou diretório de persistência ($FORGEJO_DIR) está acessível!" >&2
+    echo "[ERRO] Banco de dados $FORGEJO_DB não encontrado. Verifique se o SSD (/srv/forgejo-db) ou o HD2 ($FORGEJO_DIR) está acessível!" >&2
     exit 1
 fi
 
