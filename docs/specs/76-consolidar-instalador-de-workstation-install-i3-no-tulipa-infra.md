@@ -3,7 +3,7 @@
 - **Ticket:** [#76](https://gambi.2lp.in/lumen/baquara-infra/issues/76)
 - **Branch:** `feat/76-consolidar-instalador-de-workstation-install-i3-no-tulipa-infra`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -44,9 +44,9 @@ installers/client/
 
 ## 3. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste `tests/client/test_workstation_installer.sh` falha ao detectar ausência de `installers/client/install.sh`, `installers/client/env_detect.sh` ou da estrutura modular de 3 trilhas.
-- [ ] Fase 5 (Green Implement): Com a árvore consolidada, o script orquestrador e a sintaxe de todos os scripts bash/lua/python validados, o teste passa integralmente (`GREEN`).
-- [ ] Fase 6 (Refactor): Permissões `+x` e caminhos de importação são checados e unificados.
-- [ ] Fase 7 (Mutation): Mutante simulando ausência de módulo ou falha na detecção de runtime é imediatamente reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Validação de toda a suíte de clientes e infraestrutura.
-- [ ] Fase 9 (Finish): Remoção do catálogo do CCCP, arquivamento na forja e expurgo local de `/home/lumen/src/install_i3`.
+- [x] Fase 4 (Red Test): O teste `tests/client/test_workstation_installer.sh` falha ao detectar ausência de `installers/client/install.sh`, `installers/client/env_detect.sh` ou da estrutura modular de 3 trilhas.
+- [x] Fase 5 (Green Implement): Com a árvore consolidada, o script orquestrador e a sintaxe de todos os scripts bash/lua/python validados, o teste passa integralmente (`GREEN`).
+- [x] Fase 6 (Refactor): Permissões `+x` e caminhos de importação são checados e unificados.
+- [x] Fase 7 (Mutation): Mutante simulando ausência de módulo ou falha na detecção de runtime é imediatamente reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Validação de toda a suíte de clientes e infraestrutura.
+- [x] Fase 9 (Finish): Remoção do catálogo do CCCP, arquivamento na forja e expurgo local de `/home/lumen/src/install_i3`.

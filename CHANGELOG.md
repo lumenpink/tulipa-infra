@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (installers) consolidar suite workstation install-i3 no tulipa-infra (closes #76)
   - (scripts) auditar e incorporar utilitarios do repo scripts (closes #75)
   - (forgejo) mover banco sqlite para o ssd e manter repositorios no hd2 (closes #73)
   - (media) delegar autenticacao da stack arr para o authelia sso (closes #80)
