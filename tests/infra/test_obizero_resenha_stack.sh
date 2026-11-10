@@ -32,8 +32,18 @@ else
     fi
 
     # 3. Validar porta e rede public_net
-    if ! grep -q "3030:3030" "$RESENHA_COMPOSE"; then
-        echo "FALHA: Mapeamento de porta 3030:3030 ausente no compose."
+    if ! grep -q "3035:3035" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Mapeamento de porta 3035:3035 ausente no compose."
+        FAILED=1
+    fi
+
+    if grep -q "3030:3030" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Mapeamento de porta conflitante 3030:3030 ainda presente no compose."
+        FAILED=1
+    fi
+
+    if ! grep -q "RESENHA_PORT=3035" "$RESENHA_COMPOSE"; then
+        echo "FALHA: RESENHA_PORT=3035 ausente no compose."
         FAILED=1
     fi
 
@@ -43,8 +53,8 @@ else
     fi
 
     # 4. Validar healthcheck
-    if ! grep -q "healthz" "$RESENHA_COMPOSE"; then
-        echo "FALHA: Healthcheck na rota /healthz ausente no compose."
+    if ! grep -q "localhost:3035/healthz" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Healthcheck na porta 3035 (/healthz) ausente no compose."
         FAILED=1
     fi
 
@@ -58,11 +68,11 @@ fi
 # 5. Validar integração bidirecional na stack do Fuxico (obitwo)
 FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yml"
 if [[ -f "$FUXICO_COMPOSE" ]]; then
-    if ! grep -q "RESENHA_API_URL" "$FUXICO_COMPOSE"; then
-        echo "FALHA: Variável RESENHA_API_URL ausente no compose do Fuxico."
+    if ! grep -q "RESENHA_API_URL.*:3035" "$FUXICO_COMPOSE"; then
+        echo "FALHA: RESENHA_API_URL na porta 3035 ausente no compose do Fuxico."
         FAILED=1
     else
-        echo "OK: Variável RESENHA_API_URL configurada no compose do Fuxico."
+        echo "OK: Variável RESENHA_API_URL na porta 3035 configurada no compose do Fuxico."
     fi
 fi
 
@@ -93,11 +103,16 @@ else
     echo "OK: Resenha restrito a VPN com 'import vpn_only'."
 fi
 
-if ! grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: reverse_proxy resenha:3030 ausente no Caddyfile."
+if ! grep -q "reverse_proxy resenha:3035" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: reverse_proxy resenha:3035 ausente no Caddyfile."
     FAILED=1
 else
-    echo "OK: reverse_proxy resenha:3030 declarado no Caddyfile."
+    echo "OK: reverse_proxy resenha:3035 declarado no Caddyfile."
+fi
+
+if grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: reverse_proxy resenha:3030 conflitante ainda presente no Caddyfile."
+    FAILED=1
 fi
 
 if [[ $FAILED -eq 1 ]]; then
