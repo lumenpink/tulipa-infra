@@ -31,8 +31,8 @@ if [[ ! -f "$MEDIA_COMPOSE" ]]; then
 else
     echo "OK: Arquivo compose.yml da stack de mídia encontrado."
 
-    # 2. Validar serviços e imagens do pipeline Arr
-    services=("radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "flaresolverr")
+    # 2. Validar serviços e imagens do pipeline Arr e Mídia
+    services=("radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "flaresolverr" "readarr" "audiobookshelf")
     for s in "${services[@]}"; do
         if ! grep -qE "^\s*${s}:" "$MEDIA_COMPOSE"; then
             echo "FALHA: Serviço '$s:' não declarado no compose."
@@ -73,8 +73,18 @@ else
         FAILED=1
     fi
 
+    if ! grep -q "lscr.io/linuxserver/readarr:develop" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Imagem 'lscr.io/linuxserver/readarr:develop' ausente no compose."
+        FAILED=1
+    fi
+
+    if ! grep -q "ghcr.io/advplyr/audiobookshelf:latest" "$MEDIA_COMPOSE"; then
+        echo "FALHA: Imagem 'ghcr.io/advplyr/audiobookshelf:latest' ausente no compose."
+        FAILED=1
+    fi
+
     # 3. Validar mapeamento de portas
-    ports=("7878:7878" "8989:8989" "6767:6767" "9696:9696" "5055:5055" "8191:8191")
+    ports=("7878:7878" "8989:8989" "6767:6767" "9696:9696" "5055:5055" "8191:8191" "8788:8787" "13378:80")
     for p in "${ports[@]}"; do
         if ! grep -q "$p" "$MEDIA_COMPOSE"; then
             echo "FALHA: Mapeamento de porta $p ausente no compose."
@@ -107,6 +117,22 @@ else
         echo "OK: Bind do Bazarr protegido contra desconexão de HD externo."
     fi
 
+    READARR_BIND_PROTECTED=$(awk '/readarr:/{flag=1} /^[a-z0-9_-]+:/{if (!/readarr:/) flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
+    if [[ "$READARR_BIND_PROTECTED" -lt 1 ]]; then
+        echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do Readarr."
+        FAILED=1
+    else
+        echo "OK: Bind do Readarr protegido contra desconexão de HD externo."
+    fi
+
+    AUDIOBOOKSHELF_BIND_PROTECTED=$(awk '/audiobookshelf:/{flag=1} /^[a-z0-9_-]+:/{if (!/audiobookshelf:/) flag=0} flag' "$MEDIA_COMPOSE" | grep -c "create_host_path: false" || true)
+    if [[ "$AUDIOBOOKSHELF_BIND_PROTECTED" -lt 1 ]]; then
+        echo "FALHA: Diretiva 'create_host_path: false' ausente no bind do Audiobookshelf."
+        FAILED=1
+    else
+        echo "OK: Bind do Audiobookshelf protegido contra desconexão de HD externo."
+    fi
+
     # 5. Validar rede media_net vinculada aos serviços
     for s in "${services[@]}"; do
         SERVICE_NET=$(awk "/^  ${s}:/{flag=1} /^  [a-z0-9_-]+:/{if (!/^  ${s}:/) flag=0} flag" "$MEDIA_COMPOSE" | grep -c "media_net" || true)
@@ -133,7 +159,7 @@ if [[ ! -f "$OBIZERO_CADDYFILE" ]]; then
     exit 1
 fi
 
-caddy_routes=("seerr" "radarr" "sonarr" "prowlarr" "bazarr")
+caddy_routes=("seerr" "radarr" "sonarr" "prowlarr" "bazarr" "readarr")
 for r in "${caddy_routes[@]}"; do
     if ! grep -qF "${r}.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
         echo "FALHA: Bloco ${r}.{\$DOMAIN:lohn.in} ausente no Caddyfile."
@@ -148,8 +174,25 @@ for r in "${caddy_routes[@]}"; do
     fi
 done
 
-# Validar authelia_auth para radarr, sonarr, prowlarr, bazarr
-auth_routes=("radarr" "sonarr" "prowlarr" "bazarr")
+# Validar rota do Audiobookshelf
+if ! grep -qF "audiobooks.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: Bloco audiobooks.{\$DOMAIN:lohn.in} ausente no Caddyfile."
+    FAILED=1
+else
+    if ! awk "/audiobooks\.{\\\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}" "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
+        echo "FALHA: Rota audiobooks deve conter 'import vpn_only'."
+        FAILED=1
+    else
+        echo "OK: Rota audiobooks protegida por VPN no Caddyfile."
+    fi
+    if ! awk "/audiobooks\.{\\\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}" "$OBIZERO_CADDYFILE" | grep -q "reverse_proxy audiobookshelf:80"; then
+        echo "FALHA: Rota audiobooks deve conter 'reverse_proxy audiobookshelf:80'."
+        FAILED=1
+    fi
+fi
+
+# Validar authelia_auth para radarr, sonarr, prowlarr, bazarr, readarr
+auth_routes=("radarr" "sonarr" "prowlarr" "bazarr" "readarr")
 for r in "${auth_routes[@]}"; do
     if ! awk "/${r}\.{\\\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}" "$OBIZERO_CADDYFILE" | grep -q "import authelia_auth"; then
         echo "FALHA: Rota do $r deve conter 'import authelia_auth'."
@@ -165,7 +208,15 @@ else
     echo "OK: Proxy reverso do bazarr validado para porta 6767."
 fi
 
-# 8. Validar card do Bazarr na Landing Page (Dashboard media.lohn.in)
+# Validar proxy reverso específico do readarr para a porta 8787
+if ! awk '/readarr\.{\$DOMAIN:lohn\.in}/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "reverse_proxy readarr:8787"; then
+    echo "FALHA: Bloco readarr.{\$DOMAIN:lohn.in} deve conter 'reverse_proxy readarr:8787'."
+    FAILED=1
+else
+    echo "OK: Proxy reverso do readarr validado para porta 8787."
+fi
+
+# 8. Validar cards na Landing Page (Dashboard media.lohn.in)
 if [[ ! -f "$DASHBOARD_INDEX" ]]; then
     echo "FALHA: Arquivo de dashboard $DASHBOARD_INDEX não encontrado."
     FAILED=1
@@ -178,6 +229,26 @@ else
         FAILED=1
     else
         echo "OK: Card do Bazarr presente e configurado no dashboard $DASHBOARD_INDEX."
+    fi
+
+    if ! grep -q "readarr.lohn.in" "$DASHBOARD_INDEX"; then
+        echo "FALHA: Referência a readarr.lohn.in ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    elif ! grep -q 'data-sub="readarr"' "$DASHBOARD_INDEX"; then
+        echo "FALHA: Tag data-sub=\"readarr\" ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    else
+        echo "OK: Card do Readarr presente e configurado no dashboard $DASHBOARD_INDEX."
+    fi
+
+    if ! grep -q "audiobooks.lohn.in" "$DASHBOARD_INDEX"; then
+        echo "FALHA: Referência a audiobooks.lohn.in ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    elif ! grep -q 'data-sub="audiobooks"' "$DASHBOARD_INDEX"; then
+        echo "FALHA: Tag data-sub=\"audiobooks\" ausente no dashboard $DASHBOARD_INDEX."
+        FAILED=1
+    else
+        echo "OK: Card do Audiobookshelf presente e configurado no dashboard $DASHBOARD_INDEX."
     fi
 fi
 
