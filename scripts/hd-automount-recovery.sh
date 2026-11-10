@@ -116,6 +116,10 @@ clean_runner_tasks() {
     if command -v docker >/dev/null 2>&1 && systemctl is-active --quiet docker; then
         logger -t "$LOG_TAG" "Purgando containers orfaos do Forgejo Runner..."
         docker ps -q --filter "name=FORGEJO-ACTIONS-TASK-" 2>/dev/null | xargs -r docker rm -f 2>/dev/null || true
+        logger -t "$LOG_TAG" "Purgando redes bridge orfas do Forgejo Runner..."
+        docker network ls --format '{{.Name}}' 2>/dev/null | grep '^WORKFLOW-' | xargs -r docker network rm 2>/dev/null || true
+        logger -t "$LOG_TAG" "Purgando volumes temporarios orfaos de tarefas do Runner..."
+        docker volume ls --format '{{.Name}}' 2>/dev/null | grep -E '^[0-9a-f]{32}-env$' | xargs -r docker volume rm 2>/dev/null || true
     fi
 }
 
@@ -195,16 +199,39 @@ recover_forgejo_jobs() {
         return 0
     fi
 
-    # Identificar runs ativos ou bloqueados na base do Forgejo
+    # Identificar runs ativos ou bloqueados na base do Forgejo (SSD EXT4 primario, HD2 fallback)
+    local db_path="/var/lib/forgejo/db/forgejo.db"
+    if ! docker exec forgejo test -f "$db_path" 2>/dev/null; then
+        db_path="/mnt/hd/forgejo/data/forgejo.db"
+    fi
+
     local stuck_runs
-    stuck_runs=$(docker exec forgejo sqlite3 /mnt/hd/forgejo/data/forgejo.db "SELECT rep.lower_name, r.id FROM action_run r JOIN repository rep ON r.repo_id = rep.id WHERE r.status IN (6, 7);" 2>/dev/null || true)
+    stuck_runs=$(docker exec forgejo sqlite3 "$db_path" "SELECT rep.lower_name, r.id FROM action_run r JOIN repository rep ON r.repo_id = rep.id WHERE r.status IN (2, 6, 7);" 2>/dev/null || true)
 
     if [ -n "$stuck_runs" ]; then
         echo "$stuck_runs" | while IFS='|' read -r repo_name run_id; do
             [ -z "$repo_name" ] || [ -z "$run_id" ] && continue
             logger -t "$LOG_TAG" "Destravando e reiniciando run $run_id no repositorio $repo_name..."
             curl -s -X POST -H "Authorization: token $token" "$api_url/repos/lumen/$repo_name/actions/runs/$run_id/cancel" >/dev/null 2>&1 || true
-            sleep 1
+
+            # Espera ativa / polling defensivo com teto de 15s antes de disparar o rerun
+            local cancel_done=0
+            for _ in {1..15}; do
+                local current_status
+                current_status=$(docker exec forgejo sqlite3 "$db_path" "SELECT status FROM action_run WHERE id = $run_id;" 2>/dev/null || echo "")
+                if [ -n "$current_status" ] && [ "$current_status" -ne 6 ] && [ "$current_status" -ne 7 ]; then
+                    cancel_done=1
+                    break
+                fi
+                sleep 1
+            done
+
+            if [ "$cancel_done" -eq 1 ]; then
+                logger -t "$LOG_TAG" "Cancelamento do run $run_id confirmado. Disparando rerun..."
+            else
+                logger -t "$LOG_TAG" "Timeout de 15s aguardando cancelamento do run $run_id. Forcando rerun preventivo..."
+            fi
+
             curl -s -X POST -H "Authorization: token $token" "$api_url/repos/lumen/$repo_name/actions/runs/$run_id/rerun" >/dev/null 2>&1 || true
             logger -t "$LOG_TAG" "Rerun acionado com sucesso para run $run_id em $repo_name."
         done
