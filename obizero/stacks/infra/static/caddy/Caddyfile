@@ -228,7 +228,7 @@ lauda.{$DOMAIN:lohn.in} {
 # Destilador Editorial & Extrator Tipográfico na Borda (Resenha - restrito à VPN)
 resenha.{$DOMAIN:lohn.in} {
 	import vpn_only
-	reverse_proxy resenha:3030
+	reverse_proxy resenha:3035
 }
 
 # Crates.io Pull-Through Cache (Offline-first sparse registry proxy)
