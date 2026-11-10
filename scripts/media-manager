@@ -139,9 +139,9 @@ cmd_status() {
         log_err "Arquivo compose não encontrado em $MEDIA_COMPOSE"
     fi
 
-    # Auditoria de Prontidão dos Serviços Arr e Mídia (incluindo bazarr)
+    # Auditoria de Prontidão dos Serviços Arr e Mídia (incluindo bazarr, readarr, audiobookshelf)
     echo -e "\n${BLUE}▶ Prontidão dos Serviços Arr e Central de Mídia:${NC}"
-    local media_services=("jellyfin" "qbittorrent" "radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr")
+    local media_services=("jellyfin" "qbittorrent" "radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "readarr" "audiobookshelf")
     for s in "${media_services[@]}"; do
         if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^${s}$"; then
             log_ok "Serviço ativo e operacional: $s"

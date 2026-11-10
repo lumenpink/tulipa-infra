@@ -122,6 +122,19 @@ mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in} {
 	reverse_proxy suwayomi:4567
 }
 
+# Gerenciamento de Livros e Audiolivros (Readarr)
+readarr.{$DOMAIN:lohn.in} {
+	import vpn_only
+	import authelia_auth
+	reverse_proxy readarr:8787
+}
+
+# Servidor e Streaming de Audiolivros e Podcasts (Audiobookshelf)
+audiobooks.{$DOMAIN:lohn.in}, audiobookshelf.{$DOMAIN:lohn.in} {
+	import vpn_only
+	reverse_proxy audiobookshelf:80
+}
+
 # Gerenciador de Arquivos (FileBrowser)
 files.{$DOMAIN:lohn.in} {
 	import vpn_only
