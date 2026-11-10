@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (forgejo) mover banco sqlite para o ssd e manter repositorios no hd2 (closes #73)
   - (media) delegar autenticacao da stack arr para o authelia sso (closes #80)
   - (media) adicionar readarr e audiobookshelf a stack de midia (closes #72)
   - (resenha) migrar porta para 3035 sanando conflito de bind com a forja (closes #77)

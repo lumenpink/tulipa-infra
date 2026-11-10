@@ -3,7 +3,7 @@
 - **Ticket:** [#73](https://gambi.2lp.in/lumen/baquara-infra/issues/73)
 - **Branch:** `feat/73-mover-banco-sqlite-para-o-ssd-e-manter-repositorios-no-hd2`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -67,8 +67,8 @@ Para imunizar a forja e conferir alta performance transacional sem saturar o arm
 
 ## 3. Critérios de Aceite e Verificação DD-TDD
 
-- [ ] Fase 4 (Red Test): O teste `tests/infra/test_forgejo_db_ssd_migration.sh` falha ao detectar que o compose do Forgejo não possui o bind mount `/srv/forgejo-db`, que a variável `FORGEJO__database__PATH` está ausente ou que o script de backup não prioriza o SSD.
-- [ ] Fase 5 (Green Implement): Com as alterações no `compose.yml` e em `scripts/backup_forgejo.sh`, a suíte passa com 100% GREEN.
-- [ ] Fase 6 (Refactor): Os caminhos e permissões são validados sem quebra de retrocompatibilidade para execuções herméticas.
-- [ ] Fase 7 (Mutation): Mutante removendo a variável `FORGEJO__database__PATH` ou o mount do SSD é imediatamente detectado e reprovado pelo teste.
-- [ ] Fase 8 (Quality Gate): Validação com `docker compose config` e suíte de testes de backup e stack Forgejo.
+- [x] Fase 4 (Red Test): O teste `tests/infra/test_forgejo_db_ssd_migration.sh` falha ao detectar que o compose do Forgejo não possui o bind mount `/srv/forgejo-db`, que a variável `FORGEJO__database__PATH` está ausente ou que o script de backup não prioriza o SSD.
+- [x] Fase 5 (Green Implement): Com as alterações no `compose.yml` e em `scripts/backup_forgejo.sh`, a suíte passa com 100% GREEN.
+- [x] Fase 6 (Refactor): Os caminhos e permissões são validados sem quebra de retrocompatibilidade para execuções herméticas.
+- [x] Fase 7 (Mutation): Mutante removendo a variável `FORGEJO__database__PATH` ou o mount do SSD é imediatamente detectado e reprovado pelo teste.
+- [x] Fase 8 (Quality Gate): Validação com `docker compose config` e suíte de testes de backup e stack Forgejo.
