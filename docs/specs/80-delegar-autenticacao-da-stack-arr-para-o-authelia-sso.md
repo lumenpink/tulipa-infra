@@ -1,7 +1,7 @@
 # Especificação Técnica: Delegação de Autenticação da Stack Arr para o Authelia SSO
 
 - **Ticket**: [#80](https://gambi.2lp.in/lumen/baquara-infra/issues/80)
-- **Status**: Em Implementação
+- **Status**: Concluído / Validado
 - **Data**: 2026-11-10
 - **Autoria**: Lumen Pink & Antigravity
 
