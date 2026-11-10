@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (resenha) migrar porta para 3035 sanando conflito de bind com a forja (closes #77)
   - (ci) alinhar testes de cache e runner com persistencia no hd2 (closes #69)
   - (mail) descartar bad headers no amavis para prevenir bounces de remetente vazio no smtp2go (closes #63)
   - (infra) prevencao de corrida no boot e travas de namespace no automount (closes #63)

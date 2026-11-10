@@ -3,7 +3,7 @@
 - **Ticket:** [#77](https://gambi.2lp.in/lumen/baquara-infra/issues/77)
 - **Branch:** `fix/77-alterar-porta-para-sanar-conflito-de-bind-com-a-forja`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Concluído / Validado (Fase 9: Finish)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -50,8 +50,8 @@ Esta especificação define a realocação canônica da porta da Resenha para a 
 
 ## 3. Critérios de Aceite (DD-TDD)
 
-- [ ] Fase 4 (Red Test): O teste `tests/infra/test_obizero_resenha_stack.sh` atualizado falha ao detectar que a stack ainda aponta para `3030`.
-- [ ] Fase 5 (Green Implement): As alterações em `resenha/compose.yml`, `caddy/Caddyfile` e `fuxico/compose.yml` fazem o teste passar com 100% de sucesso.
-- [ ] Fase 6 (Refactor): Nenhum resquício de `resenha:3030` permanece no repositório.
-- [ ] Fase 7 (Mutation): Mutante artificial de porta diferente de `3035` é imediatamente capturado pelo teste.
-- [ ] Fase 8 (Quality Gate): Verificação estrita sem erros de lint e validação via `bash -n`.
+- [x] Fase 4 (Red Test): O teste `tests/infra/test_obizero_resenha_stack.sh` atualizado falha ao detectar que a stack ainda aponta para `3030`.
+- [x] Fase 5 (Green Implement): As alterações em `resenha/compose.yml`, `caddy/Caddyfile` e `fuxico/compose.yml` fazem o teste passar com 100% de sucesso.
+- [x] Fase 6 (Refactor): Nenhum resquício de `resenha:3030` permanece no repositório.
+- [x] Fase 7 (Mutation): Mutante artificial de porta diferente de `3035` é imediatamente capturado pelo teste.
+- [x] Fase 8 (Quality Gate): Verificação estrita sem erros de lint e validação via `bash -n`.
