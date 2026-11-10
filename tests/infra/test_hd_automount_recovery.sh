@@ -97,6 +97,40 @@ if ! echo "$HD2_SECTION" | grep -q "recover_forgejo_jobs"; then
 fi
 echo "  [PASS] Desacoplamento entre HD1 (Mídia) e HD2 (Dev/CI/Forgejo) auditado com sucesso."
 
+echo "=== [TEST] 4.3 Validando purga de redes e volumes órfãos do Runner (#54) ==="
+CLEAN_RUNNER_SECTION=$(sed -n '/clean_runner_tasks()/,/^}/p' "$RECOVERY_SCRIPT")
+
+if ! echo "$CLEAN_RUNNER_SECTION" | grep -q "docker network.*WORKFLOW-"; then
+    echo "FALHA: clean_runner_tasks não purga redes bridge órfãs 'WORKFLOW-'." >&2
+    exit 1
+fi
+echo "  [PASS] Purga de redes virtuais órfãs 'WORKFLOW-' declarada em clean_runner_tasks."
+
+if ! echo "$CLEAN_RUNNER_SECTION" | grep -qE "docker volume.*[0-9a-f]{32}-env"; then
+    echo "FALHA: clean_runner_tasks não purga volumes temporários órfãos '*-env'." >&2
+    exit 1
+fi
+echo "  [PASS] Purga de volumes temporários órfãos '*-env' declarada em clean_runner_tasks."
+
+echo "=== [TEST] 4.4 Validando banco SQLite e mitigação de race condition em recover_forgejo_jobs (#54) ==="
+RECOVER_SECTION=$(sed -n '/recover_forgejo_jobs()/,/^}/p' "$RECOVERY_SCRIPT")
+
+if ! echo "$RECOVER_SECTION" | grep -q "/var/lib/forgejo/db/forgejo.db"; then
+    echo "FALHA: recover_forgejo_jobs não consulta SQLite no SSD (/var/lib/forgejo/db/forgejo.db)." >&2
+    exit 1
+fi
+echo "  [PASS] Banco SQLite consultado no caminho desacoplado do SSD (/var/lib/forgejo/db/forgejo.db)."
+
+if echo "$RECOVER_SECTION" | grep -qE "/cancel.*?sleep 1.*?/rerun"; then
+    echo "FALHA: Detectada condição de corrida (/cancel seguido de sleep 1 cego antes de /rerun)." >&2
+    exit 1
+fi
+if ! echo "$RECOVER_SECTION" | grep -qE "(status.*NOT IN|status.*=|cancelled|completed)"; then
+    echo "FALHA: recover_forgejo_jobs não possui verificação ativa de estado pós-cancelamento." >&2
+    exit 1
+fi
+echo "  [PASS] Sincronização robusta com verificação ativa de cancelamento antes de rerun."
+
 echo "=== [TEST] 5. Teste unitário hermético da função sanitize_sccache ==="
 MOCK_DIR=$(mktemp -d)
 trap 'rm -rf "$MOCK_DIR"' EXIT
