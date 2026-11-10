@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-### Bug Fixes
+### Features
+  - (media) delegar autenticacao da stack arr para o authelia sso (closes #80)
+  - (media) adicionar readarr e audiobookshelf a stack de midia (closes #72)
   - (resenha) migrar porta para 3035 sanando conflito de bind com a forja (closes #77)
   - (ci) alinhar testes de cache e runner com persistencia no hd2 (closes #69)
   - (mail) descartar bad headers no amavis para prevenir bounces de remetente vazio no smtp2go (closes #63)
