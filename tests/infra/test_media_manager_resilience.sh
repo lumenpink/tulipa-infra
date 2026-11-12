@@ -141,18 +141,18 @@ for s in "$MEDIA_MANAGER" "$HD_RECOVERY" "$WATCHDOG_SCRIPT"; do
 done
 echo "  [PASS] Nenhum chmod recursivo (-R) detectado nos scripts canônicos."
 
-echo "=== [TEST] 7. Validando units systemd versionadas e TimeoutSec=300 (Ticket #82) ==="
+echo "=== [TEST] 7. Validando units systemd versionadas e TimeoutSec=900 (Ticket #85) ==="
 for unit in "$HD_RECOVERY_SERVICE" "$HD_DISCONNECT_SERVICE"; do
     if [ ! -f "$unit" ]; then
         echo "FALHA: Unit systemd canônica $unit não encontrada no repositório." >&2
         exit 1
     fi
-    if ! grep -q "TimeoutSec=300" "$unit"; then
-        echo "FALHA: Unit $unit deve ter TimeoutSec=300 para suportar subida resiliente." >&2
+    if ! grep -q "TimeoutSec=900" "$unit"; then
+        echo "FALHA: Unit $unit deve ter TimeoutSec=900 para suportar subida resiliente." >&2
         exit 1
     fi
 done
-echo "  [PASS] Units systemd versionadas e configuradas com TimeoutSec=300."
+echo "  [PASS] Units systemd versionadas e configuradas com TimeoutSec=900."
 
 echo "=== [TEST] 8. Testes de Mutação (Fase 7 DD-TDD - Ticket #82) ==="
 TMP_MUTANT="$(mktemp)"
