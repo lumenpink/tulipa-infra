@@ -3,7 +3,7 @@
 - **Ticket:** [#85](https://gambi.2lp.in/lumen/tulipa-infra/issues/85)
 - **Branch:** `feat/85-expandir-timeout-do-hd-recovery-para-15-minutos`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec & Design)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
