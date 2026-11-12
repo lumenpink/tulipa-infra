@@ -50,14 +50,14 @@ if grep -q "/var/cache/forgejo-runner" "$RECOVERY_SCRIPT"; then
     exit 1
 fi
 
-echo "=== [TEST] 4.1 Validando política mandatória '--pull never' no hd-automount-recovery ==="
+echo "=== [TEST] 4.1 Validando política mandatória '--pull missing' no hd-automount-recovery ==="
 while IFS= read -r line; do
-    if ! echo "$line" | grep -q -- "--pull never"; then
-        echo "FALHA: Invocação de docker compose up sem '--pull never' encontrada: $line" >&2
+    if ! echo "$line" | grep -q -- "--pull missing"; then
+        echo "FALHA: Invocação de docker compose up sem '--pull missing' encontrada: $line" >&2
         exit 1
     fi
 done < <(grep "docker compose" "$RECOVERY_SCRIPT" | grep " up ")
-echo "  [PASS] Todos os 'docker compose up' executam estritamente com '--pull never'."
+echo "  [PASS] Todos os 'docker compose up' executam estritamente com '--pull missing'."
 
 echo "=== [TEST] 4.2 Validando desacoplamento de responsabilidades entre HD1 e HD2 (#65) ==="
 # Extrair blocos específicos de cada disco para análise isolada
