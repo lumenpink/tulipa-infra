@@ -3,7 +3,7 @@
 - **Ticket:** [#86](https://gambi.2lp.in/lumen/tulipa-infra/issues/86)
 - **Branch:** `fix/86-diferenciar-tela-bloqueada-de-tela-desligada-no-i3lock`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 9 (Concluído)
 - **Responsáveis:** Lumen Pink & Antigravity
 
 ---
