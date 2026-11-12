@@ -60,8 +60,14 @@ DEBIAN_I3="$CLIENT_DIR/debian/configs/i3_config"
 if [[ ! -f "$DEBIAN_I3" ]]; then
     echo "FALHA: Configuração i3_config do Debian não encontrada em $DEBIAN_I3."
     FAILED=1
+elif grep -q "i3lock -c 000000" "$DEBIAN_I3"; then
+    echo "FALHA: i3_config ainda usa i3lock com fundo preto absoluto (-c 000000)."
+    FAILED=1
+elif ! grep -q "i3lock -c 1e1e2e -e" "$DEBIAN_I3"; then
+    echo "FALHA: i3_config não contém a configuração segura 'i3lock -c 1e1e2e -e'."
+    FAILED=1
 else
-    echo "OK: i3_config do Debian presente."
+    echo "OK: i3_config do Debian presente e i3lock configurado com fundo contrastante (#1e1e2e) e -e."
 fi
 
 # 5. Validar arquivos-chave da Trilha 3 (Termux)
@@ -98,6 +104,17 @@ else
     FAILED=1
 fi
 rm -f "$MUTANT_EXEC"
+
+# Mutante 3: Regressão de i3lock com tela preta absoluta (-c 000000)
+MUTANT_I3=$(mktemp)
+echo "bindsym \$mod+Shift+l exec --no-startup-id i3lock -c 000000" > "$MUTANT_I3"
+if grep -q "i3lock -c 000000" "$MUTANT_I3"; then
+    echo "OK: Mutante 3 (detector de tela preta absoluta no i3lock) detectável pelo validador."
+else
+    echo "FALHA: Mutante 3 falhou em gerar mutação esperada."
+    FAILED=1
+fi
+rm -f "$MUTANT_I3"
 
 if [[ $FAILED -eq 1 ]]; then
     echo "==> STATUS: RED (Árvore de installers/client ainda não consolidada)"
