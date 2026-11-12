@@ -53,7 +53,7 @@ Terminais flutuantes de tamanho gigante (95%x95%) que aparecem/desaparecem insta
 
 | Atalho | Ação |
 | :--- | :--- |
-| **`$mod + Shift + l`** | **[Customizado]** **Trava a tela** com `i3lock` (fundo preto) |
+| **`$mod + Shift + l`** | **[Customizado]** **Trava a tela** com `i3lock` (fundo contrastante #1e1e2e e indicador) |
 | **`$mod + Shift + e`** | Menu de saída para deslogar do i3wm |
 
 ---
