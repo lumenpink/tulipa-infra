@@ -39,14 +39,40 @@ else
     INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
 fi
 
-if [ -f "$REPO_ROOT/obizero/stacks/filebrowser/compose.yml" ]; then
-    FILEBROWSER_COMPOSE="$REPO_ROOT/obizero/stacks/filebrowser/compose.yml"
-else
-    FILEBROWSER_COMPOSE="/home/lumen/stacks/filebrowser/compose.yml"
-fi
-
 WATCHDOG_SCRIPT="$SCRIPT_DIR/media-watchdog.sh"
 [ -f "$WATCHDOG_SCRIPT" ] || WATCHDOG_SCRIPT="/usr/local/bin/media-watchdog.sh"
+
+# Helper: Probe de integridade ativo em nivel de aplicacao (Layer 7 / HTTP) (Ref Ticket #82)
+probe_service_health() {
+    local service="$1"
+    local port="$2"
+    local path="${3:-/}"
+    local url="http://127.0.0.1:${port}${path}"
+
+    if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^${service}$"; then
+        if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q "^${service}$"; then
+            echo "OFF: Conteiner presente mas parado/inativo"
+            return 1
+        else
+            echo "OFF: Conteiner nao instanciado"
+            return 1
+        fi
+    fi
+
+    local code
+    code=$(curl -s -o /dev/null -w "%{http_code}" -m 3 "$url" 2>/dev/null || echo "000")
+
+    if [[ "$code" =~ ^(200|201|204|301|302|307|308)$ ]]; then
+        echo "ON (HTTP $code)"
+        return 0
+    elif [ "$code" = "000" ]; then
+        echo "OFF: Porta $port nao responde (conexao recusada ou timeout HTTP)"
+        return 1
+    else
+        echo "OFF: Servico respondeu com erro HTTP $code"
+        return 1
+    fi
+}
 
 # Cores para formatação
 GREEN='\033[1;32m'
@@ -139,16 +165,33 @@ cmd_status() {
         log_err "Arquivo compose não encontrado em $MEDIA_COMPOSE"
     fi
 
-    # Auditoria de Prontidão dos Serviços Arr e Mídia (incluindo bazarr, readarr, audiobookshelf)
-    echo -e "\n${BLUE}▶ Prontidão dos Serviços Arr e Central de Mídia:${NC}"
-    local media_services=("jellyfin" "qbittorrent" "radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "readarr" "audiobookshelf")
-    for s in "${media_services[@]}"; do
-        if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^${s}$"; then
-            log_ok "Serviço ativo e operacional: $s"
-        elif docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q "^${s}$"; then
-            log_warn "Serviço presente mas inativo: $s"
+    # Auditoria de Prontidão e Saúde Ativa dos Serviços Arr e Mídia (Ticket #82)
+    echo -e "\n${BLUE}▶ Prontidão e Saúde Ativa dos Serviços da Stack de Mídia (Layer 7 HTTP):${NC}"
+    local media_probes=(
+        "jellyfin:8096:/health"
+        "sonarr:8989:/ping"
+        "radarr:7878:/ping"
+        "prowlarr:9696:/ping"
+        "readarr:8788:/ping"
+        "bazarr:6767:/"
+        "jellyseerr:5055:/api/v1/status"
+        "audiobookshelf:13378:/healthcheck"
+        "qbittorrent:8181:/"
+        "komga:25600:/"
+        "suwayomi:4567:/"
+        "unmanic:8888:/"
+    )
+
+    local active_health_errors=0
+    for entry in "${media_probes[@]}"; do
+        local s_name s_port s_path
+        IFS=':' read -r s_name s_port s_path <<< "$entry"
+        local probe_result
+        if probe_result=$(probe_service_health "$s_name" "$s_port" "$s_path"); then
+            log_ok "Serviço ativo e operacional: $s_name ($probe_result)"
         else
-            log_warn "Serviço não instanciado: $s"
+            log_err "Serviço COM FALHA ou INATIVO: $s_name ($probe_result)"
+            active_health_errors=$((active_health_errors + 1))
         fi
     done
 
@@ -181,8 +224,8 @@ cmd_status() {
     echo -e "${CYAN}      AUDITORIA DE ANOMALIAS E CONTÊINERES PARADOS   ${NC}"
     echo -e "${CYAN}----------------------------------------------------${NC}"
 
-    local anomalies_found=0
-    local all_stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE" "$FILEBROWSER_COMPOSE")
+    local anomalies_found=$active_health_errors
+    local all_stacks=("$MEDIA_COMPOSE" "$FORGEJO_COMPOSE" "$RUNNER_COMPOSE" "$INFRA_COMPOSE")
 
     for cmp in "${all_stacks[@]}"; do
         [ ! -f "$cmp" ] && continue
@@ -224,11 +267,6 @@ cmd_stop() {
     if [ -f "$RUNNER_COMPOSE" ]; then
         log_info "Parando Forgejo Runner..."
         docker compose -f "$RUNNER_COMPOSE" stop || true
-    fi
-
-    if [ -f "$FILEBROWSER_COMPOSE" ]; then
-        log_info "Parando Filebrowser para liberar namespaces de montagem..."
-        docker compose -f "$FILEBROWSER_COMPOSE" stop || true
     fi
 
     if [ -f "$FORGEJO_COMPOSE" ]; then
@@ -357,8 +395,8 @@ cmd_restart() {
     # Subir stacks do HD2 (Forgejo, Caches, Runner)
     if [ "$hd2_ready" -eq 1 ]; then
         if [ -f "$FORGEJO_COMPOSE" ]; then
-            log_info "Subindo Forgejo no HD2 (com --pull never)..."
-            docker compose -f "$FORGEJO_COMPOSE" up -d --pull never || true
+            log_info "Subindo Forgejo no HD2 (com --pull missing)..."
+            docker compose -f "$FORGEJO_COMPOSE" up -d --pull missing || true
             log_info "Aguardando prontidão do Forgejo/registry..."
             for _ in {1..30}; do
                 if curl -s -f -o /dev/null http://localhost:3030/ 2>/dev/null || curl -s -f -o /dev/null https://gambi.2lp.in/ 2>/dev/null; then
@@ -369,26 +407,21 @@ cmd_restart() {
         fi
 
         if [ -f "$INFRA_COMPOSE" ]; then
-            log_info "Subindo caches de infraestrutura no HD2 (com --pull never)..."
-            docker compose -f "$INFRA_COMPOSE" up -d --pull never apt-cache crates-cache || true
+            log_info "Subindo caches de infraestrutura no HD2 (com --pull missing)..."
+            docker compose -f "$INFRA_COMPOSE" up -d --pull missing apt-cache crates-cache || true
         fi
 
         if [ -f "$RUNNER_COMPOSE" ]; then
-            log_info "Subindo Forgejo Runner no HD2 (com --pull never)..."
-            docker compose -f "$RUNNER_COMPOSE" up -d --pull never || true
+            log_info "Subindo Forgejo Runner no HD2 (com --pull missing)..."
+            docker compose -f "$RUNNER_COMPOSE" up -d --pull missing || true
         fi
     fi
 
-    # Subir stacks do HD1 (Media, Filebrowser)
+    # Subir stacks do HD1 (Media)
     if [ "$hd1_ready" -eq 1 ]; then
         if [ -f "$MEDIA_COMPOSE" ]; then
-            log_info "Subindo / Reiniciando stack de mídia no HD1 (com --pull never)..."
-            docker compose -f "$MEDIA_COMPOSE" up -d --pull never --remove-orphans || true
-        fi
-
-        if [ -f "$FILEBROWSER_COMPOSE" ]; then
-            log_info "Subindo Filebrowser no HD1 (com --pull never)..."
-            docker compose -f "$FILEBROWSER_COMPOSE" up -d --pull never || true
+            log_info "Subindo / Reiniciando stack de mídia no HD1 (com --pull missing)..."
+            docker compose -f "$MEDIA_COMPOSE" up -d --pull missing --remove-orphans || true
         fi
     fi
 

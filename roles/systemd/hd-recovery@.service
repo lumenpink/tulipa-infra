@@ -1,0 +1,13 @@
+[Unit]
+Description=USB HD Hotplug Mount and Stack Recovery for %I
+After=local-fs.target docker.service
+Conflicts=hd-disconnect@%i.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hd-automount-recovery.sh connect %I
+TimeoutSec=300
+
+[Install]
+WantedBy=multi-user.target

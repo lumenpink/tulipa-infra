@@ -1,0 +1,9 @@
+[Unit]
+Description=USB HD Disconnection and Dependent Stack Stop for %I
+After=docker.service
+Conflicts=hd-recovery@%i.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hd-automount-recovery.sh disconnect %I
+TimeoutSec=300
