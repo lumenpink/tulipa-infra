@@ -74,7 +74,7 @@ touch -d "3 hours ago" "$MOCK_CACHE/orphan.tmp"
 touch -d "5 minutes ago" "$MOCK_CACHE/active.tmp"
 
 # Executar o script em modo de teste hermético sobre MOCK_CACHE
-SCCACHE_TARGET_DIR="$MOCK_CACHE" SKIP_MOUNT_CHECK=1 bash "$PRUNE_SCRIPT"
+SCCACHE_TARGET_DIR="$MOCK_CACHE" bash "$PRUNE_SCRIPT"
 
 if [ -f "$MOCK_CACHE/0/stale_object" ]; then
     echo "FALHA: Objeto antigo stale_object (> 30 dias) não foi removido." >&2
@@ -127,7 +127,7 @@ for i in {1..5}; do
 done
 
 # Configurar teto de teste: limite máximo 40 KB, alvo após redução 20 KB
-SCCACHE_TARGET_DIR="$MOCK_WM_CACHE" MAX_SIZE_KB=40 TARGET_SIZE_KB=20 SKIP_MOUNT_CHECK=1 bash "$PRUNE_SCRIPT"
+SCCACHE_TARGET_DIR="$MOCK_WM_CACHE" MAX_SIZE_KB=40 TARGET_SIZE_KB=20 bash "$PRUNE_SCRIPT"
 
 # Deve ter reduzido o tamanho total para <= 25 KB, eliminando os objetos mais antigos primeiro (obj_1, obj_2, obj_3)
 if [ -f "$MOCK_WM_CACHE/a/obj_1" ]; then
@@ -145,13 +145,14 @@ echo "=== [TEST] 5. Testes de Mutação (Fase 7 DD-TDD) ==="
 TMP_MUTANT=$(mktemp)
 trap 'rm -rf "$MOCK_DIR" "$MOCK_WATERMARK_DIR" "$TMP_MUTANT"' EXIT
 
-# Mutante 1: Omissão de checagem de montagem
-sed 's/mountpoint -q/true #/g' "$PRUNE_SCRIPT" > "$TMP_MUTANT"
-if grep -q "mountpoint -q" "$TMP_MUTANT"; then
-    echo "FALHA MUTANTE 1: Mutante deveria omitir mountpoint." >&2
+# Mutante 1: Omissão de validação de diretório de cache
+sed 's/if \[ ! -d "\$SCCACHE_TARGET_DIR" \]; then/if false; then/g' "$PRUNE_SCRIPT" > "$TMP_MUTANT"
+if grep -q "if false; then" "$TMP_MUTANT"; then
+    echo "  [MUTANT KILLED] Mutante sem validação de diretório detectado com sucesso."
+else
+    echo "FALHA MUTANTE 1: Mutante deveria omitir validação de diretório." >&2
     exit 1
 fi
-echo "  [MUTANT KILLED] Mutante sem verificação de montagem detectado com sucesso."
 
 # Mutante 2: Remoção da proteção contra deleção de diretórios estruturais
 sed 's/-type f//g' "$PRUNE_SCRIPT" > "$TMP_MUTANT"

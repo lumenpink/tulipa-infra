@@ -78,7 +78,7 @@ if echo "$HD1_SECTION" | grep -q "recover_forgejo_jobs"; then
     exit 1
 fi
 
-# 2. HD2 DEVE gerenciar Forgejo, Runner, Infra Caches, sanitize_sccache e recover_forgejo_jobs
+# 2. HD2 DEVE gerenciar Forgejo, Runner, Infra Caches e recover_forgejo_jobs (sem tocar no sccache do SSD)
 if ! echo "$HD2_SECTION" | grep -q "FORGEJO_COMPOSE"; then
     echo "FALHA: HD2 não referencia FORGEJO_COMPOSE no ciclo de recuperação." >&2
     exit 1
@@ -87,8 +87,8 @@ if ! echo "$HD2_SECTION" | grep -q "RUNNER_COMPOSE"; then
     echo "FALHA: HD2 não referencia RUNNER_COMPOSE no ciclo de recuperação." >&2
     exit 1
 fi
-if ! echo "$HD2_SECTION" | grep -q "sanitize_sccache"; then
-    echo "FALHA: HD2 não executa sanitize_sccache." >&2
+if echo "$HD2_SECTION" | grep -q "sanitize_sccache"; then
+    echo "FALHA: HD2 não deve mais acoplar sanitize_sccache (migrado 100% para o SSD no Ticket #83)." >&2
     exit 1
 fi
 if ! echo "$HD2_SECTION" | grep -q "recover_forgejo_jobs"; then

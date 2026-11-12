@@ -463,9 +463,6 @@ elif [ "$TARGET_UUID" = "644808284807F796" ]; then
         logger -t "$LOG_TAG" "$MOUNT_POINT mounted successfully."
     fi
 
-    # Sanitizar integridade do sccache no HD2
-    sanitize_sccache "$MOUNT_POINT/forgejo-cache/sccache"
-
     # Validacao defensiva do ponto de montagem
     if ! mountpoint -q "$MOUNT_POINT" || ! timeout 2 ls "$MOUNT_POINT" >/dev/null 2>&1; then
         logger -t "$LOG_TAG" "Erro defensivo: $MOUNT_POINT nao esta mais acessivel. Abortando subida de containers."

@@ -39,6 +39,7 @@ container:
     -v /usr/bin/docker:/usr/bin/docker:ro
     -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
     -e SCCACHE_DIR=/root/.cache/sccache
+    -e SCCACHE_SERVER_UDS=/root/.cache/sccache/sccache.sock
     -e SCCACHE_CACHE_SIZE=20G
     -e RUSTC_WRAPPER=/usr/local/bin/sccache
     -e http_proxy=http://172.17.0.1:3142

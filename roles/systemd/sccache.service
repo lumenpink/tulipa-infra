@@ -1,0 +1,21 @@
+[Unit]
+Description=Sccache Compiler Cache Daemon (Unix Domain Socket)
+Documentation=https://github.com/mozilla/sccache
+After=network.target
+
+[Service]
+Type=forking
+User=lumen
+Group=lumen
+Environment="SCCACHE_DIR=/var/cache/sccache"
+Environment="SCCACHE_CACHE_SIZE=20G"
+Environment="SCCACHE_SERVER_UDS=/var/cache/sccache/sccache.sock"
+ExecStart=/usr/local/bin/sccache --start-server
+ExecStartPost=/bin/chmod 777 /var/cache/sccache/sccache.sock
+ExecStop=/usr/local/bin/sccache --stop-server
+Restart=on-failure
+RestartSec=3s
+TimeoutSec=15
+
+[Install]
+WantedBy=multi-user.target

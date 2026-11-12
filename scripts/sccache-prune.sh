@@ -6,8 +6,7 @@
 set -euo pipefail
 
 LOG_TAG="sccache-prune"
-HD2_MOUNT="${HD2_MOUNT:-/media/hd2}"
-SCCACHE_TARGET_DIR="${SCCACHE_TARGET_DIR:-$HD2_MOUNT/forgejo-cache/sccache}"
+SCCACHE_TARGET_DIR="${SCCACHE_TARGET_DIR:-/var/cache/sccache}"
 
 # Janela de retenção por inatividade (dias)
 RETENTION_DAYS="${RETENTION_DAYS:-30}"
@@ -15,13 +14,11 @@ RETENTION_DAYS="${RETENTION_DAYS:-30}"
 # Janela máxima de tolerância para travas e temporários órfãos (minutos)
 LOCK_TMP_MAX_MINUTES="${LOCK_TMP_MAX_MINUTES:-120}"
 
-# Teto preventivo: 85 GB em KB (85 * 1024 * 1024 = 89128960)
-MAX_SIZE_KB="${MAX_SIZE_KB:-89128960}"
+# Teto preventivo: 18 GB em KB (18 * 1024 * 1024 = 18874368)
+MAX_SIZE_KB="${MAX_SIZE_KB:-18874368}"
 
-# Patamar de estabilização pós-purga: 70 GB em KB (70 * 1024 * 1024 = 73400320)
-TARGET_SIZE_KB="${TARGET_SIZE_KB:-73400320}"
-
-SKIP_MOUNT_CHECK="${SKIP_MOUNT_CHECK:-0}"
+# Patamar de estabilização pós-purga: 15 GB em KB (15 * 1024 * 1024 = 15728640)
+TARGET_SIZE_KB="${TARGET_SIZE_KB:-15728640}"
 
 log_msg() {
     local level="$1"
@@ -32,14 +29,7 @@ log_msg() {
     echo "[$level] $msg"
 }
 
-# 1. Validação de Montagem do Disco
-if [ "$SKIP_MOUNT_CHECK" -ne 1 ]; then
-    if ! mountpoint -q "$HD2_MOUNT" 2>/dev/null; then
-        log_msg "AVISO" "Ponto de montagem $HD2_MOUNT inativo ou inacessível. Abortando ciclo."
-        exit 0
-    fi
-fi
-
+# 1. Validação do Diretório de Cache
 if [ ! -d "$SCCACHE_TARGET_DIR" ]; then
     log_msg "AVISO" "Diretório de cache $SCCACHE_TARGET_DIR não encontrado. Nada a processar."
     exit 0
