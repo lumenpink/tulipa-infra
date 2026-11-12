@@ -70,3 +70,11 @@ Para a Natasha, manter essa ambiguidade geraria falso diagnóstico de pane de ha
 | Configuração segura do i3lock | `installers/client/debian/configs/i3_config` | `tests/client/test_workstation_installer.sh` |
 | Documentação de atalhos | `installers/client/common/docs/cheat_sheets/i3wm.md` | Inspeção visual |
 | Mutação e integridade | `tests/client/test_workstation_installer.sh` | Mutante de regressão sintética |
+
+---
+
+## 5. Laudo de Resolução (Fase 9)
+
+- **[Summary]:** Diferenciação visual imediata entre sessão bloqueada e display desligado/travado.
+- **[Solution]:** Substituição de `i3lock -c 000000` por `i3lock -c 1e1e2e -e`, mantendo coerência com a paleta do host e prevenindo falso diagnóstico de falha de vídeo da GPU Intel.
+- **[Validation]:** Testes herméticos em `tests/client/test_workstation_installer.sh` executados com sucesso (status GREEN e 3 mutantes eliminados). Sincronização aplicada no host ativo e i3 recarregado sem interrupção.
