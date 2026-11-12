@@ -6,4 +6,4 @@ Conflicts=hd-recovery@%i.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/hd-automount-recovery.sh disconnect %I
-TimeoutSec=300
+TimeoutSec=900

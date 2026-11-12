@@ -7,7 +7,7 @@ StartLimitIntervalSec=0
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/hd-automount-recovery.sh connect %I
-TimeoutSec=300
+TimeoutSec=900
 
 [Install]
 WantedBy=multi-user.target
