@@ -3,7 +3,7 @@
 - **Ticket:** [#81](https://gambi.2lp.in/lumen/tulipa-infra/issues/81)
 - **Branch:** `perf/81-limitar-cpu-io-e-swap-do-forgejo-runner-em-obizero`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Especificação)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
