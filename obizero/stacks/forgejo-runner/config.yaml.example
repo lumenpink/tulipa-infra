@@ -29,7 +29,7 @@ container:
   network: ''
   enable_ipv6: false
   privileged: false
-  options: --cpus=2.0 --memory=3.5g --memory-swap=3.5g -v /home/lumen/.config/.wrangler/config/default.toml:/root/.config/.wrangler/config/default.toml:rw
+  options: --cpus=2.0 --memory=6.5g --memory-swap=6.5g --blkio-weight=100 -v /home/lumen/.config/.wrangler/config/default.toml:/root/.config/.wrangler/config/default.toml:rw
     -v /home/lumen/.android:/root/.android:ro
     -v /home/lumen/.ssh/id_ed25519:/root/.ssh/id_obitwo:ro
     -v /home/lumen/stacks/resenha:/home/lumen/stacks/resenha:rw
@@ -38,6 +38,7 @@ container:
     -v /var/cache/sccache:/root/.cache/sccache:rw
     -v /usr/bin/docker:/usr/bin/docker:ro
     -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
+    -e CARGO_BUILD_JOBS=2
     -e SCCACHE_DIR=/root/.cache/sccache
     -e SCCACHE_SERVER_UDS=/root/.cache/sccache/sccache.sock
     -e SCCACHE_CACHE_SIZE=20G
