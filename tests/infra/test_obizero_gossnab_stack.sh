@@ -45,7 +45,7 @@ else
 fi
 
 # 5. Validar rota reversa no Caddyfile do Obizero
-if ! grep -qE "gossnab\.\{\$DOMAIN:lohn\.in\}" "$OBIZERO_CADDYFILE"; then
+if ! grep -qE 'gossnab\.\{\$DOMAIN:lohn\.in\}' "$OBIZERO_CADDYFILE"; then
     echo "FALHA: Bloco 'gossnab.{\$DOMAIN:lohn.in}' ausente no Caddyfile."
     FAILED=1
 fi
