@@ -71,3 +71,10 @@ O ecossistema GOST e o Maestro CCCP consomem dinamicamente o catálogo e a estei
    - Valida que o compose declara `public_net`, imagem `gambi.2lp.in/lumen/gossnab:latest`, porta interna 8080 e healthcheck `/healthz`.
 3. `test_caddyfile_contains_gossnab_route`:
    - Valida que `obizero/stacks/infra/static/caddy/Caddyfile` contém o bloco `gossnab.{$DOMAIN:lohn.in}` com proxy para `gossnabd:8080`.
+
+---
+
+## 5. Resultados do Quality Gate (Fase 8)
+- `tests/infra/test_obizero_gossnab_stack.sh`: Aprovado (todos os critérios e mutações validados).
+- `docker compose config`: Aprovado (sintaxe, redes e volumes em conformidade).
+
