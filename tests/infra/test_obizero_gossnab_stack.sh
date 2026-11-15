@@ -42,6 +42,18 @@ else
         echo "FALHA: Healthcheck /healthz ausente no compose."
         FAILED=1
     fi
+
+    # 4.1 Mutante: Validar persistência de dados
+    if ! grep -q "/app/data" "$GOSSNAB_COMPOSE"; then
+        echo "FALHA: Mutante detectado - volume /app/data ausente."
+        FAILED=1
+    fi
+
+    # 4.2 Mutante: Assegurar que porta 8080 não é exposta diretamente no host (evita colisão com mocambo)
+    if grep -qE "^\s*-\s*\"8080:8080\"" "$GOSSNAB_COMPOSE"; then
+        echo "FALHA: Mutante detectado - porta 8080 não deve ser exposta no host; roteamento exclusivo via public_net e Caddy."
+        FAILED=1
+    fi
 fi
 
 # 5. Validar rota reversa no Caddyfile do Obizero
