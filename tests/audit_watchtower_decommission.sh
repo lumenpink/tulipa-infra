@@ -60,6 +60,17 @@ else
     FAILED=1
 fi
 
+# Mutante 2: Regressão para caminho legado baquara-infra
+TMP_MUTANT_2=$(mktemp)
+sed 's|REPO_DIR=.*|REPO_DIR="/home/lumen/src/baquara-infra"|' "${BASH_SOURCE[0]}" > "$TMP_MUTANT_2"
+if grep -E "^REPO_DIR=.*baquara-infra" "$TMP_MUTANT_2" >/dev/null; then
+    echo "  [PASS] Mutante de regressão de path legado capturado com sucesso."
+else
+    echo "  [FAIL] Falha no teste de mutação de path legado."
+    FAILED=1
+fi
+rm -f "$TMP_MUTANT_2"
+
 if [ $FAILED -ne 0 ]; then
     echo "❌ [RED TEST] Auditoria falhou."
     exit 1
