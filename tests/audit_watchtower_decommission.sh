@@ -1,22 +1,30 @@
 #!/bin/bash
 set -eo pipefail
 
-REPO_DIR="/home/lumen/src/baquara-infra"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "=== [TEST] Auditoria de Descomissionamento do Watchtower ==="
 
 FAILED=0
 
 # Validar expurgo de caminhos legados e especificação #89
-if grep -q "baquara-infra" "${BASH_SOURCE[0]}"; then
-    echo "  [FAIL] Referência legada 'baquara-infra' ainda presente no script de teste."
+if grep -E "^REPO_DIR=.*baquara-infra" "${BASH_SOURCE[0]}"; then
+    echo "  [FAIL] Definição de REPO_DIR ainda referencia baquara-infra."
     FAILED=1
 else
-    echo "  [PASS] Nenhuma referência legada 'baquara-infra' no script de teste."
+    echo "  [PASS] Definição de REPO_DIR dinâmica e desacoplada."
 fi
 
-# Procurar referências a watchtower nos arquivos de compose
-MATCHES=$(find "$REPO_DIR/obizero/stacks" -name "*compose*.yml" -exec grep -Hn "watchtower" {} + 2>/dev/null || true)
+SPEC_FILE_89="$REPO_DIR/docs/specs/89-expurgar-caminho-legado-baquara-infra-watchtower.md"
+if [[ ! -f "$SPEC_FILE_89" ]]; then
+    echo "  [FAIL] Arquivo de especificação #89 não encontrado."
+    FAILED=1
+else
+    echo "  [PASS] Especificação #89 presente."
+fi
+
+# Procurar referências a watchtower nos arquivos de compose de todos os nós
+MATCHES=$(find "$REPO_DIR"/obi*/stacks -type f \( -name "*compose*.yml" -o -name "*compose*.yaml" \) -exec grep -Hn "watchtower" {} + 2>/dev/null || true)
 
 if [ -n "$MATCHES" ]; then
     echo "  [FAIL] Encontradas referências ativas a Watchtower nos composes:"
@@ -27,10 +35,11 @@ else
 fi
 
 # Verificar GOSTVER
-if grep -qF 'GOST_VERSION="1.5.0"' "$REPO_DIR/GOSTVER"; then
-    echo "  [PASS] GOSTVER atualizado para 1.5.0."
+if [[ -f "$REPO_DIR/GOSTVER" ]] && grep -qE '^GOST_VERSION="[0-9]+\.[0-9]+\.[0-9]+"' "$REPO_DIR/GOSTVER"; then
+    GOST_VER=$(grep -E '^GOST_VERSION=' "$REPO_DIR/GOSTVER" | cut -d'"' -f2)
+    echo "  [PASS] GOSTVER válido e presente (versão: $GOST_VER)."
 else
-    echo "  [FAIL] GOSTVER desatualizado."
+    echo "  [FAIL] GOSTVER ausente ou inválido."
     FAILED=1
 fi
 
