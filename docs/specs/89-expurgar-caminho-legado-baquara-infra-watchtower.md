@@ -3,7 +3,7 @@
 - **Ticket:** [#89](https://gambi.2lp.in/lumen/tulipa-infra/issues/89)
 - **Branch:** `fix/89-expurgar-caminho-legado-baquara-infra-e-alinhar-gostver-em-teste-do-watchtower`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 8 (Quality Gate)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -58,3 +58,9 @@ Para resguardar a integridade da auditoria e garantir total hermeticidade e port
 | Desacoplamento de `REPO_DIR` | `tests/audit_watchtower_decommission.sh` | Ausência da string `baquara-infra` no script |
 | Varredura multissítio (`obi*/stacks`) | `tests/audit_watchtower_decommission.sh` | Validação de manifestos `.yml` e `.yaml` em todos os nós |
 | Detecção de mutantes (Fase 7) | `tests/audit_watchtower_decommission.sh` | Mutante injetando label Watchtower e mutante de regressão de path detectáveis |
+
+---
+
+## 4. Resultados do Quality Gate (Fase 8)
+- `tests/audit_watchtower_decommission.sh`: Aprovado (todos os critérios de auditoria e mutantes eliminados com sucesso).
+- `bash -n tests/audit_watchtower_decommission.sh`: Sintaxe bash validada com sucesso.
