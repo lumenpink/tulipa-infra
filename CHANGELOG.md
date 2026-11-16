@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (tests) expurgar caminho legado baquara-infra e alinhar gostver em teste do watchtower (closes #89)
   - (ci) adicionar retentativas com backoff no download de workflows em teste de auditoria (closes #88)
   - (infra) purgar redes e volumes do runner e sanar race condition (closes #54)
   - (runner) migrar sccache para ssd ext4 com teto de 20g (closes #70)

@@ -3,7 +3,7 @@
 - **Ticket:** [#89](https://gambi.2lp.in/lumen/tulipa-infra/issues/89)
 - **Branch:** `fix/89-expurgar-caminho-legado-baquara-infra-e-alinhar-gostver-em-teste-do-watchtower`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 8 (Quality Gate)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
