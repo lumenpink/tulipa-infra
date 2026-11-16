@@ -71,6 +71,15 @@ else
 fi
 rm -f "$TMP_MUTANT_1"
 
+echo -n "-> [MUTAÇÃO 2] Verificando que shell sem globstar perde testes de raiz... "
+MUTANT_MATCHES=$(bash -c "cd '$REPO_ROOT' && for t in tests/**/*.sh; do echo \"\$t\"; done")
+if ! echo "$MUTANT_MATCHES" | grep -qx "tests/audit_watchtower_decommission.sh"; then
+    echo "OK: Mutante de omissão comprovado (teste de raiz não é capturado sem globstar)."
+else
+    echo "FALHA: Mutação 2 falhou ao provar necessidade de globstar."
+    FAILED=1
+fi
+
 echo "================================================================="
 if [[ "$FAILED" -eq 0 ]]; then
     echo "SUCESSO: Auditoria de cobertura do workflow de CI aprovada!"
