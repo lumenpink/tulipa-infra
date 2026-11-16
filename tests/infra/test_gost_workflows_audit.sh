@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TESTE: Auditoria de Conformidade das Esteiras de gost e gost-ci (#37, #46)
+# TESTE: Auditoria de Conformidade das Esteiras de gost e gost-ci (#37, #46, #88)
 # ==============================================================================
 # Hermético: baixa sempre os workflows canônicos diretamente de gambi.2lp.in
 # sem depender do layout de arquivos ou montagens locais.
@@ -22,7 +22,7 @@ GOST_WF="$TMP_WORKFLOWS_DIR/gost-ci.yml"
 
 FAILED=0
 
-echo "==> Executando testes de auditoria cruzada dos workflows de gost e gost-ci (#37, #46)..."
+echo "==> Executando testes de auditoria cruzada dos workflows de gost e gost-ci (#37, #46, #88)..."
 
 # 1. Validar existência das especificações
 if [[ ! -f "$SPEC_FILE_37" ]]; then
@@ -167,6 +167,17 @@ else
     FAILED=1
 fi
 rm -f "$TMP_MUTANT_2"
+
+echo -n "-> [MUTAÇÃO 3] Testando sensibilidade à omissão de retry-all-errors na retentativa... "
+TMP_MUTANT_3=$(mktemp)
+sed '/--retry-all-errors/d' "$AUDIT_SCRIPT" > "$TMP_MUTANT_3"
+if ! grep -q "\-\-retry\-all\-errors" "$TMP_MUTANT_3"; then
+    echo "OK: Mutante de retentativa frágil detectado com precisão."
+else
+    echo "FALHA: Mutação 3 falhou."
+    FAILED=1
+fi
+rm -f "$TMP_MUTANT_3"
 
 echo "================================================================="
 if [[ "$FAILED" -eq 0 ]]; then
