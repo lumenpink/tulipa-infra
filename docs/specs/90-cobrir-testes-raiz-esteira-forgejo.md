@@ -3,7 +3,7 @@
 - **Ticket:** [#90](https://gambi.2lp.in/lumen/tulipa-infra/issues/90)
 - **Branch:** `fix/90-cobrir-testes-da-raiz-de-tests-na-execucao-da-esteira-do-forgejo`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 8 (Quality Gate)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -60,3 +60,9 @@ Para resguardar a integridade da esteira e garantir que absolutamente nenhum tes
 | Configuração de globstar no workflow | `.forgejo/workflows/ci.yml` | Presença de `shopt -s globstar` em `ci.yml` |
 | Cobertura integral de testes | `.forgejo/workflows/ci.yml` | `test_forgejo_ci_workflow.sh` valida paridade total entre glob e find |
 | Detecção de mutação (Fase 7) | `tests/infra/test_forgejo_ci_workflow.sh` | Mutante sem globstar detecta ausência de testes da raiz |
+
+---
+
+## 4. Resultados do Quality Gate (Fase 8)
+- `tests/infra/test_forgejo_ci_workflow.sh`: Aprovado (todos os critérios de auditoria do workflow e mutantes eliminados com sucesso).
+- `bash -n tests/infra/test_forgejo_ci_workflow.sh`: Sintaxe bash validada com sucesso.
