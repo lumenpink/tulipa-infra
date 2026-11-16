@@ -56,19 +56,32 @@ else
     echo "OK: Retentativa resiliente configurada."
 fi
 
+# Helper resiliente para download com retentativa estruturada (Ticket #88)
+fetch_raw_workflow() {
+    local url="$1"
+    local dest="$2"
+    curl -fsSL \
+        --connect-timeout 10 \
+        --max-time 30 \
+        --retry 5 \
+        --retry-delay 2 \
+        --retry-all-errors \
+        "$url" -o "$dest"
+}
+
 # 2. Baixar workflows diretamente da forja independente
 echo "-> Baixando workflows canônicos de gambi.2lp.in para diretório efêmero..."
-if ! curl -fsSL "$BASE_GAMBI_RAW/gost-ci/raw/branch/main/.forgejo/workflows/build-images.yml" -o "$GOST_CI_WF"; then
+if ! fetch_raw_workflow "$BASE_GAMBI_RAW/gost-ci/raw/branch/main/.forgejo/workflows/build-images.yml" "$GOST_CI_WF"; then
     echo "FALHA: Não foi possível baixar build-images.yml de gost-ci."
     FAILED=1
 fi
 
-if ! curl -fsSL "$BASE_GAMBI_RAW/gost-ci/raw/branch/main/.forgejo/workflows/sync-mirrors.yml" -o "$GOST_CI_MIRRORS"; then
+if ! fetch_raw_workflow "$BASE_GAMBI_RAW/gost-ci/raw/branch/main/.forgejo/workflows/sync-mirrors.yml" "$GOST_CI_MIRRORS"; then
     echo "FALHA: Não foi possível baixar sync-mirrors.yml de gost-ci."
     FAILED=1
 fi
 
-if ! curl -fsSL "$BASE_GAMBI_RAW/gost/raw/branch/main/.forgejo/workflows/ci.yml" -o "$GOST_WF"; then
+if ! fetch_raw_workflow "$BASE_GAMBI_RAW/gost/raw/branch/main/.forgejo/workflows/ci.yml" "$GOST_WF"; then
     echo "FALHA: Não foi possível baixar ci.yml de gost."
     FAILED=1
 fi
