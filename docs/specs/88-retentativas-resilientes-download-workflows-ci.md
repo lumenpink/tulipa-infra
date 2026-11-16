@@ -3,7 +3,7 @@
 - **Ticket:** [#88](https://gambi.2lp.in/lumen/tulipa-infra/issues/88)
 - **Branch:** `fix/88-adicionar-retentativas-com-backoff-no-download-de-workflows-em-teste-de-auditoria`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 3 (Spec)
+- **Status:** Fase 8 (Quality Gate)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
@@ -57,3 +57,9 @@ Para eliminar essa fragilidade e garantir que o pipeline de CI seja resiliente a
 | Função de download com retentativa resiliente | `tests/infra/test_gost_workflows_audit.sh` | Validação estática de parâmetros `--retry` e `--retry-all-errors` no script |
 | Resiliência a reinício do proxy | `tests/infra/test_gost_workflows_audit.sh` | Suíte de testes executa com sucesso em ambiente real |
 | Detecção de regressão (mutação) | `tests/infra/test_gost_workflows_audit.sh` | Mutante que remove `--retry` ou `--retry-all-errors` é capturado e reprovado |
+
+---
+
+## 4. Resultados do Quality Gate (Fase 8)
+- `tests/infra/test_gost_workflows_audit.sh`: Aprovado (todos os critérios de retentativa e mutações validadas com sucesso).
+- `bash -n tests/infra/test_gost_workflows_audit.sh`: Sintaxe bash validada com sucesso.
