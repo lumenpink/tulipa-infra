@@ -10,6 +10,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SPEC_FILE_37="$REPO_ROOT/docs/specs/37-corrigir-esteiras-gost-gost-ci.md"
 SPEC_FILE_46="$REPO_ROOT/docs/specs/46-baixar-workflows-auditoria.md"
+SPEC_FILE_88="$REPO_ROOT/docs/specs/88-retentativas-resilientes-download-workflows-ci.md"
 
 BASE_GAMBI_RAW="https://gambi.2lp.in/lumen"
 TMP_WORKFLOWS_DIR=$(mktemp -d)
@@ -36,6 +37,23 @@ if [[ ! -f "$SPEC_FILE_46" ]]; then
     FAILED=1
 else
     echo "OK: Especificação #46 presente."
+fi
+
+if [[ ! -f "$SPEC_FILE_88" ]]; then
+    echo "FALHA: Arquivo de especificação #88 não encontrado."
+    FAILED=1
+else
+    echo "OK: Especificação #88 presente."
+fi
+
+# Validar contrato de resiliência de transporte (Ticket #88)
+echo -n "-> Auditando resiliência de transporte (Ticket #88)... "
+AUDIT_SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
+if ! grep -q "\-\-retry\-all\-errors" "$AUDIT_SCRIPT" || ! grep -q "\-\-retry\-delay" "$AUDIT_SCRIPT"; then
+    echo "FALHA: Parâmetros de retentativa resiliente ausentes no script de auditoria."
+    FAILED=1
+else
+    echo "OK: Retentativa resiliente configurada."
 fi
 
 # 2. Baixar workflows diretamente da forja independente
