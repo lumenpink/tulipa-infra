@@ -3,7 +3,7 @@
 - **Ticket:** [#90](https://gambi.2lp.in/lumen/tulipa-infra/issues/90)
 - **Branch:** `fix/90-cobrir-testes-da-raiz-de-tests-na-execucao-da-esteira-do-forgejo`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 8 (Quality Gate)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---

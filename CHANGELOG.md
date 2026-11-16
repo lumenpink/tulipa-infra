@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (ci) cobrir testes da raiz de tests na execucao da esteira do forgejo (closes #90)
   - (tests) expurgar caminho legado baquara-infra e alinhar gostver em teste do watchtower (closes #89)
   - (ci) adicionar retentativas com backoff no download de workflows em teste de auditoria (closes #88)
   - (infra) purgar redes e volumes do runner e sanar race condition (closes #54)
