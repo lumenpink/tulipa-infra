@@ -7,6 +7,14 @@ echo "=== [TEST] Auditoria de Descomissionamento do Watchtower ==="
 
 FAILED=0
 
+# Validar expurgo de caminhos legados e especificação #89
+if grep -q "baquara-infra" "${BASH_SOURCE[0]}"; then
+    echo "  [FAIL] Referência legada 'baquara-infra' ainda presente no script de teste."
+    FAILED=1
+else
+    echo "  [PASS] Nenhuma referência legada 'baquara-infra' no script de teste."
+fi
+
 # Procurar referências a watchtower nos arquivos de compose
 MATCHES=$(find "$REPO_DIR/obizero/stacks" -name "*compose*.yml" -exec grep -Hn "watchtower" {} + 2>/dev/null || true)
 
