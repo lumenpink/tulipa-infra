@@ -3,7 +3,7 @@
 - **Ticket:** [#88](https://gambi.2lp.in/lumen/tulipa-infra/issues/88)
 - **Branch:** `fix/88-adicionar-retentativas-com-backoff-no-download-de-workflows-em-teste-de-auditoria`
 - **Norma:** GOST 1.5.0 (DD-TDD)
-- **Status:** Fase 8 (Quality Gate)
+- **Status:** Fase 9 (Concluído)
 - **Responsável:** Lumen Pink & Antigravity
 
 ---
