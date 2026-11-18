@@ -37,3 +37,15 @@ mocambo-server.2lp.in {
 	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:8080
 }
 
+# Zotero WebDAV Storage (SFTPGo no obitwo)
+zotero.2lp.in {
+	encode zstd gzip
+
+	request_body {
+		max_size 500MB
+	}
+
+	reverse_proxy webdav:8080
+}
+
+

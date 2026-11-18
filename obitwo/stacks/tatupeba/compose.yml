@@ -1,6 +1,6 @@
 services:
   tatupeba:
-    image: garden_infra-tatupeba:latest
+    image: ${TATUPEBA_IMAGE:-lumenpink/tatupeba:latest}
     container_name: tatupeba
     restart: unless-stopped
     ports:
@@ -11,10 +11,12 @@ services:
       - ZOTERO_API_KEY=${ZOTERO_API_KEY}
       - OBSIDIAN_REFS_DIR=/content/03_referencia
       - JOAJU_BIB_PATH=/data/joaju/referencias.bib
+      - ZOTERO_STORAGE_DIR=/zotero_storage
       - SYNC_INTERVAL_HOURS=2
     volumes:
       - ../blog/content:/content
       - ../joaju/data:/data/joaju
+      - ../storage/data/zotero:/zotero_storage:ro
     networks:
       - public_net
 

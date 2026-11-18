@@ -1,0 +1,25 @@
+services:
+  sftpgo:
+    image: drakkan/sftpgo:latest
+    container_name: webdav
+    restart: unless-stopped
+    ports:
+      - "100.90.43.39:8081:8081"   # SFTPGo WebAdmin UI (isolado na Tailscale)
+      - "127.0.0.1:1880:8080"       # WebDAV endpoint local
+    environment:
+      - SFTPGO_LOG_LEVEL=info
+      - SFTPGO_HTTPD__BINDINGS__0__PORT=8081
+      - SFTPGO_WEBDAVD__BINDINGS__0__PORT=8080
+      - SFTPGO_WEBDAVD__BINDINGS__0__ENABLE_WEB_DAV=true
+    volumes:
+      - ./data/zotero:/srv/sftpgo/data
+      - ./data/sftpgo_db:/var/lib/sftpgo
+    networks:
+      - internal_net
+      - public_net
+
+networks:
+  internal_net:
+    external: true
+  public_net:
+    external: true
