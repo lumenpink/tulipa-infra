@@ -44,6 +44,12 @@ else
         FAILED=1
     fi
 
+    # 3.1 Validar que internal_net NÃO está declarada (inexistente no obitwo)
+    if grep -q "internal_net" "$STORAGE_COMPOSE"; then
+        echo "FALHA: Rede internal_net declarada indevidamente no obitwo storage compose."
+        FAILED=1
+    fi
+
     # 4. Validar volumes
     if ! grep -q "/srv/sftpgo/data" "$STORAGE_COMPOSE"; then
         echo "FALHA: Volume /srv/sftpgo/data ausente no compose."
