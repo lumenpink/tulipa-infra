@@ -21,3 +21,8 @@ Durante o deploy da stack SFTPGo WebDAV no nó `obitwo` (#91), foi declarada a r
 ## 4. Resultados do Quality Gate (Fase 8)
 - `tests/infra/test_obitwo_storage_stack.sh`: Aprovado (todos os testes estáticos e mutantes eliminados com sucesso).
 - `bash -n tests/infra/test_obitwo_storage_stack.sh`: Sintaxe bash validada com sucesso.
+
+---
+
+## 5. Fechamento (Fase 9)
+- **Status:** Concluído / Fechado (closes #94).
