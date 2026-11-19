@@ -15,11 +15,8 @@ services:
       - ./data/zotero:/srv/sftpgo/data
       - ./data/sftpgo_db:/var/lib/sftpgo
     networks:
-      - internal_net
       - public_net
 
 networks:
-  internal_net:
-    external: true
   public_net:
     external: true
