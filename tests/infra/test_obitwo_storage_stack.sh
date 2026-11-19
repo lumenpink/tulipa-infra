@@ -108,6 +108,14 @@ if [[ $FAILED -eq 0 ]]; then
         echo "FALHA MUTANTE 2: Mutante deveria omitir o volume zotero_storage."
         FAILED=1
     fi
+
+    # Mutante 3: Injeção de internal_net no Storage compose deve ser detectada
+    cp "$STORAGE_COMPOSE" "$TMP_MUTANT"
+    echo "      - internal_net" >> "$TMP_MUTANT"
+    if ! grep -q "internal_net" "$TMP_MUTANT"; then
+        echo "FALHA MUTANTE 3: Mutante deveria conter internal_net."
+        FAILED=1
+    fi
 fi
 
 if [[ $FAILED -ne 0 ]]; then
