@@ -17,3 +17,7 @@ Durante o deploy da stack SFTPGo WebDAV no nó `obitwo` (#91), foi declarada a r
 2. O serviço `webdav` deve permanecer exclusivamente conectado à rede `public_net`.
 3. O script de teste de infraestrutura `tests/infra/test_obitwo_storage_stack.sh` deve validar que `internal_net` não está presente no compose do storage do `obitwo`.
 4. Os testes de mutação devem validar a garantia da ausência dessa declaração.
+
+## 4. Resultados do Quality Gate (Fase 8)
+- `tests/infra/test_obitwo_storage_stack.sh`: Aprovado (todos os testes estáticos e mutantes eliminados com sucesso).
+- `bash -n tests/infra/test_obitwo_storage_stack.sh`: Sintaxe bash validada com sucesso.
