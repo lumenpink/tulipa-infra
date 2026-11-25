@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RESENHA_DIR="$REPO_ROOT/obizero/stacks/resenha"
-RESENHA_COMPOSE="$RESENHA_DIR/compose.yml"
+RESENHA_COMPOSE="$RESENHA_DIR/compose.yaml"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 
 FAILED=0
@@ -66,7 +66,7 @@ else
 fi
 
 # 5. Validar integração bidirecional na stack do Fuxico (obitwo)
-FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yml"
+FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yaml"
 if [[ -f "$FUXICO_COMPOSE" ]]; then
     if ! grep -q "RESENHA_API_URL.*:3035" "$FUXICO_COMPOSE"; then
         echo "FALHA: RESENHA_API_URL na porta 3035 ausente no compose do Fuxico."

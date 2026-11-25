@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MOCAMBO_DIR="$REPO_ROOT/obizero/stacks/mocambo"
-MOCAMBO_COMPOSE="$MOCAMBO_DIR/compose.yml"
+MOCAMBO_COMPOSE="$MOCAMBO_DIR/compose.yaml"
 OBITWO_CADDYFILE="$REPO_ROOT/obitwo/stacks/infra/static/caddy/Caddyfile"
 OBIONE_DNSMASQ="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"
 

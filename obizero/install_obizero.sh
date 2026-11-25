@@ -314,7 +314,7 @@ EOF
     # Subida 100% Automática das Stacks Docker Compose
     log "Iniciando compilação e subida automática de todas as Stacks..."
     find "$SCRIPT_DIR/stacks" -mindepth 1 -maxdepth 1 -type d | while read stack; do
-        if [ -f "$stack/compose.yml" ]; then
+        if [ -f "$stack/compose.yaml" ] || [ -f "$stack/compose.yml" ]; then
             log " 🚢 Subindo stack: $(basename "$stack")..."
             (cd "$stack" && docker compose up -d --build --remove-orphans)
         fi

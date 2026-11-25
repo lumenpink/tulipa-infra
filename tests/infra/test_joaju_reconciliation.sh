@@ -11,7 +11,7 @@ OBITWO_CADDYFILE="$REPO_ROOT/obitwo/stacks/infra/static/caddy/Caddyfile"
 OBITWO_INFRA_COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yml"
 
 OBIZERO_JOAJU_DIR="$REPO_ROOT/obizero/stacks/joaju"
-OBIZERO_JOAJU_COMPOSE="$OBIZERO_JOAJU_DIR/compose.yml"
+OBIZERO_JOAJU_COMPOSE="$OBIZERO_JOAJU_DIR/compose.yaml"
 OBIZERO_JOAJU_GITIGNORE="$OBIZERO_JOAJU_DIR/.gitignore"
 OBIZERO_JOAJU_ENV_EXAMPLE="$OBIZERO_JOAJU_DIR/.env.example"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
@@ -46,7 +46,7 @@ else
     echo "OK: Variável JOAJU_DOMAIN limpa do compose infra do obitwo."
 fi
 
-OBITWO_FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yml"
+OBITWO_FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yaml"
 if ! grep -q "FUXICO_JOAJU_URL=.*100\.69\.210\.39:3000" "$OBITWO_FUXICO_COMPOSE"; then
     echo "FALHA: FUXICO_JOAJU_URL não aponta para a instância do obizero (100.69.210.39:3000)."
     FAILED=1
