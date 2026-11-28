@@ -44,8 +44,8 @@ else
     fi
 
     # 4.1 Mutante: Validar persistência de dados
-    if ! grep -q "/app/data" "$GOSSNAB_COMPOSE"; then
-        echo "FALHA: Mutante detectado - volume /app/data ausente."
+    if ! grep -q ":/data" "$GOSSNAB_COMPOSE"; then
+        echo "FALHA: Mutante detectado - volume :/data ausente."
         FAILED=1
     fi
 

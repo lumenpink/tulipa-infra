@@ -9,7 +9,7 @@ STORAGE_DIR="$REPO_ROOT/obitwo/stacks/storage"
 STORAGE_COMPOSE="$STORAGE_DIR/compose.yml"
 OBITWO_CADDYFILE="$REPO_ROOT/obitwo/stacks/infra/static/caddy/Caddyfile"
 OBIONE_DNSMASQ="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"
-TATUPEBA_COMPOSE="$REPO_ROOT/obitwo/stacks/tatupeba/compose.yml"
+TATUPEBA_COMPOSE="$REPO_ROOT/obitwo/stacks/tatupeba/compose.yaml"
 
 FAILED=0
 

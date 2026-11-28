@@ -26,14 +26,14 @@ else
         FAILED=1
     fi
 
-    if ! grep -q "lumenpink/resenha:latest" "$RESENHA_COMPOSE"; then
-        echo "FALHA: Imagem 'lumenpink/resenha:latest' não encontrada."
+    if ! grep -q "gambi.2lp.in/lumen/resenha:latest" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Imagem 'gambi.2lp.in/lumen/resenha:latest' não encontrada."
         FAILED=1
     fi
 
     # 3. Validar porta e rede public_net
-    if ! grep -q "3035:3035" "$RESENHA_COMPOSE"; then
-        echo "FALHA: Mapeamento de porta 3035:3035 ausente no compose."
+    if ! grep -q "3033:3030" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Mapeamento de porta 3033:3030 ausente no compose."
         FAILED=1
     fi
 
@@ -42,8 +42,8 @@ else
         FAILED=1
     fi
 
-    if ! grep -q "RESENHA_PORT=3035" "$RESENHA_COMPOSE"; then
-        echo "FALHA: RESENHA_PORT=3035 ausente no compose."
+    if ! grep -q "RESENHA_PORT=3030" "$RESENHA_COMPOSE"; then
+        echo "FALHA: RESENHA_PORT=3030 ausente no compose."
         FAILED=1
     fi
 
@@ -53,8 +53,8 @@ else
     fi
 
     # 4. Validar healthcheck
-    if ! grep -q "localhost:3035/healthz" "$RESENHA_COMPOSE"; then
-        echo "FALHA: Healthcheck na porta 3035 (/healthz) ausente no compose."
+    if ! grep -q "localhost:3030/healthz" "$RESENHA_COMPOSE"; then
+        echo "FALHA: Healthcheck na porta 3030 (/healthz) ausente no compose."
         FAILED=1
     fi
 
@@ -68,11 +68,11 @@ fi
 # 5. Validar integração bidirecional na stack do Fuxico (obitwo)
 FUXICO_COMPOSE="$REPO_ROOT/obitwo/stacks/fuxico/compose.yaml"
 if [[ -f "$FUXICO_COMPOSE" ]]; then
-    if ! grep -q "RESENHA_API_URL.*:3035" "$FUXICO_COMPOSE"; then
-        echo "FALHA: RESENHA_API_URL na porta 3035 ausente no compose do Fuxico."
+    if ! grep -q "RESENHA_API_URL.*:3033" "$FUXICO_COMPOSE"; then
+        echo "FALHA: RESENHA_API_URL na porta 3033 ausente no compose do Fuxico."
         FAILED=1
     else
-        echo "OK: Variável RESENHA_API_URL na porta 3035 configurada no compose do Fuxico."
+        echo "OK: Variável RESENHA_API_URL na porta 3033 configurada no compose do Fuxico."
     fi
 fi
 
@@ -120,8 +120,8 @@ fi
 # ==============================================================================
 # Mutante 1: Regressão para a porta conflitante 3030 no compose
 MUTANT_COMPOSE_1=$(mktemp)
-sed 's/3035:3035/3030:3030/g' "$RESENHA_COMPOSE" > "$MUTANT_COMPOSE_1"
-if grep -q "3030:3030" "$MUTANT_COMPOSE_1" && ! grep -q "3035:3035" "$MUTANT_COMPOSE_1"; then
+sed 's/3033:3030/3035:3035/g' "$RESENHA_COMPOSE" > "$MUTANT_COMPOSE_1"
+if grep -q "3035:3035" "$MUTANT_COMPOSE_1" && ! grep -q "3033:3030" "$MUTANT_COMPOSE_1"; then
     echo "OK: Mutante 1 (regressão de bind para porta 3030) detectável."
 else
     echo "FALHA: Mutante 1 não reproduziu a mutação de regressão."

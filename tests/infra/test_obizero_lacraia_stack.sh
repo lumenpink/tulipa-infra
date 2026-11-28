@@ -31,8 +31,8 @@ else
         FAILED=1
     fi
 
-    if ! grep -q "lumenpink/lacraia:latest" "$LACRAIA_COMPOSE"; then
-        echo "FALHA: Imagem 'lumenpink/lacraia:latest' não encontrada."
+    if ! grep -q "gambi.2lp.in/lumen/lacraia:latest" "$LACRAIA_COMPOSE"; then
+        echo "FALHA: Imagem 'gambi.2lp.in/lumen/lacraia:latest' não encontrada."
         FAILED=1
     fi
 

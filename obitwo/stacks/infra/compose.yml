@@ -17,6 +17,7 @@ services:
       - DOMAIN=${DOMAIN:-lohn.in}
       - APP_DOMAIN=${APP_DOMAIN:-lohn.in}
       - FUXICO_DOMAIN=${FUXICO_DOMAIN:-fuxico.lohn.in}
+      - JOAJU_DOMAIN=${JOAJU_DOMAIN:-joaju.lohn.in}
 
 networks:
   public_net:

@@ -3,17 +3,27 @@ services:
     image: gambi.2lp.in/lumen/gossnab:latest
     container_name: gossnabd
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       - RUST_LOG=info
       - GOSSNAB_PORT=8080
       - GOSSNAB_HOST=0.0.0.0
+      - DEPLOY_SSH_USER=lumen
+      - DEPLOY_SSH_KEY=/etc/gossnab/keys/id_deploy
+      - R2_BUCKET_NAME=twolp-bucket
+      - R2_PUBLIC_BASE_URL=https://banca.2lp.in
+      - PRATILERA_KEYSTORE_PATH=/etc/gossnab/keys/in_twolp_release.keystore
+      - PRATILERA_KEY_ALIAS=in_twolp
     volumes:
-      - ./data:/app/data
+      - ./data:/data
+      - /home/lumen/.ssh/id_ed25519:/etc/gossnab/keys/id_deploy:ro
+      - /home/lumen/.android/in_twolp_release.keystore:/etc/gossnab/keys/in_twolp_release.keystore:ro
       - /etc/localtime:/etc/localtime:ro
     networks:
       - public_net
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"]
+      test: ["CMD-SHELL", "curl -fsSL http://127.0.0.1:8080/healthz || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 3
