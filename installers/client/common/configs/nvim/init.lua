@@ -92,9 +92,14 @@ require("lazy").setup({
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       require("minuet").setup({
+        notify = false,
+        throttle = 1500,
+        debounce = 500,
+        request_timeout = 15,
         provider = "openai_compatible",
         provider_options = {
           openai_compatible = {
+            name = "Ollama",
             model = "qwen2.5-coder:3b",
             end_point = "http://127.0.0.1:11434/v1/chat/completions",
             api_key = "BAQUARA_LOCAL",

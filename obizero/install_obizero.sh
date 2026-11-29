@@ -107,7 +107,8 @@ log "Instalando dependências base..."
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
     curl wget gnupg ca-certificates lsb-release iputils-ping ethtool \
     net-tools apt-transport-https git jq micro htop rsync whiptail openssh-client \
-    linux-headers-amd64 build-essential firmware-linux python3 python3-bcrypt >/dev/null
+    linux-headers-amd64 build-essential firmware-linux python3 python3-bcrypt \
+    libspa-0.2-bluetooth >/dev/null
 
 # --- 1. CONFIGURAÇÃO ---
 if [ -f "$CONFIG_FILE" ]; then source "$CONFIG_FILE"; fi
