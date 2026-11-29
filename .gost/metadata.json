@@ -1,0 +1,13 @@
+{
+  "abstract": "Projeto tulipa-infra governado conforme a norma técnica GOST v3.0.",
+  "schema_version": 1,
+  "site_type": "doc",
+  "slug": "tulipa-infra",
+  "summary": "Módulo tulipa-infra do ecossistema Gosplan",
+  "tagline": "Repositório tulipa-infra",
+  "tags": [
+    "gost",
+    "tulipa"
+  ],
+  "title": "tulipa-infra"
+}
