@@ -127,9 +127,9 @@ if [[ -f "$GOST_WF" ]]; then
         echo "OK."
     fi
 
-    echo -n "-> Auditando gost: deploy no Cloudflare Workers... "
-    if ! grep -q "npx wrangler deploy" "$GOST_WF"; then
-        echo "FALHA: Deploy Cloudflare Workers ausente em gost."
+    echo -n "-> Auditando gost: publicação do site para Kombinat (Generic Packages)... "
+    if ! grep -q "cccp package upload site" "$GOST_WF"; then
+        echo "FALHA: Publicação do bundle do site via 'cccp package upload site' ausente em gost."
         FAILED=1
     else
         echo "OK."

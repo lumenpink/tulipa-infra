@@ -34,12 +34,12 @@ else
     echo "  [PASS] Nenhuma referência a Watchtower encontrada nos manifestos Compose."
 fi
 
-# Verificar GOSTVER
-if [[ -f "$REPO_DIR/GOSTVER" ]] && grep -qE '^GOST_VERSION="[0-9]+\.[0-9]+\.[0-9]+"' "$REPO_DIR/GOSTVER"; then
-    GOST_VER=$(grep -E '^GOST_VERSION=' "$REPO_DIR/GOSTVER" | cut -d'"' -f2)
-    echo "  [PASS] GOSTVER válido e presente (versão: $GOST_VER)."
+# Verificar especificação GOST v3.0 (.gost/GOST.md e .gost/rules.toml)
+if [[ -f "$REPO_DIR/.gost/GOST.md" ]] && [[ -f "$REPO_DIR/.gost/rules.toml" ]] && grep -qE '^version: "[0-9]+\.[0-9]+\.[0-9]+"' "$REPO_DIR/.gost/GOST.md"; then
+    GOST_VER=$(grep -E '^version: "' "$REPO_DIR/.gost/GOST.md" | tail -n1 | cut -d'"' -f2)
+    echo "  [PASS] Especificação GOST v3.0 válida e presente (versão: $GOST_VER)."
 else
-    echo "  [FAIL] GOSTVER ausente ou inválido."
+    echo "  [FAIL] Especificação GOST v3.0 (.gost/GOST.md / rules.toml) ausente ou inválida."
     FAILED=1
 fi
 
