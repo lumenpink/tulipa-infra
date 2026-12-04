@@ -32,4 +32,4 @@ O servidor `obizero` expunha compartilhamentos Samba configurados manualmente em
    - Instala `scripts/samba-webp-to-jpg.sh` em `/usr/local/bin/` e `roles/systemd/samba-webp-to-jpg.service` em `/etc/systemd/system/`, recarregando e habilitando `smbd` e `samba-webp-to-jpg.service`.
 
 ## 4. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_samba_tojpg.sh` valida sintaxe, permissões, unit systemd, idempotência no instalador e comportamento hermético de conversão `.webp` (estático e animado), `detox` e colisões `_01`/`_02`.
+- [x] `tests/infra/test_samba_tojpg.sh` valida sintaxe, permissões, unit systemd, idempotência no instalador e comportamento hermético de conversão `.webp` (estático e animado), `detox` e colisões `_01`/`_02`.
