@@ -10,11 +10,12 @@ Group=lumen
 Environment="SCCACHE_DIR=/var/cache/sccache"
 Environment="SCCACHE_CACHE_SIZE=20G"
 Environment="SCCACHE_SERVER_UDS=/var/cache/sccache/sccache.sock"
+Environment="SCCACHE_IDLE_TIMEOUT=0"
 ExecStart=/usr/local/bin/sccache --start-server
 ExecStartPost=/bin/chmod 777 /var/cache/sccache/sccache.sock
 ExecStop=/usr/local/bin/sccache --stop-server
-Restart=on-failure
-RestartSec=3s
+Restart=always
+RestartSec=2s
 TimeoutSec=15
 
 [Install]
