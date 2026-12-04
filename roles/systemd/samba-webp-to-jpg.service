@@ -1,0 +1,17 @@
+[Unit]
+Description=Hook inotify Samba toJPG (WebP para JPG + detox)
+After=local-fs.target smbd.service media-hd2.mount
+Wants=smbd.service
+
+[Service]
+Type=simple
+User=lumen
+Group=lumen
+Environment=WATCH_DIR=/media/hd2/toJPG
+Environment=JPG_QUALITY=90
+ExecStart=/usr/local/bin/samba-webp-to-jpg.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

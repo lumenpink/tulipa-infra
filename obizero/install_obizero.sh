@@ -411,6 +411,53 @@ EOF
     fi
 fi
 
+# --- 5B. SAMBA E HOOK TOJPG ---
+log "Configurando Samba (mediacenter, toJPG) e hook webp-to-jpg..."
+DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    samba inotify-tools detox imagemagick >/dev/null
+
+mkdir -p /media/hd1/mediacenter_data/media /media/hd2/toJPG
+chown "$HUMAN_USER:$HUMAN_USER" /media/hd2/toJPG
+
+# Atualiza /etc/samba/smb.conf de forma idempotente mantendo shares gerenciados e removendo automedia legado
+python3 - <<PYEOF
+import re
+from pathlib import Path
+
+smb_path = Path("/etc/samba/smb.conf")
+content = smb_path.read_text(encoding="utf-8") if smb_path.exists() else "[global]\n   workgroup = WORKGROUP\n   map to guest = bad user\n   usershare allow guests = yes\n"
+
+# Remove seções gerenciadas ou legadas antes de regravar o bloco canônico
+for section in ("mediacenter", "automedia", "toJPG"):
+    content = re.sub(rf"(?ms)^\[{section}\]\n.*?(?=^\[|\Z)", "", content)
+
+managed_shares = f"""[mediacenter]
+   path = /media/hd1/mediacenter_data/media
+   browseable = yes
+   writable = yes
+   guest ok = yes
+   guest only = yes
+   force user = $HUMAN_USER
+
+[toJPG]
+   path = /media/hd2/toJPG
+   browseable = yes
+   writable = yes
+   guest ok = yes
+   guest only = yes
+   force user = $HUMAN_USER
+"""
+
+smb_path.write_text(content.rstrip() + "\n\n" + managed_shares, encoding="utf-8")
+PYEOF
+
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+install -m 755 "$REPO_ROOT/scripts/samba-webp-to-jpg.sh" /usr/local/bin/samba-webp-to-jpg.sh
+install -m 644 "$REPO_ROOT/roles/systemd/samba-webp-to-jpg.service" /etc/systemd/system/samba-webp-to-jpg.service
+systemctl daemon-reload
+systemctl enable --now smbd samba-webp-to-jpg.service
+systemctl restart smbd samba-webp-to-jpg.service
+
 # --- 6. APPS ---
 if [[ $CHOICES == *"UNIV"* ]]; then
     if [ ! -f /usr/bin/zotero ]; then
