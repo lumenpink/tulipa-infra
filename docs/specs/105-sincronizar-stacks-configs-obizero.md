@@ -18,5 +18,5 @@ Reconciliar as divergências entre o ambiente ativo em `/home/lumen/stacks` no s
   - Removidos os serviços `voiceprint` e `compreface`, não utilizados no servidor.
 
 ## 3. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_obizero_stacks_sync.sh` valida o alinhamento das stacks e configs acima.
-- [ ] `tests/infra/test_vocabulary_sanitization.sh` e `lunokhod check --strict --lang pt-br` passam sem violações.
+- [x] `tests/infra/test_obizero_stacks_sync.sh` valida o alinhamento das stacks e configs acima.
+- [x] `tests/infra/test_vocabulary_sanitization.sh` e `lunokhod check --strict --lang pt-br` passam sem violações.
