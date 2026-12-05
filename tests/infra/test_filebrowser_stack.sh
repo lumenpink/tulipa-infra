@@ -8,7 +8,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ERRORS=0
 
-COMPOSE_FILE="$REPO_ROOT/obizero/stacks/filebrowser/compose.yml"
+COMPOSE_FILE="$REPO_ROOT/obizero/stacks/filebrowser/compose.yaml"
 
 assert_regex() {
     local file="$1"

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-COMPOSE_FILE="$REPO_ROOT/obizero/stacks/infra/compose.yml"
+COMPOSE_FILE="$REPO_ROOT/obizero/stacks/infra/compose.yaml"
 CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 DNSMASQ_CONF="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"
 

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml"
+RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yaml"
 RUNNER_CONFIG="$REPO_ROOT/obizero/stacks/forgejo-runner/config.yaml.example"
 RUNNER_SPEC="$REPO_ROOT/docs/specs/70-migrar-sccache-para-ssd-ext4-com-teto-de-20g.md"
 

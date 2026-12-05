@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yml"
+FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yaml"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 OBIONE_CADDYFILE="$REPO_ROOT/obione/stacks/infra/static/caddy/Caddyfile"
 DNSMASQ_CONF="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"

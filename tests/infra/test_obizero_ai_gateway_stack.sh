@@ -6,10 +6,10 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 AI_DIR="$REPO_ROOT/obizero/stacks/ai"
-AI_COMPOSE="$AI_DIR/compose.yml"
+AI_COMPOSE="$AI_DIR/compose.yaml"
 AI_PULL="$AI_DIR/pull-models.sh"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
-HOME_COMPOSE="$REPO_ROOT/obizero/stacks/home/compose.yml"
+HOME_COMPOSE="$REPO_ROOT/obizero/stacks/home/compose.yaml"
 
 FAILED=0
 

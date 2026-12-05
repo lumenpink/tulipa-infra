@@ -96,7 +96,7 @@ trap cleanup_lock EXIT
 UPTIME=$(awk '{print int($1)}' /proc/uptime)
 
 # Paths das stacks Compose
-MEDIA_COMPOSE="/home/lumen/stacks/media/docker-compose.yml"
+MEDIA_COMPOSE="/home/lumen/stacks/media/compose.yaml"
 FORGEJO_COMPOSE="/home/lumen/stacks/forgejo/compose.yml"
 RUNNER_COMPOSE="/home/lumen/stacks/forgejo-runner/compose.yml"
 INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
@@ -104,10 +104,10 @@ INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
 REPO_BASE="/home/lumen/src/tulipa-infra"
 [ -d "$REPO_BASE" ] || REPO_BASE="/home/lumen/src/baquara-infra"
 
-[ -f "$MEDIA_COMPOSE" ] || MEDIA_COMPOSE="$REPO_BASE/obizero/stacks/media/compose.yml"
-[ -f "$FORGEJO_COMPOSE" ] || FORGEJO_COMPOSE="$REPO_BASE/obizero/stacks/forgejo/compose.yml"
-[ -f "$RUNNER_COMPOSE" ] || RUNNER_COMPOSE="$REPO_BASE/obizero/stacks/forgejo-runner/compose.yml"
-[ -f "$INFRA_COMPOSE" ] || INFRA_COMPOSE="$REPO_BASE/obizero/stacks/infra/compose.yml"
+[ -f "$MEDIA_COMPOSE" ] || MEDIA_COMPOSE="$REPO_BASE/obizero/stacks/media/compose.yaml"
+[ -f "$FORGEJO_COMPOSE" ] || FORGEJO_COMPOSE="$REPO_BASE/obizero/stacks/forgejo/compose.yaml"
+[ -f "$RUNNER_COMPOSE" ] || RUNNER_COMPOSE="$REPO_BASE/obizero/stacks/forgejo-runner/compose.yaml"
+[ -f "$INFRA_COMPOSE" ] || INFRA_COMPOSE="$REPO_BASE/obizero/stacks/infra/compose.yaml"
 
 # Helper: Envio de alerta de recuperacao por e-mail (Ref Ticket #82)
 send_recovery_email() {

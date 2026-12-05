@@ -13,7 +13,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MEDIA_DIR="$REPO_ROOT/obizero/stacks/media"
-MEDIA_COMPOSE="$MEDIA_DIR/compose.yml"
+MEDIA_COMPOSE="$MEDIA_DIR/compose.yaml"
 OBIZERO_CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 
 FAILED=0

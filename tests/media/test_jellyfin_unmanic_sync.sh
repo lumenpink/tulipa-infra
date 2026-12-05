@@ -7,7 +7,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SYNC_SCRIPT="$REPO_ROOT/scripts/jellyfin-unmanic-sync.py"
 SYSTEMD_SERVICE="$REPO_ROOT/roles/systemd/jellyfin-unmanic-sync.service"
-MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yml"
+MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yaml"
 
 FAILED=0
 

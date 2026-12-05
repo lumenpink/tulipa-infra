@@ -15,26 +15,26 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || echo "/home/lumen/src/tulipa-infra")"
 
 # Definição dos caminhos das stacks docker compose
-if [ -f "$REPO_ROOT/obizero/stacks/media/compose.yml" ]; then
-    MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yml"
+if [ -f "$REPO_ROOT/obizero/stacks/media/compose.yaml" ]; then
+    MEDIA_COMPOSE="$REPO_ROOT/obizero/stacks/media/compose.yaml"
 else
-    MEDIA_COMPOSE="/home/lumen/stacks/media/docker-compose.yml"
+    MEDIA_COMPOSE="/home/lumen/stacks/media/compose.yaml"
 fi
 
-if [ -f "$REPO_ROOT/obizero/stacks/forgejo/compose.yml" ]; then
-    FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yml"
+if [ -f "$REPO_ROOT/obizero/stacks/forgejo/compose.yaml" ]; then
+    FORGEJO_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo/compose.yaml"
 else
     FORGEJO_COMPOSE="/home/lumen/stacks/forgejo/compose.yml"
 fi
 
-if [ -f "$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml" ]; then
-    RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yml"
+if [ -f "$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yaml" ]; then
+    RUNNER_COMPOSE="$REPO_ROOT/obizero/stacks/forgejo-runner/compose.yaml"
 else
     RUNNER_COMPOSE="/home/lumen/stacks/forgejo-runner/compose.yml"
 fi
 
-if [ -f "$REPO_ROOT/obizero/stacks/infra/compose.yml" ]; then
-    INFRA_COMPOSE="$REPO_ROOT/obizero/stacks/infra/compose.yml"
+if [ -f "$REPO_ROOT/obizero/stacks/infra/compose.yaml" ]; then
+    INFRA_COMPOSE="$REPO_ROOT/obizero/stacks/infra/compose.yaml"
 else
     INFRA_COMPOSE="/home/lumen/stacks/infra/compose.yml"
 fi
