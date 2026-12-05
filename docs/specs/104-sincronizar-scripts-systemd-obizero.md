@@ -17,7 +17,7 @@ Auditoria entre o servidor `obizero` e o repositório `tulipa-infra` identificou
   - `media-watchdog.sh` mantém a versão atualizada do repo (`tulipa-infra`) e será alinhado no servidor.
 
 ## 3. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_obizero_systemd_sync.sh` valida:
+- [x] `tests/infra/test_obizero_systemd_sync.sh` valida:
   - `roles/systemd/sccache.service` contém `SCCACHE_IDLE_TIMEOUT=0` e `Restart=always`.
   - Presença das units `cloudflared.service`, `cloudflared-update.service`, `cloudflared-update.timer`, `msmtpd.service` e `tailscale-mss-clamp.service` em `roles/systemd/`.
   - Ausência de token JWT hardcoded (`eyJ`) em `roles/systemd/cloudflared.service` e uso de `EnvironmentFile=/etc/cloudflared/tunnel.env`.
