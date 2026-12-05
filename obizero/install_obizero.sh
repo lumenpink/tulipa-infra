@@ -414,7 +414,7 @@ fi
 # --- 5B. SAMBA E HOOK TOJPG ---
 log "Configurando Samba (mediacenter, toJPG) e hook webp-to-jpg..."
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    samba inotify-tools detox imagemagick >/dev/null
+    samba wsdd2 inotify-tools detox imagemagick >/dev/null
 
 mkdir -p /media/hd1/mediacenter_data/media /media/hd2/toJPG
 chown "$HUMAN_USER:$HUMAN_USER" /media/hd2/toJPG
@@ -455,8 +455,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 install -m 755 "$REPO_ROOT/scripts/samba-webp-to-jpg.sh" /usr/local/bin/samba-webp-to-jpg.sh
 install -m 644 "$REPO_ROOT/roles/systemd/samba-webp-to-jpg.service" /etc/systemd/system/samba-webp-to-jpg.service
 systemctl daemon-reload
-systemctl enable --now smbd samba-webp-to-jpg.service
-systemctl restart smbd samba-webp-to-jpg.service
+systemctl enable --now smbd wsdd2 samba-webp-to-jpg.service
+systemctl restart smbd wsdd2 samba-webp-to-jpg.service
 
 # --- 5C. SCRIPTS, UNITS SYSTEMD, CRONS E STACKS ---
 log "Instalando scripts operacionais e units systemd..."
