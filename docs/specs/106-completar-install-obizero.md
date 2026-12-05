@@ -12,4 +12,4 @@ Após sincronizar scripts, units `systemd`, stacks e padronizar `compose.yaml` n
   - Garante única entrada por rotina no crontab de `root` (`baquara-cleaner.sh`) e de `$HUMAN_USER` (`prune-stuck-tasks.sh`).
 
 ## 3. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_install_obizero_completeness.sh` valida sintaxe (`bash -n`), instalação de todos os scripts operacionais, todas as units de `roles/systemd/`, crons idempotentes e symlink condicional de `stacks`.
+- [x] `tests/infra/test_install_obizero_completeness.sh` valida sintaxe (`bash -n`), instalação de todos os scripts operacionais, todas as units de `roles/systemd/`, crons idempotentes e symlink condicional de `stacks`.
