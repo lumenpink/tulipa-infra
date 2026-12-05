@@ -10,5 +10,5 @@ A regra `LILYA-006 (STRICT-COMPOSE-YAML-EXTENSION)` e o Compose V2 adotam `compo
   - `scripts/media-manager`, `scripts/media-watchdog.sh` e `scripts/hd-automount-recovery.sh` (além dos testes em `tests/infra/` e `tests/media/`) passam a referenciar `compose.yaml` em `obizero/stacks/`.
 
 ## 3. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_obizero_compose_yaml_standard.sh` valida ausência de `compose.yml`/`docker-compose.yml` e ausência de `^version:` em `obizero/stacks/*`.
-- [ ] Todos os testes de `tests/infra/` e `tests/media/` afetados passam após a renomeação.
+- [x] `tests/infra/test_obizero_compose_yaml_standard.sh` valida ausência de `compose.yml`/`docker-compose.yml` e ausência de `^version:` em `obizero/stacks/*`.
+- [x] Todos os testes de `tests/infra/` e `tests/media/` afetados passam após a renomeação.
