@@ -458,6 +458,63 @@ systemctl daemon-reload
 systemctl enable --now smbd samba-webp-to-jpg.service
 systemctl restart smbd samba-webp-to-jpg.service
 
+# --- 5C. SCRIPTS, UNITS SYSTEMD, CRONS E STACKS ---
+log "Instalando scripts operacionais e units systemd..."
+for script_name in \
+    hd-automount-recovery.sh \
+    media-manager \
+    media-watchdog.sh \
+    sccache-prune.sh \
+    baquara-cleaner.sh \
+    backup_forgejo.sh \
+    jellyfin-unmanic-sync.py; do
+    [ -f "$REPO_ROOT/scripts/$script_name" ] && install -m 755 "$REPO_ROOT/scripts/$script_name" "/usr/local/bin/$script_name"
+done
+
+for unit_name in \
+    hd-recovery@.service \
+    hd-disconnect@.service \
+    media-watchdog.service \
+    media-watchdog.timer \
+    sccache.service \
+    sccache-prune.service \
+    sccache-prune.timer \
+    jellyfin-unmanic-sync.service \
+    msmtpd.service \
+    tailscale-mss-clamp.service \
+    cloudflared.service \
+    cloudflared-update.service \
+    cloudflared-update.timer; do
+    [ -f "$REPO_ROOT/roles/systemd/$unit_name" ] && install -m 644 "$REPO_ROOT/roles/systemd/$unit_name" "/etc/systemd/system/$unit_name"
+done
+
+systemctl daemon-reload
+for active_unit in \
+    media-watchdog.timer \
+    sccache.service \
+    sccache-prune.timer \
+    jellyfin-unmanic-sync.service \
+    msmtpd.service \
+    tailscale-mss-clamp.service \
+    cloudflared-update.timer; do
+    systemctl enable --now "$active_unit" || true
+done
+if [ -f /etc/cloudflared/tunnel.env ]; then
+    systemctl enable --now cloudflared.service || true
+else
+    warn "/etc/cloudflared/tunnel.env ausente; cloudflared.service não foi habilitado automaticamente."
+fi
+
+# Vínculo de stacks para crash recovery (preserva diretório vivo se já existir)
+if [ ! -e "$HUMAN_HOME/stacks" ]; then
+    ln -s "$REPO_ROOT/obizero/stacks" "$HUMAN_HOME/stacks"
+    chown -h "$HUMAN_USER:$HUMAN_USER" "$HUMAN_HOME/stacks"
+fi
+
+# Crons operacionais idempotentes (root e usuário humano)
+(crontab -l 2>/dev/null | grep -Ev "baquara-cleaner\.sh"; echo "0 4 * * * /usr/local/bin/baquara-cleaner.sh") | crontab -
+(crontab -u "$HUMAN_USER" -l 2>/dev/null | grep -Ev "prune-stuck-tasks\.sh"; echo "*/30 * * * * $HUMAN_HOME/stacks/forgejo-runner/prune-stuck-tasks.sh >> /tmp/prune-stuck-tasks.log 2>&1") | crontab -u "$HUMAN_USER" -
+
 # --- 6. APPS ---
 if [[ $CHOICES == *"UNIV"* ]]; then
     if [ ! -f /usr/bin/zotero ]; then
