@@ -61,6 +61,11 @@ access_control:
       policy: bypass
     - domain:
         - 'biruta.lohn.in'
+      resources:
+        - '^/.*\?(.*&)?(manifest|icon|sw)=.*$'
+      policy: bypass
+    - domain:
+        - 'biruta.lohn.in'
       subject:
         - 'user:lumen'
       policy: one_factor

@@ -1,12 +1,12 @@
 services:
   forgejo:
-    image: code.forgejo.org/forgejo/forgejo:10.0.1
+    image: code.forgejo.org/forgejo/forgejo:17.0.0
     container_name: forgejo
     restart: unless-stopped
     environment:
       - USER_UID=1000
       - USER_GID=1000
-      - FORGEJO__database__PATH=/var/lib/forgejo/db/forgejo.db
+      - FORGEJO__webhook__ALLOWED_HOST_LIST=external,private,gossnab.lohn.in,gossnabd
     networks:
       - internal_net
       - public_net
@@ -14,11 +14,6 @@ services:
       - "3030:3000"
       - "2222:22"
     volumes:
-      - type: bind
-        source: /srv/forgejo-db
-        target: /var/lib/forgejo/db
-        bind:
-          create_host_path: true
       - type: bind
         source: /media/hd2/forgejo
         target: /mnt/hd/forgejo

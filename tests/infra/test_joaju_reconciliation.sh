@@ -63,55 +63,19 @@ if [[ ! -f "$OBIZERO_JOAJU_COMPOSE" ]]; then
 else
     echo "OK: Arquivo compose.yml do Joaju encontrado no obizero."
 
-    # Serviços essenciais: joaju, kroki, kroki-mermaid
+    # Serviço essencial: joaju-web (daemon Axum puro)
     if ! grep -qE "^\s*joaju:" "$OBIZERO_JOAJU_COMPOSE"; then
         echo "FALHA: Serviço 'joaju:' não declarado no compose."
         FAILED=1
     fi
 
-    if ! grep -q "lumenpink/joaju:latest" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Imagem 'lumenpink/joaju:latest' ausente no compose."
+    if ! grep -q "lumenpink/joaju-web:latest" "$OBIZERO_JOAJU_COMPOSE"; then
+        echo "FALHA: Imagem 'lumenpink/joaju-web:latest' ausente no compose."
         FAILED=1
     fi
 
-    if ! grep -qE "^\s*kroki:" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Serviço 'kroki:' não declarado no compose."
-        FAILED=1
-    fi
-
-    if ! grep -q "yuzutech/kroki:0.32.1" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Imagem 'yuzutech/kroki:0.32.1' ausente no compose."
-        FAILED=1
-    fi
-
-    if ! grep -qE "^\s*kroki-mermaid:" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Serviço 'kroki-mermaid:' não declarado no compose."
-        FAILED=1
-    fi
-
-    if ! grep -q "yuzutech/kroki-mermaid:0.32.1" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Imagem 'yuzutech/kroki-mermaid:0.32.1' ausente no compose."
-        FAILED=1
-    fi
-
-    # Configuração de rede e dependências
-    if ! grep -q "KROKI_MERMAID_HOST=kroki-mermaid" "$OBIZERO_JOAJU_COMPOSE" || ! grep -q "KROKI_MERMAID_PORT=8002" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: KROKI_MERMAID_HOST ou KROKI_MERMAID_PORT não configurado no kroki_gateway."
-        FAILED=1
-    fi
-
-    if ! grep -q "KROKI_HOST=http://kroki_gateway:8000" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: KROKI_HOST não aponta para kroki_gateway no serviço joaju."
-        FAILED=1
-    fi
-
-    if ! grep -q "depends_on:" "$OBIZERO_JOAJU_COMPOSE" || ! grep -q "kroki-mermaid" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Relação de dependência explícita (depends_on) ausente."
-        FAILED=1
-    fi
-
-    if ! grep -q "public_net:" "$OBIZERO_JOAJU_COMPOSE" || ! grep -q "joaju_net:" "$OBIZERO_JOAJU_COMPOSE"; then
-        echo "FALHA: Redes public_net ou joaju_net ausentes no compose do Joaju."
+    if ! grep -q "joaju_net:" "$OBIZERO_JOAJU_COMPOSE"; then
+        echo "FALHA: Rede joaju_net ausente no compose do Joaju."
         FAILED=1
     fi
 
@@ -147,26 +111,8 @@ if [[ ! -f "$OBIZERO_JOAJU_ENV_EXAMPLE" ]]; then
 fi
 
 # ------------------------------------------------------------------------------
-# 3. Roteamento Caddy no obizero
+# 3. Sintaxe Caddy no obizero
 # ------------------------------------------------------------------------------
-if ! grep -qF "joaju.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: Rota joaju.{\$DOMAIN:lohn.in} ausente no Caddyfile do obizero."
-    FAILED=1
-else
-    echo "OK: Rota joaju.{\$DOMAIN:lohn.in} declarada no Caddyfile do obizero."
-fi
-
-if ! grep -q "reverse_proxy joaju:3000" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: reverse_proxy joaju:3000 ausente no Caddyfile do obizero."
-    FAILED=1
-fi
-
-if awk '/joaju/{flag=1} flag; /^}/{if(flag) exit}' "$OBIZERO_CADDYFILE" | grep -q "import vpn_only"; then
-    echo "OK: Proteção 'import vpn_only' configurada para a rota do Joaju."
-else
-    echo "FALHA: Rota do Joaju deve conter 'import vpn_only'."
-    FAILED=1
-fi
 
 if command -v docker >/dev/null 2>&1; then
     if cat "$OBIZERO_CADDYFILE" | docker run --rm -i -e CF_TOKEN=0000000000000000000000000000000000000000 caddy:custom-cloudflare caddy adapt --adapter caddyfile --config - >/dev/null 2>&1; then

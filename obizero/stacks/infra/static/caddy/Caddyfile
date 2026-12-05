@@ -47,8 +47,8 @@ dash.{$DOMAIN:lohn.in} {
 	reverse_proxy dashboard:3000
 }
 
-# Webmail (SnappyMail) - Suporta tanto mail.lohn.in quanto mail.lumen.pink
-mail.{$DOMAIN:lohn.in}, mail.lumen.pink {
+# Webmail (SnappyMail) - Acesso exclusivo via VPN em mail.lohn.in
+mail.{$DOMAIN:lohn.in} {
 	import vpn_only
 	import authelia_auth
 	reverse_proxy webmail:8888
@@ -148,45 +148,11 @@ dav.{$DOMAIN:lohn.in} {
 	reverse_proxy webdav:8080
 }
 
-# Gateway de IA Local e Independente (Rotas Predefinidas para LLM, VLM, TTS, STT e Biometria)
+# Interface de IA (Open WebUI)
 ai.{$DOMAIN:lohn.in} {
 	import vpn_only
-
-	# 1. Rotas de Texto e Modelos (Ollama na GPU GTX 1050)
-	handle /v1/chat/completions* {
-		reverse_proxy ollama:11434
-	}
-	handle /v1/models* {
-		reverse_proxy ollama:11434
-	}
-	handle /api/* {
-		reverse_proxy ollama:11434
-	}
-
-	# 2. Rota de Transcrição de Áudio (STT via Faster-Whisper / Wyoming)
-	handle /v1/audio/transcriptions* {
-		reverse_proxy aendub:9000
-	}
-
-	# 3. Rota de Síntese de Voz (TTS via Piper / Wyoming)
-	handle /v1/audio/speech* {
-		reverse_proxy nheengatu:10200
-	}
-
-	# 4. Rota de Biometria Vocal (Identificação de Locutor)
-	handle /v1/audio/identify-speaker* {
-		reverse_proxy voiceprint:8000
-	}
-
-	# 5. Rota de Reconhecimento Facial de Pessoas (CompreFace)
-	handle /v1/faces/* {
-		reverse_proxy compreface:8000
-	}
-
-	# Fallback padrão para API nativa do Ollama
-	handle {
-		reverse_proxy ollama:11434
-	}
+	import authelia_auth
+	reverse_proxy baquara_ui:8080
 }
 
 # Home Assistant
@@ -202,7 +168,7 @@ docs.{$DOMAIN:lohn.in} {
 	reverse_proxy docs:8000
 }
 
-# Forgejo Git Server (Acesso público e interno - Gambi)
+# Forgejo Git Server (Exclusivo em gambi.2lp.in)
 gambi.2lp.in {
 	reverse_proxy forgejo:3000
 }
@@ -211,12 +177,6 @@ gambi.2lp.in {
 lacraia.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy lacraia:2011
-}
-
-# Joaju Academic Compiler & Diagram Renderer
-joaju.{$DOMAIN:lohn.in} {
-	import vpn_only
-	reverse_proxy joaju:3000
 }
 
 # Smolclient & Servidor de Email/Calendario (Lauda)
@@ -228,7 +188,7 @@ lauda.{$DOMAIN:lohn.in} {
 # Destilador Editorial & Extrator Tipográfico na Borda (Resenha - restrito à VPN)
 resenha.{$DOMAIN:lohn.in} {
 	import vpn_only
-	reverse_proxy resenha:3035
+	reverse_proxy resenha:3030
 }
 
 # Crates.io Pull-Through Cache (Offline-first sparse registry proxy)
@@ -253,3 +213,48 @@ biruta.{$DOMAIN:lohn.in} {
 gossnab.{$DOMAIN:lohn.in} {
 	reverse_proxy gossnabd:8080
 }
+
+# Cofre Autônomo de Arquivos e Fotos (Mocambo / WebDAV Zotero)
+mocambo.{$DOMAIN:lohn.in} {
+	import vpn_only
+
+	# Healthcheck aberto (monitoramento e probes sem credencial)
+	handle /health {
+		reverse_proxy mocambo:8080
+	}
+
+	# Desafio 401 Basic para WebDAV sem credenciais (Zotero/rclone/Finder)
+	@dav_unauth {
+		path /dav*
+		not header Authorization *
+		not header Cookie *authelia_session*
+	}
+	handle @dav_unauth {
+		header WWW-Authenticate `Basic realm="Mocambo Vault"`
+		respond "Unauthorized" 401
+	}
+
+	# Autenticação centralizada via Authelia (suporta SSO web e Basic Auth do LLDAP)
+	handle {
+		forward_auth aaa:9091 {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+		}
+		reverse_proxy mocambo:8080
+	}
+
+	# Redirecionamento amigável para tela de login web apenas em navegadores
+	handle_errors {
+		@browser {
+			expression `{err.status_code} == 401`
+			not path /dav*
+			not header Authorization *
+		}
+		redir @browser https://auth.{labels.1}.{labels.0}/?rd={scheme}://{host}{uri}
+	}
+}
+
+
+
+
+

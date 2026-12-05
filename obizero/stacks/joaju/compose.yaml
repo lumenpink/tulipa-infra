@@ -1,45 +1,18 @@
 services:
-  # 1. Compilador de Diagramas Acadêmicos e Gráficos Científicos
+  # Joaju Web HTTP service (Pure Rust Axum daemon + static assets)
   joaju:
-    image: lumenpink/joaju:latest
+    image: lumenpink/joaju-web:latest
     container_name: joaju
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       - PORT=3000
-      - KROKI_HOST=http://kroki_gateway:8000
     volumes:
       - ./data:/data
-    networks:
-      - joaju_net
-      - public_net
-    depends_on:
-      - kroki
-
-  # 2. Gateway do Kroki (encaminha requisições gráficas multi-engine)
-  kroki:
-    image: yuzutech/kroki:0.32.1
-    container_name: kroki_gateway
-    restart: unless-stopped
-    environment:
-      - KROKI_MERMAID_HOST=kroki-mermaid
-      - KROKI_MERMAID_PORT=8002
-    networks:
-      - joaju_net
-    depends_on:
-      - kroki-mermaid
-
-  # 3. Renderizador isolado de diagramas Mermaid (Chromium headless)
-  kroki-mermaid:
-    image: yuzutech/kroki-mermaid:0.32.1
-    container_name: kroki_mermaid
-    restart: unless-stopped
     networks:
       - joaju_net
 
 networks:
   joaju_net:
     driver: bridge
-  public_net:
-    external: true

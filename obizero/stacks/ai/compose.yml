@@ -22,16 +22,6 @@ services:
     volumes:
       - ./data/ollama:/root/.ollama
 
-  voiceprint:
-    container_name: voiceprint
-    image: ghcr.io/speechbrain/voiceprint:latest
-    restart: always
-    networks:
-      - internal_net
-      - public_net
-    volumes:
-      - ./data/voiceprint:/app/data
-
 networks:
   internal_net:
     external: true

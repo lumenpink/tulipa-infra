@@ -27,8 +27,8 @@ else
         FAILED=1
     fi
 
-    if ! grep -q "code.forgejo.org/forgejo/forgejo:10.0.1" "$FORGEJO_COMPOSE"; then
-        echo "FALHA: Imagem oficial 'code.forgejo.org/forgejo/forgejo:10.0.1' não encontrada."
+    if ! grep -q "code.forgejo.org/forgejo/forgejo:17.0.0" "$FORGEJO_COMPOSE"; then
+        echo "FALHA: Imagem oficial 'code.forgejo.org/forgejo/forgejo:17.0.0' não encontrada."
         FAILED=1
     fi
 
