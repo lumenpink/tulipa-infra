@@ -40,7 +40,7 @@ for directive in "ExecStart=/usr/local/bin/samba-webp-to-jpg.sh" "User=lumen" "G
 done
 
 echo "=== [TEST] 2. Validando configuração Samba e hook em install_obizero.sh ==="
-for expected in "samba" "inotify-tools" "detox" "imagemagick" "\[mediacenter\]" "\[toJPG\]" "/media/hd2/toJPG" "samba-webp-to-jpg.service"; do
+for expected in "samba" "wsdd2" "inotify-tools" "detox" "imagemagick" "\[mediacenter\]" "\[toJPG\]" "/media/hd2/toJPG" "samba-webp-to-jpg.service"; do
     if ! grep -q "$expected" "$INSTALLER"; then
         echo "FALHA: $INSTALLER não referencia '$expected'." >&2
         exit 1
