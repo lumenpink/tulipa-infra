@@ -49,8 +49,8 @@ for unit in \
     fi
 done
 
-echo "=== [TEST] 4. Validando crons idempotentes e vínculo de stacks ==="
-for expected in "baquara-cleaner.sh" "prune-stuck-tasks.sh" "/etc/cloudflared/tunnel.env" "stacks"; do
+echo "=== [TEST] 4. Validando crons idempotentes, CUDA/driver e vínculo de stacks ==="
+for expected in "nvidia-driver" "nvidia-cuda-toolkit" "baquara-cleaner.sh" "prune-stuck-tasks.sh" "/etc/cloudflared/tunnel.env" "stacks"; do
     if ! grep -q "$expected" "$INSTALLER"; then
         echo "FALHA: $INSTALLER não configura '$expected'." >&2
         exit 1
