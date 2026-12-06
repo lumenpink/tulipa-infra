@@ -9,4 +9,4 @@ Para crash recovery completo em `obizero`, o instalador `obizero/install_obizero
   - Executado no bloco `CORE` de `obizero/install_obizero.sh` antes de `shared/install_docker.sh` quando GPU NVIDIA é detectada (`lspci` ou `nvidia-smi`).
 
 ## 3. Critérios de Aceite DD-TDD
-- [ ] `tests/infra/test_install_obizero_completeness.sh` valida a instalação de `nvidia-driver` e `nvidia-cuda-toolkit` em `obizero/install_obizero.sh`.
+- [x] `tests/infra/test_install_obizero_completeness.sh` valida a instalação de `nvidia-driver` e `nvidia-cuda-toolkit` em `obizero/install_obizero.sh`.
