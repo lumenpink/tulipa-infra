@@ -254,6 +254,24 @@ mocambo.{$DOMAIN:lohn.in} {
 	}
 }
 
+# Estação de Transcrição, Diarização e Busca Semântica de Aulas (Gralha)
+gralha.{$DOMAIN:lohn.in} {
+	import vpn_only
+
+	@protected not path /healthz
+	forward_auth @protected aaa:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+
+	reverse_proxy gralha:7860
+
+	handle_errors {
+		@unauthorized expression `{err.status_code} == 401`
+		redir @unauthorized https://auth.{labels.1}.{labels.0}/?rd={scheme}://{host}{uri}
+	}
+}
+
 
 
 

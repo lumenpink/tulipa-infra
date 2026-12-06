@@ -1,0 +1,40 @@
+services:
+  gralha:
+    image: gambi.2lp.in/lumen/gralha:0.1.0-dev.36-20261206.4da5fa5
+    container_name: gralha
+    restart: unless-stopped
+    user: "1000:1000"
+    networks:
+      - internal_net
+      - public_net
+    volumes:
+      - ./data:/app/data
+      - ./cache/models:/app/models
+      - ./cache/logs:/app/logs
+    environment:
+      - RUST_LOG=gralha=info
+      - GRALHA_BIND_ADDR=0.0.0.0:7860
+      - GRALHA_OLLAMA_URL=http://ollama:11434
+      - GRALHA_OLLAMA_MODEL=qwen2.5:3b
+      - GRALHA_WHISPER_BEAM_SIZE=3
+      - GRALHA_MOCAMBO_URL=http://mocambo:8080
+      - GRALHA_INTERNAL_API_TOKEN=${GRALHA_INTERNAL_API_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7860/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  internal_net:
+    external: true
+  public_net:
+    external: true
