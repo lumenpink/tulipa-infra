@@ -260,6 +260,10 @@ fi
 
 # --- 4. CORE ---
 if [[ $CHOICES == *"CORE"* ]]; then
+    if lspci 2>/dev/null | grep -qi nvidia || command -v nvidia-smi &>/dev/null; then
+        log "GPU NVIDIA detectada. Garantindo nvidia-driver e nvidia-cuda-toolkit (nvcc)..."
+        DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-driver nvidia-cuda-toolkit >/dev/null
+    fi
     if [ -f "$SCRIPT_DIR/../shared/install_docker.sh" ]; then
         bash "$SCRIPT_DIR/../shared/install_docker.sh"
     fi
