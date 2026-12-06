@@ -32,9 +32,9 @@ mx.2lp.in {
 	respond "OK" 200
 }
 
-# Forgejo Git Server Edge Reverse Proxy (Gambi)
+# Forgejo Git Server Edge Reverse Proxy (Gambi - porta 3030 no obizero; 3000 pertence ao Joaju)
 gambi.2lp.in {
-	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:3000
+	reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:3030
 }
 
 # La Craia Micro-Relay WebSocket para Van / 5G
