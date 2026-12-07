@@ -6,7 +6,13 @@ services:
     environment:
       - USER_UID=1000
       - USER_GID=1000
+      - FORGEJO__log__LEVEL=Warn
       - FORGEJO__webhook__ALLOWED_HOST_LIST=external,private,gossnab.lohn.in,gossnabd
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
     networks:
       - internal_net
       - public_net
