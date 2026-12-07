@@ -194,5 +194,82 @@ else
 fi
 rm -f "$TMP_MUTANT"
 
+echo "=== [TEST] 9. Teste hermético de parada manual vs queda real no watchdog (Ticket #109) ==="
+WD_TEST_DIR="$(mktemp -d)"
+MOCK_BIN="$WD_TEST_DIR/bin"
+MOCK_PAUSED="$WD_TEST_DIR/paused"
+RESTART_LOG="$WD_TEST_DIR/restarts.log"
+mkdir -p "$MOCK_BIN" "$MOCK_PAUSED"
+touch "$MOCK_PAUSED/radarr_paused"
+
+cat > "$MOCK_BIN/systemctl" << 'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+cat > "$MOCK_BIN/logger" << 'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+cat > "$MOCK_BIN/docker" << EOF
+#!/usr/bin/env bash
+case "\$1" in
+  ps)
+    printf 'gralha_manual Exited (137) 10 seconds ago\n'
+    printf 'sonarr_crash Exited (137) 10 seconds ago\n'
+    printf 'radarr_paused Exited (137) 10 seconds ago\n'
+    printf 'jellyfin_label Exited (137) 10 seconds ago\n'
+    ;;
+  inspect)
+    target="\${*: -1}"
+    fmt="\$*"
+    if [[ "\$fmt" == *"watchdog.ignore"* ]]; then
+      [ "\$target" = "jellyfin_label" ] && echo "true" || echo ""
+    elif [[ "\$fmt" == *"FinishedAt"* ]]; then
+      echo "2026-12-07T00:00:00Z"
+    fi
+    ;;
+  events)
+    if [[ "\$*" == *"container=gralha_manual"* ]]; then
+      echo "stop"
+    fi
+    ;;
+  restart)
+    echo "\$2" >> "$RESTART_LOG"
+    ;;
+  compose)
+    echo "running_ok"
+    ;;
+esac
+EOF
+chmod +x "$MOCK_BIN/systemctl" "$MOCK_BIN/logger" "$MOCK_BIN/docker"
+
+PATH="$MOCK_BIN:$PATH" \
+SCCACHE_BIN="/nonexistent" \
+WATCHDOG_PAUSED_DIR="$MOCK_PAUSED" \
+bash "$WATCHDOG_SCRIPT"
+
+if grep -q "gralha_manual" "$RESTART_LOG" 2>/dev/null; then
+    echo "FALHA: watchdog reiniciou contêiner parado manualmente via docker stop (gralha_manual)." >&2
+    rm -rf "$WD_TEST_DIR"
+    exit 1
+fi
+if grep -q "radarr_paused" "$RESTART_LOG" 2>/dev/null; then
+    echo "FALHA: watchdog reiniciou contêiner com marcador em WATCHDOG_PAUSED_DIR (radarr_paused)." >&2
+    rm -rf "$WD_TEST_DIR"
+    exit 1
+fi
+if grep -q "jellyfin_label" "$RESTART_LOG" 2>/dev/null; then
+    echo "FALHA: watchdog reiniciou contêiner com label watchdog.ignore=true (jellyfin_label)." >&2
+    rm -rf "$WD_TEST_DIR"
+    exit 1
+fi
+if ! grep -q "sonarr_crash" "$RESTART_LOG" 2>/dev/null; then
+    echo "FALHA: watchdog não reiniciou contêiner que caiu sem evento stop (sonarr_crash)." >&2
+    rm -rf "$WD_TEST_DIR"
+    exit 1
+fi
+rm -rf "$WD_TEST_DIR"
+echo "  [PASS] Watchdog respeitou paradas manuais/marcadores e reiniciou apenas queda real."
+
 echo "=== [SUCESSO] Todas as asserções e testes de resiliência foram aprovados! ==="
 exit 0
