@@ -76,9 +76,13 @@ flowchart TD
      - Encerramento forçado dos processos `sccache` defuntos/travados.
      - Limpeza de arquivos de trava órfãos (`*.lock`) no diretório do sccache.
      - Notificação e liberação da fila para evitar bloqueio nas próximas compilações.
-- **Auto-restart de Contêineres Caídos:**
-  - Itera sobre os serviços monitorados.
-  - Para qualquer contêiner com status `exited` com erro ou `dead`, executa `docker compose -f <compose> up -d --pull never <serviço>`.
+- **Auto-restart de Contêineres Caídos (com respeito a parada manual — Ticket #109):**
+  - Itera sobre contêineres `dead` ou `exited` (exceto código `0` e tasks efêmeras de runner).
+  - Antes de reiniciar, ignora o contêiner se houver qualquer sinal confiável de parada/pausa intencional:
+    1. Label `watchdog.ignore=true` no contêiner;
+    2. Arquivo marcador em `${WATCHDOG_PAUSED_DIR:-/var/lib/media-watchdog/paused}/<nome>` (para retomar, remover o arquivo e rodar `docker start <nome>`);
+    3. Evento `stop` registrado pelo `dockerd` próximo ao `FinishedAt` (via `docker events --filter container=<nome> --filter event=stop`), distinguindo `docker stop` manual de quedas reais (`die`/`oom` sem `stop`).
+  - **Alternativas descartadas:** (a) *Filtrar apenas por `ExitCode` 137/143* — descartada porque OOM killer e `SIGKILL` externo também produzem 137; (b) *Exigir apenas arquivo marcador/label manual* — descartada porque um `docker stop` emergencial sem marcador prévio continuaria sendo revertido em até 2 minutos.
 
 ### 3.4. Units Systemd
 - `roles/systemd/media-watchdog.service`: tipo `oneshot` chamando `/usr/local/bin/media-watchdog.sh`.
