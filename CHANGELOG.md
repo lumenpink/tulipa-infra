@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (watchdog) respeitar paradas manuais via docker events/label/marcador em media-watchdog.sh (closes #109)
   - (obitwo) expurgar internal_net de storage compose (closes #94)
   - (ci) cobrir testes da raiz de tests na execucao da esteira do forgejo (closes #90)
   - (tests) expurgar caminho legado baquara-infra e alinhar gostver em teste do watchtower (closes #89)
