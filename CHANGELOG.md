@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Bug Fixes
+  - (forgejo) configurar rotacao json-file e FORGEJO__log__LEVEL=Warn no compose (closes #110)
   - (watchdog) respeitar paradas manuais via docker events/label/marcador em media-watchdog.sh (closes #109)
   - (obitwo) expurgar internal_net de storage compose (closes #94)
   - (ci) cobrir testes da raiz de tests na execucao da esteira do forgejo (closes #90)
