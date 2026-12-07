@@ -89,11 +89,12 @@ services:
     environment:
       - LAUDA_LISTEN_ADDR=0.0.0.0:8432
       - LAUDA_MAILDIR_PATH=/var/mail/lumen.pink/hi
-      - LAUDA_MODEL_PATH=/models/multilingual-e5-small
+      - LAUDA_OLLAMA_URL=http://ollama:11434
+      - LAUDA_OLLAMA_MODEL=bge-m3
+      - LAUDA_OLLAMA_KEEP_ALIVE=2m
       - LAUDA_JWT_SECRET=${JWT_SECRET:-lauda_production_mail_secret_change_in_prod}
     volumes:
       - ./data/dms/mail-data/:/var/mail:rw
-      - ./models:/models:ro
       - /etc/localtime:/etc/localtime:ro
     networks:
       - mail_net
