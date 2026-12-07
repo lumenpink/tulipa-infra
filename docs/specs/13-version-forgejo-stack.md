@@ -28,6 +28,10 @@ Além do versionamento estrito da stack, esta especificação estabelece os segu
 - **Ambiente**:
   - `USER_UID=1000`
   - `USER_GID=1000`
+  - `FORGEJO__log__LEVEL=Warn` (suprime logs `[I]` rotineiros de `[router] completed ... 200 OK`, preservando avisos `[W]` como `router: slow` e erros `[E]`; Ticket #110)
+- **Rotação de Logs Docker (`#110`)**:
+  - Driver `json-file` com `max-size: "50m"` e `max-file: "3"` (teto de 150 MB), evitando crescimento irrestrito do JSON log no disco raiz (`/`).
+  - **Alternativas descartadas:** (a) *Driver `none`* — descartada por inviabilizar diagnóstico rápido via `docker logs`; (b) *`FORGEJO__log__LEVEL=Error`* — descartada por ocultar avisos `[W]` de latência (`router: slow`).
 - **Redes**:
   - `internal_net` (external: true)
   - `public_net` (external: true)
