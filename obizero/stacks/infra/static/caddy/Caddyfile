@@ -223,6 +223,12 @@ mocambo.{$DOMAIN:lohn.in} {
 		reverse_proxy mocambo:8080
 	}
 
+	# Token de serviço (ex.: Blau): bypassa Authelia para o próprio Mocambo validar o Bearer
+	@service_token header Authorization "Bearer moca_svc_*"
+	handle @service_token {
+		reverse_proxy mocambo:8080
+	}
+
 	# Desafio 401 Basic para WebDAV sem credenciais (Zotero/rclone/Finder)
 	@dav_unauth {
 		path /dav*
