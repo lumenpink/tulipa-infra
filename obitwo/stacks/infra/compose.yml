@@ -11,6 +11,7 @@ services:
       - public_net
     volumes:
       - ./static/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./static/fera:/srv/fera:ro
       - ./data/caddy:/data
       - ./cache/caddy:/config
     environment:

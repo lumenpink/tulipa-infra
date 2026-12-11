@@ -49,3 +49,11 @@ zotero.2lp.in {
 }
 
 
+
+# Fera do Futebol (jogo Wasm estatico, build versionado neste repo)
+fera.2lp.in {
+	encode zstd gzip
+	root * /srv/fera
+	header Cache-Control "no-cache"
+	file_server
+}
