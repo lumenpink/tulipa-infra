@@ -30,6 +30,7 @@ services:
       - SESSION_SECRET=${SESSION_SECRET}
       - LDAP_BASE_DN=${LDAP_BASE_DN}
       - LLDAP_ADMIN_PASSWORD=${LLDAP_ADMIN_PASSWORD}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
     volumes:
       - ./static/authelia/configuration.yml:/config/configuration.yml:ro
       - ./static/authelia/oidc_key.pem:/config/oidc_key.pem:ro

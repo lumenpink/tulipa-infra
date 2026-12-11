@@ -31,8 +31,15 @@ storage:
     path: /config/db/db.sqlite3
 
 notifier:
-  filesystem:
-    filename: /config/db/notification.txt
+  disable_startup_check: false
+  smtp:
+    address: 'submission://mail.lohn.in:587'
+    username: 'noreply@lumen.pink'
+    password: '{{ env "SMTP_PASSWORD" }}'
+    sender: 'Authelia <noreply@lumen.pink>'
+    identifier: 'auth.lohn.in'
+    subject: '[Authelia] {title}'
+    startup_check_address: 'noreply@lumen.pink'
 
 authentication_backend:
   ldap:
