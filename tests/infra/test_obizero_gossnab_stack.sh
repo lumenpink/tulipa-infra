@@ -31,9 +31,19 @@ else
         FAILED=1
     fi
 
-    # 3. Validar rede public_net externa
+    # 3. Validar rede public_net externa e MagicDNS Tailscale
     if ! grep -q "public_net" "$GOSSNAB_COMPOSE"; then
         echo "FALHA: Rede public_net ausente no compose do Gossnab."
+        FAILED=1
+    fi
+
+    if ! grep -q "100.100.100.100" "$GOSSNAB_COMPOSE"; then
+        echo "FALHA: DNS Tailscale (100.100.100.100) ausente no compose do Gossnab."
+        FAILED=1
+    fi
+
+    if ! grep -q "ide-gondola.ts.net" "$GOSSNAB_COMPOSE"; then
+        echo "FALHA: dns_search ide-gondola.ts.net ausente no compose do Gossnab."
         FAILED=1
     fi
 

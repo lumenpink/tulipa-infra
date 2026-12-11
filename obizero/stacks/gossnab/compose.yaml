@@ -22,6 +22,10 @@ services:
       - /etc/localtime:/etc/localtime:ro
     networks:
       - public_net
+    dns:
+      - 100.100.100.100
+    dns_search:
+      - ide-gondola.ts.net
     healthcheck:
       test: ["CMD-SHELL", "curl -fsSL http://127.0.0.1:8080/healthz || exit 1"]
       interval: 10s
