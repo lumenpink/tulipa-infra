@@ -76,9 +76,9 @@ if ! grep -qF "ai.{\$DOMAIN:lohn.in}" "$OBIZERO_CADDYFILE"; then
     FAILED=1
 fi
 
-# 6. Validar serviços de voz nas stacks Docker Compose
-if ! grep -q "nheengatu:" "$HOME_COMPOSE" || ! grep -q "wyoming-piper" "$HOME_COMPOSE"; then
-    echo "FALHA: Serviço TTS 'nheengatu' ausente em home/compose.yml."
+# 6. Validar ausência dos serviços descomissionados nas stacks Docker Compose (#116)
+if grep -qE "^\s*nheengatu:" "$HOME_COMPOSE" || grep -q "wyoming-piper" "$HOME_COMPOSE"; then
+    echo "FALHA: Serviço descomissionado 'nheengatu' (wyoming-piper) ainda presente em home/compose.yaml."
     FAILED=1
 fi
 

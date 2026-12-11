@@ -1,4 +1,4 @@
-# Spec #116: Descomissionamento de `aendub` (Faster-Whisper), `suwayomi` (Tachidesk) e `docs` (Paperless-ngx)
+# Spec #116: Descomissionamento de `aendub` (Faster-Whisper), `nheengatu` (Wyoming-Piper), `suwayomi` (Tachidesk) e `docs` (Paperless-ngx)
 
 - **Ticket:** `#116`
 - **Branch:** `feat/116-descomissionar-whisper-suwayomi-paperless`
@@ -10,21 +10,21 @@ Em 11/12/2026, o nó `obizero` (15 GiB RAM, SSD SATA único `sda` para `/` e swa
 
 ### Alternativas avaliadas e descartadas
 - **Apenas limitar memória (`mem_limit`) nos containers:** descartado porque os serviços estavam ociosos e sem uso previsto, e mesmo com limite continuariam competindo por RAM e empurrando páginas para o swap.
-- **Remover `auth_cache` (Redis) ou `nheengatu` (Wyoming-Piper):** descartado porque `auth_cache` é compartilhado com Authelia/sessões e `nheengatu` (TTS) foi mantido em operação.
+- **Remover `auth_cache` (Redis):** descartado porque `auth_cache` é compartilhado com Authelia/sessões.
 - **Remover `GRALHA_WHISPER_BEAM_SIZE` em `obizero/stacks/gralha/compose.yaml`:** descartado porque pertence ao serviço `gralha`, não ao container `aendub`.
 
 ### Decisão
-1. Remover `aendub` e `docs` de `obizero/stacks/home/compose.yaml`.
+1. Remover `aendub`, `nheengatu` e `docs` de `obizero/stacks/home/compose.yaml`.
 2. Remover `suwayomi` de `obizero/stacks/media/compose.yaml` (mantendo `komga` e `flaresolverr`).
 3. Remover rotas `mangarr`/`suwayomi` e `docs` de `obizero/stacks/infra/static/caddy/Caddyfile`.
 4. Remover entrada `Paperless` de `obizero/stacks/infra/static/homepage/services.yaml`.
 5. Remover `suwayomi` dos healthchecks em `scripts/media-manager` e `scripts/hd-automount-recovery.sh`.
-6. Remover `WHISPER_TAG` e `PAPERLESS_TAG` de `tulipa_tags.sh`.
+6. Remover `WHISPER_TAG`, `PIPER_TAG` e `PAPERLESS_TAG` de `tulipa_tags.sh`.
 7. Atualizar documentação (`obizero/stacks/ai/docs/STACK_AI_GPU_ARQUITETURA.md`) e testes (`tests/infra/test_obizero_ai_gateway_stack.sh` e `tests/media/test_manga_pipeline.sh`) para validar a ausência desses serviços.
 8. No host `obizero`, `fluidsynth.service` foi parado, desabilitado e mascarado em escopo de usuário (`systemctl --user mask fluidsynth.service`).
 
 ## 2. Critérios de Aceitação
-- [x] `obizero/stacks/home/compose.yaml` não declara `aendub` nem `docs`, e passa em `docker compose config`.
+- [x] `obizero/stacks/home/compose.yaml` não declara `aendub`, `nheengatu` nem `docs`, e passa em `docker compose config`.
 - [x] `obizero/stacks/media/compose.yaml` não declara `suwayomi`, mantém `komga` com `create_host_path: false`, e passa em `docker compose config`.
 - [x] `obizero/stacks/infra/static/caddy/Caddyfile` não possui rotas para `suwayomi` ou `docs`, e passa em `caddy adapt`.
 - [x] `scripts/media-manager` e `scripts/hd-automount-recovery.sh` não monitoram `suwayomi`.

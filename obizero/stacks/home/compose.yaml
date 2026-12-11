@@ -9,17 +9,6 @@ services:
     volumes:
       - ./data/ha_config:/config
 
-  nheengatu:
-    container_name: nheengatu
-    image: rhasspy/wyoming-piper:latest
-    restart: always
-    volumes:
-      - ./data/wyoming_piper:/data
-    command: --voice pt_BR-faber-medium --uri tcp://0.0.0.0:10200
-    networks:
-      - internal_net
-      - public_net
-
 networks:
   internal_net:
     external: true
