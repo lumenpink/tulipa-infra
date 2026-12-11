@@ -6,6 +6,7 @@
 
 # Arquivos de ambiente e segredos
 **/.env
+**/forgejo-runner/config.yaml
 .tulipa.conf
 .baquara.conf
 .system_secrets
