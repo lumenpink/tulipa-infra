@@ -11,7 +11,7 @@ if [ -f "$SCRIPT_DIR/../shared/setup_base_oci.sh" ]; then
     bash "$SCRIPT_DIR/../shared/setup_base_oci.sh"
 fi
 
-# 2. Executar setup base do Dockge compartilhado
+# 2. Executar setup base de containers compartilhados
 if [ -f "$SCRIPT_DIR/../shared/run_base_containers.sh" ]; then
     bash "$SCRIPT_DIR/../shared/run_base_containers.sh"
 fi

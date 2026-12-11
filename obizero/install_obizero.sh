@@ -273,7 +273,7 @@ fi
 if [[ $CHOICES == *"HOMELAB"* ]]; then
     log "Configurando Stacks do Homelab..."
 
-    # Executa o setup base do Dockge compartilhado
+    # Executa o setup base de containers compartilhados
     if [ -f "$SCRIPT_DIR/../shared/run_base_containers.sh" ]; then
         bash "$SCRIPT_DIR/../shared/run_base_containers.sh"
     fi

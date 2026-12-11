@@ -17,7 +17,6 @@ declare -A IMAGES=(
     ["STALWART_TAG"]="stalwartlabs/stalwart"
     ["TMAIL_TAG"]="linagora/tmail-web"
     ["PORTAINER_TAG"]="portainer/portainer-ce"
-    ["DOCKGE_TAG"]="louislam/dockge"
 )
 
 # Mapeamento 2: Variável -> Repositório do GitHub (A Fonte da Verdade)
@@ -32,7 +31,6 @@ declare -A GITHUB_REPOS=(
     ["TECHNITIUM_TAG"]="TechnitiumSoftware/DnsServer"
     ["STALWART_TAG"]="stalwartlabs/mail-server"
     ["PORTAINER_TAG"]="portainer/portainer"
-    ["DOCKGE_TAG"]="louislam/dockge"
 )
 
 # Cores
