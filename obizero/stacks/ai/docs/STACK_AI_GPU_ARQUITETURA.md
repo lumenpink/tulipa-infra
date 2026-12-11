@@ -79,12 +79,7 @@ ai.{$DOMAIN:lohn.in} {
 		reverse_proxy ollama:11434
 	}
 
-	# 2. Rota de Transcrição de Áudio (STT via Faster-Whisper / Wyoming)
-	handle /v1/audio/transcriptions* {
-		reverse_proxy aendub:9000
-	}
-
-	# 3. Rota de Síntese de Voz (TTS via Piper / Wyoming)
+	# 2. Rota de Síntese de Voz (TTS via Piper / Wyoming)
 	handle /v1/audio/speech* {
 		reverse_proxy nheengatu:10200
 	}
@@ -117,7 +112,6 @@ O Baquara AI adota uma estratégia de alternância dinâmica de modelos na VRAM 
 | **`llama3.2:3b`** | LLM | GPU (GTX 1050 ~2.5 GB) | Geração de texto, raciocínio e redação em PT-BR. |
 | **`moondream:1.8b`** | VLM | GPU (GTX 1050 ~1.8 GB) | Descrição visual, legendagem e análise de imagem sob demanda. |
 | **`piper` (`nheengatu`)** | TTS | CPU (i5 / Wyoming) | Síntese de voz pt-BR (`faber-medium`) integrada ao Home Assistant. |
-| **`faster-whisper` (`aendub`)** | STT | CPU (i5 / Wyoming) | Transcrição e reconhecimento de fala pt integrada ao Home Assistant. |
 | **`voiceprint`** | Biometria | CPU (i5 / ECAPA-TDNN) | Identificação do locutor (quem está falando com o assistente). |
 | **`compreface`** | Visão | CPU (i5) | Reconhecimento facial de pessoas via câmeras do Home Assistant. |
 

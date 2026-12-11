@@ -115,13 +115,6 @@ manga.{$DOMAIN:lohn.in} {
 	reverse_proxy komga:25600
 }
 
-# Download e Monitoramento de Mangás (Mangarr / Suwayomi-Server)
-mangarr.{$DOMAIN:lohn.in}, suwayomi.{$DOMAIN:lohn.in} {
-	import vpn_only
-	import authelia_auth
-	reverse_proxy suwayomi:4567
-}
-
 # Gerenciamento de Livros e Audiolivros (Readarr)
 readarr.{$DOMAIN:lohn.in} {
 	import vpn_only
@@ -159,13 +152,6 @@ ai.{$DOMAIN:lohn.in} {
 home.{$DOMAIN:lohn.in} {
 	import vpn_only
 	reverse_proxy home:8123
-}
-
-# Gestão Documental (Paperless-ngx)
-docs.{$DOMAIN:lohn.in} {
-	import vpn_only
-	import authelia_auth
-	reverse_proxy docs:8000
 }
 
 # Forgejo Git Server (Exclusivo em gambi.2lp.in)

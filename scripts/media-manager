@@ -178,7 +178,6 @@ cmd_status() {
         "audiobookshelf:13378:/healthcheck"
         "qbittorrent:8181:/"
         "komga:25600:/"
-        "suwayomi:4567:/"
         "unmanic:8888:/"
     )
 

@@ -136,7 +136,7 @@ send_recovery_email() {
     local checked_services=()
 
     if [ "$uuid" = "9830CEF930CEDCFE" ]; then
-        checked_services=("jellyfin" "qbittorrent" "radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "readarr" "audiobookshelf" "komga" "suwayomi" "unmanic")
+        checked_services=("jellyfin" "qbittorrent" "radarr" "sonarr" "bazarr" "prowlarr" "jellyseerr" "readarr" "audiobookshelf" "komga" "unmanic")
     elif [ "$uuid" = "644808284807F796" ]; then
         checked_services=("forgejo" "forgejo-runner" "apt-cache" "crates-cache")
     else

@@ -82,8 +82,13 @@ if ! grep -q "nheengatu:" "$HOME_COMPOSE" || ! grep -q "wyoming-piper" "$HOME_CO
     FAILED=1
 fi
 
-if ! grep -q "aendub:" "$HOME_COMPOSE" || ! grep -q "faster-whisper" "$HOME_COMPOSE"; then
-    echo "FALHA: Serviço STT 'aendub' ausente em home/compose.yml."
+if grep -qE "^\s*aendub:" "$HOME_COMPOSE" || grep -q "faster-whisper" "$HOME_COMPOSE"; then
+    echo "FALHA: Serviço descomissionado 'aendub' (faster-whisper) ainda presente em home/compose.yaml."
+    FAILED=1
+fi
+
+if grep -qE "^\s*docs:" "$HOME_COMPOSE" || grep -q "paperless-ngx" "$HOME_COMPOSE"; then
+    echo "FALHA: Serviço descomissionado 'docs' (paperless-ngx) ainda presente em home/compose.yaml."
     FAILED=1
 fi
 
