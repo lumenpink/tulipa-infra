@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yml"
+COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yaml"
 WATCHER_DIR="$REPO_ROOT/obitwo/stacks/infra/fera-watcher"
 DOCKERFILE="$WATCHER_DIR/Dockerfile"
 ENTRYPOINT="$WATCHER_DIR/entrypoint.sh"

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OBITWO_INFRA_COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yml"
+OBITWO_INFRA_COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yaml"
 OBITWO_CADDYFILE="$REPO_ROOT/obitwo/stacks/infra/static/caddy/Caddyfile"
 SHARED_RUN_CONTAINERS="$REPO_ROOT/shared/run_base_containers.sh"
 OBIONE_DNS_CONF="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"

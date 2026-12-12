@@ -40,7 +40,7 @@ OBIZERO_MAIL_PORT=${OBIZERO_MAIL_PORT:-25}
 EOF
             fi
         fi
-        if [ -f "$stack/compose.yaml" ] || [ -f "$stack/compose.yml" ]; then
+        if [ -f "$stack/compose.yaml" ]; then
             stack_name=$(basename "$stack")
             echo "🚢 Subindo stack: $stack_name..."
             (cd "$stack" && docker compose up -d --build --remove-orphans)

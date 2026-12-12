@@ -6,9 +6,9 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
-OBITWO_JOAJU_COMPOSE="$REPO_ROOT/obitwo/stacks/joaju/compose.yml"
+OBITWO_JOAJU_COMPOSE="$REPO_ROOT/obitwo/stacks/joaju/compose.yaml"
 OBITWO_CADDYFILE="$REPO_ROOT/obitwo/stacks/infra/static/caddy/Caddyfile"
-OBITWO_INFRA_COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yml"
+OBITWO_INFRA_COMPOSE="$REPO_ROOT/obitwo/stacks/infra/compose.yaml"
 
 OBIZERO_JOAJU_DIR="$REPO_ROOT/obizero/stacks/joaju"
 OBIZERO_JOAJU_COMPOSE="$OBIZERO_JOAJU_DIR/compose.yaml"

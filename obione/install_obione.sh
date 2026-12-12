@@ -37,7 +37,7 @@ EOF
                 echo "TAILSCALE_IP=${TAILSCALE_IP}" >> "$stack/.env"
             fi
         fi
-        if [ -f "$stack/compose.yml" ]; then
+        if [ -f "$stack/compose.yaml" ]; then
             stack_name=$(basename "$stack")
             echo "🚢 Subindo stack: $stack_name..."
             (cd "$stack" && docker compose up -d --build --remove-orphans)

@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ERRORS=0
 
 CADDYFILE="$REPO_ROOT/obione/stacks/infra/static/caddy/Caddyfile"
-COMPOSE="$REPO_ROOT/obione/stacks/mail-relay/compose.yml"
+COMPOSE="$REPO_ROOT/obione/stacks/mail-relay/compose.yaml"
 MAIN_CF="$REPO_ROOT/obione/stacks/mail-relay/static/main.cf.template"
 ENTRYPOINT="$REPO_ROOT/obione/stacks/mail-relay/static/entrypoint.sh"
 

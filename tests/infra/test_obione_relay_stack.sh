@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RELAY_DIR="$REPO_ROOT/obione/stacks/relay"
-RELAY_COMPOSE="$RELAY_DIR/compose.yml"
+RELAY_COMPOSE="$RELAY_DIR/compose.yaml"
 OBIONE_CADDYFILE="$REPO_ROOT/obione/stacks/infra/static/caddy/Caddyfile"
 
 FAILED=0

@@ -8,7 +8,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ERRORS=0
 
-DNS_COMPOSE="$REPO_ROOT/obione/stacks/dns/compose.yml"
+DNS_COMPOSE="$REPO_ROOT/obione/stacks/dns/compose.yaml"
 DNS_CONF="$REPO_ROOT/obione/stacks/dns/static/dnsmasq.conf"
 CADDYFILE="$REPO_ROOT/obione/stacks/infra/static/caddy/Caddyfile"
 

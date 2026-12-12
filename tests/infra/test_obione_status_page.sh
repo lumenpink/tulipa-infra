@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HTML_FILE="$REPO_ROOT/obione/stacks/infra/static/www/index.html"
-COMPOSE_FILE="$REPO_ROOT/obione/stacks/infra/compose.yml"
+COMPOSE_FILE="$REPO_ROOT/obione/stacks/infra/compose.yaml"
 CADDYFILE="$REPO_ROOT/obione/stacks/infra/static/caddy/Caddyfile"
 
 FAILED=0
