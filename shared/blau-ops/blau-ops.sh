@@ -100,37 +100,10 @@ parse_lines() {
 }
 
 run_drift() {
-    local src_prefix="$NODE_NAME/stacks/"
-    local rel sub src dst found_drift=0
-
-    while IFS= read -r rel; do
-        sub="${rel#"$src_prefix"}"
-        src="$CHECKOUT_DIR/$rel"
-        dst="$STACKS_DIR/$sub"
-        if [ ! -f "$dst" ]; then
-            echo "AUSENTE_NO_HOST: $sub"
-            found_drift=1
-        elif ! cmp -s "$src" "$dst"; then
-            echo "DIVERGENTE: $sub"
-            found_drift=1
-        fi
-    done < <(git -C "$CHECKOUT_DIR" ls-files "$src_prefix")
-
-    if [ -d "$STACKS_DIR" ]; then
-        while IFS= read -r dst; do
-            sub="${dst#"$STACKS_DIR/"}"
-            case "$sub" in
-                */.env|*/.env.example|.env|.env.example|*/data/*|*/cache/*|*/logs/*) continue ;;
-            esac
-            if [ ! -f "$CHECKOUT_DIR/$src_prefix$sub" ]; then
-                echo "EXTRA_NO_HOST: $sub"
-                found_drift=1
-            fi
-        done < <(find "$STACKS_DIR" -type f)
-    fi
-
-    if [ "$found_drift" -eq 0 ]; then
-        echo "OK: sem drift entre $CHECKOUT_DIR e $STACKS_DIR."
+    if [ -n "${BLAU_OPS_CONF:-}" ]; then
+        "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/blau-ops-drift.sh" "$CONF_FILE"
+    else
+        sudo -n -u "$STACKS_USER" /usr/local/sbin/blau-ops-drift
     fi
 }
 
@@ -243,21 +216,11 @@ case "$SUBCMD" in
             echo "[DRY-RUN] sync"
             exit 0
         fi
-        BRANCH="$(git -C "$CHECKOUT_DIR" symbolic-ref --short HEAD 2>/dev/null || true)"
-        [ "$BRANCH" = "main" ] || deny "checkout fora da branch main ($BRANCH)"
-        DIRTY="$(git -C "$CHECKOUT_DIR" status --porcelain 2>/dev/null || true)"
-        [ -z "$DIRTY" ] || deny "checkout com alteracoes locais; rode drift antes"
-
         audit_log "ALLOW-L1" "$RAW_CMD"
-        BEFORE_SHA="$(git -C "$CHECKOUT_DIR" rev-parse HEAD)"
-        sudo -n -u "$STACKS_USER" /usr/bin/git -C "$CHECKOUT_DIR" pull --ff-only
-        AFTER_SHA="$(git -C "$CHECKOUT_DIR" rev-parse HEAD)"
-        if [ "$BEFORE_SHA" != "$AFTER_SHA" ]; then
-            git -C "$CHECKOUT_DIR" log --oneline "$BEFORE_SHA..$AFTER_SHA"
-        fi
-        if [ "${SYNC_MODE:-}" = "copy" ]; then
-            sudo -n -u "$STACKS_USER" /usr/local/sbin/blau-ops-sync-stacks
-            run_drift || true
+        if [ -n "${BLAU_OPS_CONF:-}" ]; then
+            "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/blau-ops-sync.sh" "$CONF_FILE"
+        else
+            sudo -n -u "$STACKS_USER" /usr/local/sbin/blau-ops-sync
         fi
         ;;
     stack-update)

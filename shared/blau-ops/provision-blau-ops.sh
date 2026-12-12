@@ -42,7 +42,8 @@ install -d -m 755 -o root -g root /etc/blau-ops
 install -m 644 -o root -g root "$CONF_SRC" /etc/blau-ops/host.conf
 install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops.sh" /usr/local/bin/blau-ops
 install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-apt-install.sh" /usr/local/sbin/blau-ops-apt-install
-install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-sync-stacks.sh" /usr/local/sbin/blau-ops-sync-stacks
+install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-drift.sh" /usr/local/sbin/blau-ops-drift
+install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-sync.sh" /usr/local/sbin/blau-ops-sync
 
 # 4. Log de auditoria gravavel pelo usuario blau
 touch /var/log/blau-ops.log

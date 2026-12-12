@@ -48,8 +48,6 @@ for s in "${STACKS[@]}"; do
 done
 
 if [ -n "${CHECKOUT_DIR:-}" ]; then
-    echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/bin/git -C $CHECKOUT_DIR pull --ff-only"
-fi
-if [ "${SYNC_MODE:-}" = "copy" ]; then
-    echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/local/sbin/blau-ops-sync-stacks"
+    echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/local/sbin/blau-ops-drift"
+    echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/local/sbin/blau-ops-sync"
 fi
