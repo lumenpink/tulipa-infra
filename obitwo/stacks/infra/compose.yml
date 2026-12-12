@@ -11,13 +11,36 @@ services:
       - public_net
     volumes:
       - ./static/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./static/fera:/srv/fera:ro
+      - ./data/fera:/srv/fera:ro
       - ./data/caddy:/data
       - ./cache/caddy:/config
     environment:
       - DOMAIN=${DOMAIN:-lohn.in}
       - APP_DOMAIN=${APP_DOMAIN:-lohn.in}
       - FUXICO_DOMAIN=${FUXICO_DOMAIN:-fuxico.lohn.in}
+
+  fera_watcher:
+    build:
+      context: ./fera-watcher
+    container_name: fera_watcher
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    volumes:
+      - ./data/fera:/srv/fera
+      - ./data/fera-repo:/repo
+    environment:
+      - REPO_URL=${FERA_REPO_URL:-https://gambi.2lp.in/lumen/fera-do-futebol.git}
+      - REPO_BRANCH=${FERA_REPO_BRANCH:-web}
+      - DIST_SUBDIR=${FERA_DIST_SUBDIR:-dist}
+      - CHECK_INTERVAL=${FERA_CHECK_INTERVAL:-60}
+    networks:
+      - public_net
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /srv/fera/index.html && find /tmp/watcher.heartbeat -mmin -5 | grep -q . || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
 
 networks:
   public_net:

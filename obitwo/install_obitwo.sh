@@ -25,6 +25,9 @@ BASE_STACKS="$SCRIPT_DIR/stacks"
 if [ -d "$BASE_STACKS" ]; then
     find "$BASE_STACKS" -mindepth 1 -maxdepth 1 -type d | while read stack; do
         mkdir -p "$stack/data" "$stack/cache"
+        if [ "$(basename "$stack")" = "infra" ]; then
+            mkdir -p "$stack/data/fera" "$stack/data/fera-repo"
+        fi
         if [ ! -f "$stack/.env" ]; then
             if [ -f "$stack/.env.example" ]; then
                 cp "$stack/.env.example" "$stack/.env"
