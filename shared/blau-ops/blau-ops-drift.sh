@@ -26,13 +26,13 @@ if [ -d "$STACKS_DIR" ]; then
     while IFS= read -r dst; do
         sub="${dst#"$STACKS_DIR/"}"
         case "$sub" in
-            */.env|*/.env.example|.env|.env.example|*/data/*|*/cache/*|*/logs/*) continue ;;
+            */.env|*/.env.example|.env|.env.example) continue ;;
         esac
         if [ ! -f "$CHECKOUT_DIR/$SRC_PREFIX$sub" ]; then
             echo "EXTRA_NO_HOST: $sub"
             found_drift=1
         fi
-    done < <(find "$STACKS_DIR" -type f)
+    done < <(find "$STACKS_DIR" \( -name data -o -name cache -o -name logs -o -name config -o -name content \) -prune -o -type f -print)
 fi
 
 if [ "$found_drift" -eq 0 ]; then
