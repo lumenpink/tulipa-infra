@@ -24,6 +24,12 @@ services:
         target: /data/media
         bind:
           create_host_path: false
+      - type: bind
+        source: /media/hd2
+        target: /data/hd2
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - 8096:8096
     restart: unless-stopped
@@ -186,14 +192,11 @@ services:
       - "992"
     volumes:
       - ./config/unmanic:/config
-      - type: bind
-        source: /media/hd1/mediacenter_data/media
-        target: /library
-        bind:
-          create_host_path: false
-      - /tmp/unmanic:/tmp/unmanic
+      - /media/hd1/mediacenter_data/media:/library
+      - ./cache/unmanic:/tmp/unmanic
     ports:
       - 8888:8888
+    cpus: 1.5
     cpu_shares: 128
     blkio_config:
       weight: 100
@@ -215,8 +218,36 @@ services:
         target: /data
         bind:
           create_host_path: false
+      - type: bind
+        source: /media/hd2/Files
+        target: /data_hd2_files
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - 25600:25600
+    networks:
+      - media_net
+
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:preview
+    container_name: suwayomi
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - FLARESOLVERR_ENABLED=true
+      - FLARESOLVERR_URL=http://flaresolverr:8191
+    volumes:
+      - ./config/suwayomi:/home/suwayomi/.local/share/Tachidesk
+      - type: bind
+        source: /media/hd1/mediacenter_data/media/manga
+        target: /manga
+        bind:
+          create_host_path: false
+    ports:
+      - 4567:4567
     networks:
       - media_net
 

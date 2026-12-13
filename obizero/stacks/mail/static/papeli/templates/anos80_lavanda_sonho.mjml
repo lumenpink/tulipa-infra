@@ -1,0 +1,58 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{ subject | default("Carta") }}</mj-title>
+    <mj-attributes>
+      <mj-all font-family="Georgia, 'Times New Roman', Palatino, serif" />
+      <mj-text font-size="15px" line-height="25px" color="#374151" />
+    </mj-attributes>
+    <mj-style>
+      .paper-sheet {
+        min-height: 848px !important;
+        box-sizing: border-box !important;
+      }
+      .header-name {
+        letter-spacing: 2px !important;
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#f5f3ff">
+    <mj-section padding="24px 0 0 0">
+    </mj-section>
+
+    <!-- Folha Central de Papel de Carta na Proporção 1:√2 (min-height: 848px) -->
+    <mj-section background-color="#ffffff" border="2px solid #a78bfa" border-radius="12px" padding="28px 24px" css-class="paper-sheet">
+      <mj-column width="100%">
+        <mj-text align="center" padding="10px 0 4px 0" font-size="20px" font-weight="bold" color="#6d28d9" css-class="header-name">
+          {{ header_title | default("Lumen Pink") }}
+        </mj-text>
+        <mj-text align="center" padding="0 0 20px 0" font-size="12px" color="#a78bfa">
+          🪻 ┈┈┈┈┈┈┈┈┈┈┈┈┈ ✧ ┈┈┈┈┈┈┈┈┈┈┈┈┈ 🪻
+        </mj-text>
+
+
+        <mj-text padding="14px 20px" font-size="15px" line-height="26px" color="#374151">
+          {{ content_html }}
+        </mj-text>
+
+        <mj-text align="center" padding="28px 0 14px 0" font-size="12px" color="#a78bfa">
+          ✧ ┈┈┈┈┈┈┈┈┈┈┈┈┈ 🪻 ┈┈┈┈┈┈┈┈┈┈┈┈┈ ✧
+        </mj-text>
+
+        <mj-text padding="5px 20px" font-size="14px" line-height="24px" color="#4b5563">
+          {{ signature_html }}
+        </mj-text>
+
+        <mj-text align="center" padding="24px 0 10px 0" font-size="11px" font-style="italic" color="#a78bfa">
+          *+:｡.｡ Perfume de poesia e paz ｡.｡:+*
+        </mj-text>
+
+        <mj-text align="center" padding="10px 0 0 0" font-size="11px" color="#a78bfa">
+          💜 &nbsp; <a href="https://lumen.pink" style="color: #a78bfa; text-decoration: none; font-weight: bold;">lumen.pink</a> &nbsp; 💜
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="0 0 24px 0">
+    </mj-section>
+  </mj-body>
+</mjml>

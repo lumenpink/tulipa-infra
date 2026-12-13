@@ -28,6 +28,9 @@ if [ -d "$STACKS_DIR" ]; then
         case "$sub" in
             */.env|*/.env.example|.env|.env.example) continue ;;
         esac
+        if git -C "$CHECKOUT_DIR" check-ignore -q "$SRC_PREFIX$sub" 2>/dev/null; then
+            continue
+        fi
         if [ ! -f "$CHECKOUT_DIR/$SRC_PREFIX$sub" ]; then
             echo "EXTRA_NO_HOST: $sub"
             found_drift=1

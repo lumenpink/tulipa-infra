@@ -96,12 +96,14 @@ if [ -x "$WRAPPER" ]; then
         git config user.name "Test"
         git config user.email "test@example.com"
         echo "services: {}" > obitwo/stacks/blog/compose.yaml
+        echo "*.pem" > .gitignore
         git add .
         git commit -m "init" >/dev/null 2>&1
     )
     echo "services: {}" > "$STACKS_SIM/blog/compose.yaml"
     echo "SECRET=1" > "$STACKS_SIM/blog/.env"
     echo "runtime" > "$STACKS_SIM/blog/data/db.sqlite"
+    echo "pem" > "$STACKS_SIM/blog/oidc_key.pem"
     echo "stale" > "$STACKS_SIM/blog/compose.yml"
 
     CONF_SIM="$TMP_ROOT/sim.conf"
@@ -119,8 +121,8 @@ CRITICAL_STACKS=
 EOF
 
     DRIFT_OUT="$(BLAU_OPS_CONF="$CONF_SIM" BLAU_OPS_LOG="$LOG_FILE" SSH_ORIGINAL_COMMAND="drift" "$WRAPPER" 2>&1 || true)"
-    check "drift ignora .env e data/ e detecta arquivo extra compose.yml" \
-        "printf '%s\n' '$DRIFT_OUT' | grep -q 'compose.yml' && ! printf '%s\n' '$DRIFT_OUT' | grep -q '.env' && ! printf '%s\n' '$DRIFT_OUT' | grep -q 'db.sqlite'"
+    check "drift ignora .env, data/ e .gitignore (*.pem) e detecta extra compose.yml" \
+        "printf '%s\n' '$DRIFT_OUT' | grep -q 'compose.yml' && ! printf '%s\n' '$DRIFT_OUT' | grep -q '.env' && ! printf '%s\n' '$DRIFT_OUT' | grep -q 'db.sqlite' && ! printf '%s\n' '$DRIFT_OUT' | grep -q 'oidc_key.pem'"
 
     # Checkout em branch nao-main deve recusar sync
     (cd "$REPO_SIM" && git checkout -b feat/test >/dev/null 2>&1)

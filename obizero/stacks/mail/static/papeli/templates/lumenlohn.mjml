@@ -32,6 +32,7 @@
       .site-pill {
         color: #1e3a8a !important;
         text-decoration: none !important;
+        white-space: nowrap !important;
       }
 
       /* === MODO ESCURO === */
@@ -267,7 +268,7 @@
       <!-- Cabeçalho Institucional -->
       <mj-section padding="20px 24px 12px 24px">
         <mj-group vertical-align="middle">
-          <mj-column width="75%" vertical-align="middle">
+          <mj-column width="70%" vertical-align="middle">
             <mj-text css-class="header-meta" mj-class="mono" align="left" font-size="11px" font-weight="600" color="#0f4c5c" letter-spacing="0.06em" padding="0px 0px 4px 0px">
               PERÍCIA • COMPLIANCE • CONTRATOS DE TI • MEDIAÇÃO
             </mj-text>
@@ -278,9 +279,9 @@
               Assistência Técnica Judicial &amp; Auditoria Pericial de TI
             </mj-text>
           </mj-column>
-          <mj-column width="25%" vertical-align="middle">
+          <mj-column width="30%" vertical-align="middle">
             <mj-text align="right" font-size="11px" font-weight="600" padding="0px">
-              <a href="https://lumenlohn.com.br" class="site-pill" style="background-color: #f1f5f9; color: #1e3a8a; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; text-decoration: none; display: inline-block; font-family: 'Courier New', Courier, monospace;">
+              <a href="https://lumenlohn.com.br" class="site-pill" style="background-color: #f1f5f9; color: #1e3a8a; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; text-decoration: none; display: inline-block; white-space: nowrap; font-family: 'Courier New', Courier, monospace;">
                 lumenlohn.com.br ↗
               </a>
             </mj-text>

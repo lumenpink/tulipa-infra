@@ -35,3 +35,11 @@ stacks-backup/
 *.db
 .antigravity/
 __pycache__/
+
+# Runtime e contas locais de stacks
+**/postfix-accounts.cf
+**/dovecot-quotas.cf
+obizero/stacks/forgejo-runner/forgejo-runner*
+obizero/stacks/forgejo-runner/init.sh
+obizero/stacks/forgejo-runner/runner.sh
+obizero/stacks/forgejo-runner/start.sh
