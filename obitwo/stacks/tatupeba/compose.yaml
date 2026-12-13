@@ -2,6 +2,7 @@ services:
   tatupeba:
     image: ${TATUPEBA_IMAGE:-lumenpink/tatupeba:latest}
     container_name: tatupeba
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped
     ports:
       - "${TATUPEBA_BIND_IP:-100.90.43.39}:3001:3001"

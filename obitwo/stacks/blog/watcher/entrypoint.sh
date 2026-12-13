@@ -17,6 +17,9 @@ SYNCTHING_URL="${SYNCTHING_URL:-http://syncthing:8384}"
 RCLONE_TARGET="${RCLONE_TARGET:-gdrive:target}"
 RCLONE_CONFIG_FILE="${RCLONE_CONFIG_FILE:-$CONFIG_DIR/rclone.conf}"
 SYNC_DIR="$CONTENT_DIR"
+P2P_NOTIFY_HOST="${P2P_NOTIFY_HOST:-}"
+P2P_NOTIFY_USER="${P2P_NOTIFY_USER:-lumen}"
+P2P_NOTIFY_CMD="${P2P_NOTIFY_CMD:-/home/lumen/.local/bin/publish_p2p.sh}"
 
 # Configurações do Git
 git config --global --add safe.directory "$CONTENT_DIR"
@@ -65,6 +68,7 @@ log_msg "[INFO] Daemon de monitoramento ativo em $CONTENT_DIR (intervalo: ${CHEC
 
 # --- LOOP PRINCIPAL ---
 while true; do
+    /config/sync_meta.sh 2>/dev/null || true
     rotate_logs
 
     # 1. Verifica se há alterações pendentes
@@ -72,11 +76,7 @@ while true; do
 
         # 2. Verifica se algum arquivo ainda foi editado nos últimos N minutos
         # Exclui pastas operacionais (.git, .stfolder, .trash) para evitar falsos positivos
-        ARQUIVOS_RECENTES=$(find . \
-            -not -path '*/.*' \
-            -not -path './.stfolder*' \
-            -not -path './.stversions*' \
-            -type f -mmin -"$IDLE_MINUTES" 2>/dev/null | wc -l)
+        ARQUIVOS_RECENTES=$(find .             -not -path '*/.*'             -not -path './.stfolder*'             -not -path './.stversions*'             -type f -mmin -"$IDLE_MINUTES" 2>/dev/null | wc -l)
 
         if [ "$ARQUIVOS_RECENTES" -gt 0 ]; then
             # Arquivos em edição: aguarda a próxima janela
@@ -127,7 +127,13 @@ while true; do
                 log_msg "[INFO] Disparando webhook de rebuild..."
                 curl -s -X POST "$WEBHOOK_URL" >> "$LOG_FILE" 2>&1 || log_msg "[AVISO] Falha ao acionar webhook."
             fi
-        ) || log_msg "[ERRO] Falha durante a rotina de commit/push/rclone."
+
+            # Disparo da publicação P2P (IPFS + DNSLink) no obizero via Tailscale
+            if [ -n "$P2P_NOTIFY_HOST" ]; then
+                log_msg "[INFO] Notificando $P2P_NOTIFY_HOST para publicação P2P (IPFS & DNSLink)..."
+                ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 "${P2P_NOTIFY_USER}@${P2P_NOTIFY_HOST}" "$P2P_NOTIFY_CMD" >> "$LOG_FILE" 2>&1 || log_msg "[AVISO] Falha ao acionar publicação P2P no $P2P_NOTIFY_HOST."
+            fi
+        ) || log_msg "[ERRO] Falha durante a rotina de commit/push/rclone/p2p."
 
         # Retoma o Syncthing imediatamente ao fim do ciclo
         resume_syncthing
