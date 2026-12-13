@@ -43,3 +43,5 @@ obizero/stacks/forgejo-runner/forgejo-runner*
 obizero/stacks/forgejo-runner/init.sh
 obizero/stacks/forgejo-runner/runner.sh
 obizero/stacks/forgejo-runner/start.sh
+obizero/stacks/forgejo-runner/.gitignore
+obizero/stacks/mail/models/
