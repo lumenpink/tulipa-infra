@@ -257,8 +257,24 @@ sanitize_sccache() {
 
 # Helper: Reconciliar e reiniciar jobs interrompidos no Forgejo
 recover_forgejo_jobs() {
-    local token="2c1912103419968a307522910a2ebe375fa69ecc"
+    local env_file="${GAMBI_ENV_FILE:-/etc/tulipa/hd-automount-recovery.env}"
+    local token="${GAMBI_API_TOKEN:-}"
     local api_url="https://gambi.2lp.in/api/v1"
+
+    if [ -z "$token" ] && [ -r "$env_file" ]; then
+        # shellcheck disable=SC1090
+        token="$(
+            set -a
+            . "$env_file"
+            printf '%s' "${GAMBI_API_TOKEN:-}"
+        )"
+    fi
+
+    if [ -z "$token" ]; then
+        logger -t "$LOG_TAG" "Erro: GAMBI_API_TOKEN nao configurado (defina no ambiente ou em $env_file)."
+        echo "Erro: GAMBI_API_TOKEN nao configurado." >&2
+        return 1
+    fi
 
     if ! command -v curl >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
         logger -t "$LOG_TAG" "Aviso: curl ou jq ausente. Ignorando recuperacao de jobs via API."

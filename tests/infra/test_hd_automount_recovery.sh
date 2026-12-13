@@ -218,5 +218,24 @@ else
     exit 1
 fi
 
+# 6. Ausencia de literal de token e falha fechada sem GAMBI_API_TOKEN (#128)
+if grep -qE '[0-9a-f]{40}' "$RECOVERY_SCRIPT"; then
+    echo "FALHA: Literal de token (40 hex chars) ainda presente em $RECOVERY_SCRIPT." >&2
+    exit 1
+fi
+echo "  [OK] Nenhum literal de token presente em $RECOVERY_SCRIPT."
+
+if bash -c '
+    LOG_TAG="test-hd-recovery"
+    eval "$(sed -n "/^recover_forgejo_jobs()/,/^}/p" "$1")"
+    unset GAMBI_API_TOKEN
+    export GAMBI_ENV_FILE="/nonexistent/hd-automount-recovery.env"
+    recover_forgejo_jobs
+' _ "$RECOVERY_SCRIPT" >/dev/null 2>&1; then
+    echo "FALHA: recover_forgejo_jobs deveria falhar fechado sem GAMBI_API_TOKEN." >&2
+    exit 1
+fi
+echo "  [OK] recover_forgejo_jobs falha fechado sem GAMBI_API_TOKEN."
+
 echo "=== [TEST] Sucesso! Todas as asserções de recovery, resiliência e mutação foram aprovadas. ==="
 exit 0
