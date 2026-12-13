@@ -93,6 +93,11 @@ services:
       - LAUDA_OLLAMA_MODEL=bge-m3
       - LAUDA_OLLAMA_KEEP_ALIVE=2m
       - LAUDA_JWT_SECRET=${JWT_SECRET:-lauda_production_mail_secret_change_in_prod}
+      - LAUDA_SMTP_HOST=mailserver
+      - LAUDA_SMTP_PORT=587
+      - LAUDA_SMTP_USERNAME=${LAUDA_SMTP_USERNAME}
+      - LAUDA_SMTP_PASSWORD=${LAUDA_SMTP_PASSWORD}
+      - LAUDA_SMTP_TLS_SERVER_NAME=mail.lohn.in
     volumes:
       - ./data/dms/mail-data/:/var/mail:rw
       - /etc/localtime:/etc/localtime:ro
