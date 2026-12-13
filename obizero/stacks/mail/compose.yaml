@@ -2,7 +2,7 @@ services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     container_name: mailserver
-    hostname: mail.${DOMAIN:-lohn.in}
+    hostname: mail.${DOMAIN}
     restart: unless-stopped
     ports:
       - "25:25"       # SMTP (Store-and-forward do obione e tráfego LAN)
@@ -18,7 +18,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /home/lumen/stacks/infra/data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory:/etc/caddy-certs:ro
     environment:
-      - OVERRIDE_HOSTNAME=mail.${DOMAIN:-lohn.in}
+      - OVERRIDE_HOSTNAME=mail.${DOMAIN}
       - SSL_TYPE=manual
       - SSL_CERT_PATH=/etc/caddy-certs/mail.lohn.in/mail.lohn.in.crt
       - SSL_KEY_PATH=/etc/caddy-certs/mail.lohn.in/mail.lohn.in.key
@@ -29,7 +29,7 @@ services:
       - ENABLE_SPAMASSASSIN=0
       - ENABLE_CLAMAV=0
       - ONE_DIR=1
-      - POSTMASTER_ADDRESS=postmaster@${DOMAIN:-lohn.in}
+      - POSTMASTER_ADDRESS=postmaster@${DOMAIN}
       - PERMIT_DOCKER=network
       - RELAY_NETWORKS=100.64.0.0/10 127.0.0.0/8 172.16.0.0/12 192.168.0.0/16
       - DEFAULT_RELAY_HOST=[mail.smtp2go.com]:2525
@@ -92,7 +92,7 @@ services:
       - LAUDA_OLLAMA_URL=http://ollama:11434
       - LAUDA_OLLAMA_MODEL=bge-m3
       - LAUDA_OLLAMA_KEEP_ALIVE=2m
-      - LAUDA_JWT_SECRET=${JWT_SECRET:-lauda_production_mail_secret_change_in_prod}
+      - LAUDA_JWT_SECRET=${JWT_SECRET}
       - LAUDA_SMTP_HOST=mailserver
       - LAUDA_SMTP_PORT=587
       - LAUDA_SMTP_USERNAME=${LAUDA_SMTP_USERNAME}
