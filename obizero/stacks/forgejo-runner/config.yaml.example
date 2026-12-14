@@ -59,7 +59,7 @@ container:
   - /usr/bin/docker
   - /usr/libexec/docker/cli-plugins
   docker_host: automount
-  force_pull: false
+  force_pull: true
   force_rebuild: false
 host:
   workdir_parent: null
