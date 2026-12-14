@@ -57,3 +57,9 @@ fera.2lp.in {
 	header Cache-Control "no-cache"
 	file_server
 }
+
+# Trama (instancia de teste Fediverso / IndieWeb)
+trama.2lp.in {
+	encode zstd gzip
+	reverse_proxy trama:3000
+}
