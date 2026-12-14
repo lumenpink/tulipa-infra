@@ -273,12 +273,18 @@ case "$SUBCMD" in
         in_csv "blau-sandbox" "${ALLOWED_CONTAINERS:-}" || deny "sandbox nao habilitada neste host"
         audit_log "ALLOW-L1" "$RAW_CMD"
         if [ "$DRY_RUN" = "1" ]; then
-            echo "[DRY-RUN] docker exec -i blau-sandbox /bin/bash"
+            echo "[DRY-RUN] docker exec -it blau-sandbox tmux new-session -A -s blau"
         elif [ -t 0 ]; then
-            exec sudo -n /usr/bin/docker exec -it blau-sandbox /bin/bash
+            exec sudo -n /usr/bin/docker exec -it blau-sandbox tmux new-session -A -s blau
         else
             exec sudo -n /usr/bin/docker exec -i blau-sandbox /bin/bash
         fi
+        ;;
+    sandbox-status)
+        [ "${#POSITIONAL[@]}" -eq 0 ] || deny "sandbox-status nao aceita argumentos"
+        in_csv "blau-sandbox" "${ALLOWED_CONTAINERS:-}" || deny "sandbox nao habilitada neste host"
+        audit_log "ALLOW-L0" "$RAW_CMD"
+        run_priv /usr/bin/docker inspect --format '{{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} started={{.State.StartedAt}} cpus={{.HostConfig.NanoCpus}} mem={{.HostConfig.Memory}} pids={{.HostConfig.PidsLimit}}' blau-sandbox
         ;;
     *)
         deny "subcomando desconhecido: $SUBCMD"

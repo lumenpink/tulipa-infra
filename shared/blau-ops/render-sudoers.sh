@@ -37,7 +37,8 @@ for c in "${CONTAINERS[@]}"; do
     echo "blau ALL=(root) NOPASSWD: /usr/bin/docker inspect --format {{.Image}} $c"
     if [ "$c" = "blau-sandbox" ]; then
         echo "blau ALL=(root) NOPASSWD: /usr/bin/docker exec -i blau-sandbox /bin/bash"
-        echo "blau ALL=(root) NOPASSWD: /usr/bin/docker exec -it blau-sandbox /bin/bash"
+        echo "blau ALL=(root) NOPASSWD: /usr/bin/docker exec -it blau-sandbox tmux new-session -A -s blau"
+        echo "blau ALL=(root) NOPASSWD: /usr/bin/docker inspect --format {{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} started={{.State.StartedAt}} cpus={{.HostConfig.NanoCpus}} mem={{.HostConfig.Memory}} pids={{.HostConfig.PidsLimit}} blau-sandbox"
     fi
 done
 

@@ -1,5 +1,6 @@
 services:
   blau-sandbox:
+    image: blau-sandbox:0.2.0
     build:
       context: .
     container_name: blau-sandbox
@@ -8,9 +9,10 @@ services:
     restart: unless-stopped
     cpus: 1.0
     mem_limit: 1024m
+    pids_limit: 256
     volumes:
-      - ./data:/workspace
-      - ./cache:/home/blau/.cargo/registry
+      - blau-sandbox-work:/home/blau/work
+      - blau-sandbox-cargo:/home/blau/.cargo/registry
     networks:
       - public_net
     dns:
@@ -23,6 +25,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  blau-sandbox-work:
+  blau-sandbox-cargo:
 
 networks:
   public_net:
