@@ -271,7 +271,7 @@ fi
 fc-cache -f 2>/dev/null || true
 
 # Copiar scripts e dar permissão de execução
-cp "$SCRIPT_DIR/configs/scripts/"* ~/.config/i3/scripts/
+cp "$SCRIPT_DIR/common/scripts/"* ~/.config/i3/scripts/
 chmod +x ~/.config/i3/scripts/*
 
 # Criar atalhos (symlinks) na pasta bin local para acesso global
@@ -523,6 +523,12 @@ MAIL_CRON_JOB="$MAIL_SYNC_INTERVAL ~/.config/i3/scripts/sync_mail.sh --silent >/
 EXISTING_CRON=$(crontab -l 2>/dev/null | grep -v "sync_mail\.sh" || true)
 (echo "$EXISTING_CRON"; echo "$MAIL_CRON_JOB") | sed '/^$/d' | crontab -
 echo "   Agendamento do sync_mail.sh atualizado na crontab ($MAIL_SYNC_INTERVAL)."
+
+if ! crontab -l 2>/dev/null | grep -q 'zotero-keepalive'; then
+    EXISTING_CRON=$(crontab -l 2>/dev/null || true)
+    (echo "$EXISTING_CRON"; echo "*/5 * * * * ~/.config/i3/scripts/zotero-keepalive.sh # zotero-keepalive (tulipa-infra)") | sed '/^$/d' | crontab -
+    echo "   Agendamento do zotero-keepalive.sh adicionado na crontab (*/5 * * * *)."
+fi
 
 # 9.5. Configuração do agendamento do Baquara RAG (Código + Obsidian)
 if [ "$IS_TERMUX" = false ]; then
