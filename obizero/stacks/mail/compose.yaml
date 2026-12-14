@@ -91,7 +91,7 @@ services:
       - LAUDA_MAILDIR_PATH=/var/mail/lumen.pink/hi
       - LAUDA_OLLAMA_URL=http://ollama:11434
       - LAUDA_OLLAMA_MODEL=bge-m3
-      - LAUDA_OLLAMA_KEEP_ALIVE=2m
+      - LAUDA_OLLAMA_KEEP_ALIVE=30m
       - LAUDA_JWT_SECRET=${JWT_SECRET}
       - LAUDA_SMTP_HOST=mailserver
       - LAUDA_SMTP_PORT=587
