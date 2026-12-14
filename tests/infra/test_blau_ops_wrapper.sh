@@ -27,7 +27,7 @@ done
 
 if [ -x "$PROVISION" ]; then
     check "provisioner usa restricao Tailscale e command=" \
-        "grep -q 'restrict,from=.*100\\.64\\.0\\.0/10.*command=.*blau-ops' '$PROVISION'"
+        "grep -q 'no-port-forwarding.*from=.*100\\.64\\.0\\.0/10.*command=.*blau-ops' '$PROVISION'"
     check "provisioner valida visudo -c e sshd -t" \
         "grep -q 'visudo -c' '$PROVISION' && grep -q 'sshd -t' '$PROVISION'"
     check "provisioner contem chave Ed25519 da Blau" \

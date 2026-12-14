@@ -268,6 +268,18 @@ case "$SUBCMD" in
         audit_log "ALLOW-L2" "$RAW_CMD"
         run_priv /bin/systemctl reboot
         ;;
+    sandbox)
+        [ "${#POSITIONAL[@]}" -eq 0 ] || deny "sandbox nao aceita argumentos"
+        in_csv "blau-sandbox" "${ALLOWED_CONTAINERS:-}" || deny "sandbox nao habilitada neste host"
+        audit_log "ALLOW-L1" "$RAW_CMD"
+        if [ "$DRY_RUN" = "1" ]; then
+            echo "[DRY-RUN] docker exec -i blau-sandbox /bin/bash"
+        elif [ -t 0 ]; then
+            exec sudo -n /usr/bin/docker exec -it blau-sandbox /bin/bash
+        else
+            exec sudo -n /usr/bin/docker exec -i blau-sandbox /bin/bash
+        fi
+        ;;
     *)
         deny "subcomando desconhecido: $SUBCMD"
         ;;

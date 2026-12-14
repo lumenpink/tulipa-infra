@@ -35,6 +35,10 @@ for c in "${CONTAINERS[@]}"; do
     echo "blau ALL=(root) NOPASSWD: /usr/bin/docker restart $c"
     echo "blau ALL=(root) NOPASSWD: /usr/bin/docker logs --tail 500 $c"
     echo "blau ALL=(root) NOPASSWD: /usr/bin/docker inspect --format {{.Image}} $c"
+    if [ "$c" = "blau-sandbox" ]; then
+        echo "blau ALL=(root) NOPASSWD: /usr/bin/docker exec -i blau-sandbox /bin/bash"
+        echo "blau ALL=(root) NOPASSWD: /usr/bin/docker exec -it blau-sandbox /bin/bash"
+    fi
 done
 
 IFS=',' read -ra STACKS <<< "${ALLOWED_STACKS:-}"

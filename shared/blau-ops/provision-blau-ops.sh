@@ -32,7 +32,7 @@ gpasswd -d blau docker >/dev/null 2>&1 || true
 
 # 2. Chave SSH restrita a Tailscale + wrapper
 install -d -m 700 -o blau -g blau /home/blau/.ssh
-AUTH_LINE="restrict,from=\"100.64.0.0/10\",command=\"/usr/local/bin/blau-ops\" $BLAU_KEY"
+AUTH_LINE="no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc,from=\"100.64.0.0/10\",command=\"/usr/local/bin/blau-ops\" $BLAU_KEY"
 printf '%s\n' "$AUTH_LINE" > /home/blau/.ssh/authorized_keys
 chown blau:blau /home/blau/.ssh/authorized_keys
 chmod 600 /home/blau/.ssh/authorized_keys
