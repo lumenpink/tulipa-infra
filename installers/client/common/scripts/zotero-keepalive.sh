@@ -5,7 +5,7 @@
 set -u
 export DISPLAY="${DISPLAY:-:0}"
 
-if pgrep -x zotero >/dev/null 2>&1 || pgrep -f '/zotero' >/dev/null 2>&1; then
+if pgrep -x zotero-bin >/dev/null 2>&1 || pgrep -f '/opt/zotero/zotero' >/dev/null 2>&1; then
     exit 0
 fi
 

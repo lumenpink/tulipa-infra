@@ -53,8 +53,8 @@ fi
 
 # 1. Detecção Automática de Ambiente
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-if [ -f "$SCRIPT_DIR/configs/scripts/env_detect.sh" ]; then
-    source "$SCRIPT_DIR/configs/scripts/env_detect.sh"
+if [ -f "$SCRIPT_DIR/env_detect.sh" ]; then
+    source "$SCRIPT_DIR/env_detect.sh"
 elif [ -f ~/.config/i3/scripts/env_detect.sh ]; then
     source ~/.config/i3/scripts/env_detect.sh
 fi
@@ -198,29 +198,29 @@ echo -e "${BLUE}-> Copiando arquivos de configuração...${NC}"
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
 # Copia i3 config comum (o i3_config do backup já inclui include local_config)
-cp "$SCRIPT_DIR/configs/i3_config" ~/.config/i3/config
+cp "$SCRIPT_DIR/debian/configs/i3_config" ~/.config/i3/config
 
 # Copia i3blocks dinâmico de acordo com o dispositivo
 if [ "$IS_TERMUX" = true ]; then
-    cp "$SCRIPT_DIR/configs/i3blocks_tablet.conf" ~/.config/i3blocks/config
+    cp "$SCRIPT_DIR/termux/configs/i3blocks_tablet.conf" ~/.config/i3blocks/config
 else
-    cp "$SCRIPT_DIR/configs/i3blocks.conf" ~/.config/i3blocks/config
-    cp "$SCRIPT_DIR/configs/kitty.conf" ~/.config/kitty/kitty.conf
+    cp "$SCRIPT_DIR/debian/configs/i3blocks.conf" ~/.config/i3blocks/config
+    cp "$SCRIPT_DIR/debian/configs/kitty.conf" ~/.config/kitty/kitty.conf
 fi
 
-cp "$SCRIPT_DIR/configs/yazi.toml" ~/.config/yazi/yazi.toml
+cp "$SCRIPT_DIR/common/configs/yazi.toml" ~/.config/yazi/yazi.toml
 if [ "$IS_TERMUX" = true ]; then
-    cp "$SCRIPT_DIR/configs/Xresources_tablet" ~/.Xresources
+    cp "$SCRIPT_DIR/termux/configs/Xresources_tablet" ~/.Xresources
 else
-    cp "$SCRIPT_DIR/configs/Xresources" ~/.Xresources
+    cp "$SCRIPT_DIR/debian/configs/Xresources" ~/.Xresources
 fi
-cp "$SCRIPT_DIR/configs/aerc_binds.conf" ~/.config/aerc/binds.conf
-cp "$SCRIPT_DIR/configs/aerc_accounts.conf" ~/.config/aerc/accounts.conf
-cp "$SCRIPT_DIR/configs/fontconfig_fonts.conf" ~/.config/fontconfig/fonts.conf
-cp "$SCRIPT_DIR/configs/lazygit_config.yml" ~/.config/lazygit/config.yml
-cp "$SCRIPT_DIR/configs/dircolors" ~/.dircolors
+cp "$SCRIPT_DIR/common/configs/aerc_binds.conf" ~/.config/aerc/binds.conf
+cp "$SCRIPT_DIR/common/configs/aerc_accounts.conf" ~/.config/aerc/accounts.conf
+cp "$SCRIPT_DIR/debian/configs/fontconfig_fonts.conf" ~/.config/fontconfig/fonts.conf
+cp "$SCRIPT_DIR/common/configs/lazygit_config.yml" ~/.config/lazygit/config.yml
+cp "$SCRIPT_DIR/common/configs/dircolors" ~/.dircolors
 mkdir -p ~/.config/nvim
-cp "$SCRIPT_DIR/configs/nvim/init.lua" ~/.config/nvim/init.lua
+cp "$SCRIPT_DIR/common/configs/nvim/init.lua" ~/.config/nvim/init.lua
 
 # Configurar alias vim="nvim" no ~/.bashrc para evitar modo compatibilidade
 if ! grep -q 'alias vim=' ~/.bashrc 2>/dev/null; then
@@ -254,13 +254,13 @@ EOF
 fi
 
 # Gerar arquivo ~/.notmuch-config se não existir
-if [ -f "$SCRIPT_DIR/configs/notmuch_config" ]; then
-    sed "s#HOME_DIR#$HOME#g" "$SCRIPT_DIR/configs/notmuch_config" > ~/.notmuch-config
+if [ -f "$SCRIPT_DIR/common/configs/notmuch_config" ]; then
+    sed "s#HOME_DIR#$HOME#g" "$SCRIPT_DIR/common/configs/notmuch_config" > ~/.notmuch-config
 fi
 
 # Criar arquivo ~/.env a partir do template se não existir
-if [ ! -f ~/.env ]; then
-    cp "$SCRIPT_DIR/configs/env_template" ~/.env
+if [ ! -f ~/.env ] && [ -f "$SCRIPT_DIR/common/configs/env_template" ]; then
+    cp "$SCRIPT_DIR/common/configs/env_template" ~/.env
     chmod 600 ~/.env
 fi
 
@@ -272,6 +272,11 @@ fc-cache -f 2>/dev/null || true
 
 # Copiar scripts e dar permissão de execução
 cp "$SCRIPT_DIR/common/scripts/"* ~/.config/i3/scripts/
+if [ "$IS_TERMUX" = true ]; then
+    cp "$SCRIPT_DIR/termux/scripts/"* ~/.config/i3/scripts/
+else
+    cp "$SCRIPT_DIR/debian/scripts/"* ~/.config/i3/scripts/
+fi
 chmod +x ~/.config/i3/scripts/*
 
 # Criar atalhos (symlinks) na pasta bin local para acesso global
@@ -370,7 +375,7 @@ EOF
     fi
     
     # Deploy do ~/.xinitrc
-    cp "$SCRIPT_DIR/configs/xinitrc" ~/.xinitrc
+    cp "$SCRIPT_DIR/debian/configs/xinitrc" ~/.xinitrc
     chmod +x ~/.xinitrc
 
     # Recarregar o systemd e aplicar a nova configuração do getty imediatamente
@@ -406,10 +411,10 @@ if [ "$FORCE_REBUILD" = true ] || ( [ ! -f /usr/local/bin/st ] && [ ! -f "${PREF
     rm -rf ~/st-flexipatch
     git clone --depth 1 https://github.com/bakkeby/st-flexipatch.git ~/st-flexipatch
     
-    if [ -d "$SCRIPT_DIR/configs/st-flexipatch" ]; then
-        cp "$SCRIPT_DIR/configs/st-flexipatch/patches.h" ~/st-flexipatch/patches.h
-        cp "$SCRIPT_DIR/configs/st-flexipatch/config.h" ~/st-flexipatch/config.h
-        cp "$SCRIPT_DIR/configs/st-flexipatch/config.mk" ~/st-flexipatch/config.mk
+    if [ -d "$SCRIPT_DIR/debian/st-flexipatch" ]; then
+        cp "$SCRIPT_DIR/debian/st-flexipatch/patches.h" ~/st-flexipatch/patches.h
+        cp "$SCRIPT_DIR/debian/st-flexipatch/config.h" ~/st-flexipatch/config.h
+        cp "$SCRIPT_DIR/debian/st-flexipatch/config.mk" ~/st-flexipatch/config.mk
     fi
     
     cd ~/st-flexipatch
@@ -481,22 +486,22 @@ if [ "$IS_TERMUX" = false ]; then
     echo -e "${BLUE}-> Configurando Dovecot, mbsync e msmtp...${NC}"
     
     # 9.1. Copiar configurações de e-mail do usuário
-    cp "$SCRIPT_DIR/configs/mbsyncrc" ~/.mbsyncrc
-    cp "$SCRIPT_DIR/configs/msmtprc_template" ~/.msmtprc
+    cp "$SCRIPT_DIR/common/configs/mbsyncrc" ~/.mbsyncrc
+    cp "$SCRIPT_DIR/common/configs/msmtprc_template" ~/.msmtprc
     chmod 600 ~/.msmtprc
     
     # 9.2. Configurar o Dovecot v2.4
     sudo mkdir -p /etc/dovecot
-    sudo cp "$SCRIPT_DIR/configs/dovecot.conf" /etc/dovecot/dovecot.conf
+    sudo cp "$SCRIPT_DIR/debian/configs/dovecot.conf" /etc/dovecot/dovecot.conf
     sudo systemctl enable --now dovecot || true
     
     # 9.3. Configurar msmtpd (SMTP local na porta 25)
-    sudo cp "$SCRIPT_DIR/configs/msmtprc_template" /etc/msmtprc
+    sudo cp "$SCRIPT_DIR/common/configs/msmtprc_template" /etc/msmtprc
     sudo chown root:msmtp /etc/msmtprc
     sudo chmod 640 /etc/msmtprc
     
     TARGET_USER="${SUDO_USER:-$(logname 2>/dev/null || echo $USER)}"
-    sed "s/%USER%/$TARGET_USER/g" "$SCRIPT_DIR/configs/msmtpd.service" | sudo tee /etc/systemd/system/msmtpd.service > /dev/null
+    sed "s/%USER%/$TARGET_USER/g" "$SCRIPT_DIR/debian/configs/msmtpd.service" | sudo tee /etc/systemd/system/msmtpd.service > /dev/null
     sudo systemctl daemon-reload
     sudo systemctl enable --now msmtpd || true
     
@@ -534,8 +539,8 @@ fi
 if [ "$IS_TERMUX" = false ]; then
     echo -e "${BLUE}-> Configurando timer do Baquara RAG no systemd user...${NC}"
     mkdir -p ~/.config/systemd/user
-    if [ -d "$SCRIPT_DIR/configs/systemd" ]; then
-        cp "$SCRIPT_DIR/configs/systemd/baquara-sync."* ~/.config/systemd/user/
+    if [ -d "$SCRIPT_DIR/debian/configs/systemd" ]; then
+        cp "$SCRIPT_DIR/debian/configs/systemd/baquara-sync."* ~/.config/systemd/user/
         systemctl --user daemon-reload || true
         systemctl --user enable --now baquara-sync.timer || true
         echo "   Timer do Baquara RAG ativado com sucesso (a cada 30 minutos)."
@@ -550,15 +555,15 @@ if [ "$FORCE_REBUILD" = true ]; then
 fi
 
 if [ "$IS_TERMUX" = true ]; then
-    "$SCRIPT_DIR/configs/scripts/update-antigravity" $FORCE_FLAG || true
+    "$SCRIPT_DIR/common/scripts/update-antigravity" $FORCE_FLAG || true
 else
-    sudo "$SCRIPT_DIR/configs/scripts/update-antigravity" $FORCE_FLAG || true
+    sudo "$SCRIPT_DIR/common/scripts/update-antigravity" $FORCE_FLAG || true
 fi
 
 # 11. Instalação e Patch do NoMachine ARM64 (Apenas no Termux)
 if [ "$IS_TERMUX" = true ]; then
     echo -e "${BLUE}-> Baixando e aplicando patch no NoMachine ARM64 para Termux...${NC}"
-    "$SCRIPT_DIR/configs/scripts/install_nomachine_termux.sh" $FORCE_FLAG || true
+    "$SCRIPT_DIR/termux/scripts/install_nomachine_termux.sh" $FORCE_FLAG || true
 fi
 
 # 12. Backup ou Restauração de Segredos se Solicitado
@@ -566,12 +571,12 @@ if [ -n "$RESTORE_SOURCE" ]; then
     echo -e "${BLUE}-> Restaurando segredos cifrados de ${RESTORE_SOURCE}...${NC}"
     PASS_ARG=()
     [ -n "$PASSPHRASE" ] && PASS_ARG=("-p" "$PASSPHRASE")
-    "$SCRIPT_DIR/configs/scripts/secrets_vault.sh" -r "$RESTORE_SOURCE" "${PASS_ARG[@]}" || true
+    "$SCRIPT_DIR/common/scripts/secrets_vault.sh" -r "$RESTORE_SOURCE" "${PASS_ARG[@]}" || true
 elif [ "$DO_BACKUP" = true ]; then
     echo -e "${BLUE}-> Criando backup cifrado de segredos em ~/secrets_backup.gpg...${NC}"
     PASS_ARG=()
     [ -n "$PASSPHRASE" ] && PASS_ARG=("-p" "$PASSPHRASE")
-    "$SCRIPT_DIR/configs/scripts/secrets_vault.sh" -b "${PASS_ARG[@]}" || true
+    "$SCRIPT_DIR/common/scripts/secrets_vault.sh" -b "${PASS_ARG[@]}" || true
 fi
 
 echo -e "${GREEN}=== Instalação Concluída com Sucesso! ===${NC}"

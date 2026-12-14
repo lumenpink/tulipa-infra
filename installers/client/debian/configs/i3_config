@@ -193,7 +193,7 @@ for_window [class="mail-scratch"] floating enable, move scratchpad, scratchpad s
 # 6. Zotero always-on (Better BibTeX fecha citekey/página das referências)
 for_window [class="Zotero"] floating enable, move scratchpad
 bindsym $mod+Shift+z exec --no-startup-id ~/.config/i3/scripts/toggle_zotero.sh
-exec --no-startup-id ~/.config/i3/scripts/zotero-keepalive.sh
+exec_always --no-startup-id ~/.config/i3/scripts/zotero-keepalive.sh
 
 # --- Teclas de Atalho de Hardware (Volume e Brilho) ---
 # Controle de Volume (Teclas de mídia + atalhos adicionais Mod+F2/F3/F1)
