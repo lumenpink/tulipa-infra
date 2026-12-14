@@ -165,6 +165,12 @@ lacraia.{$DOMAIN:lohn.in} {
 	reverse_proxy lacraia:2011
 }
 
+# Iransé (Despachante de inferência local)
+iranse.{$DOMAIN:lohn.in} {
+	import vpn_only
+	reverse_proxy iranse:8080
+}
+
 # Smolclient & Servidor de Email/Calendario (Lauda)
 lauda.{$DOMAIN:lohn.in} {
 	import vpn_only

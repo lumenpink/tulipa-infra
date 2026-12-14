@@ -1,0 +1,27 @@
+services:
+  iranse:
+    image: gambi.2lp.in/lumen/iranse:${IRANSE_VERSION:-latest}
+    container_name: iranse
+    user: "1000:1000"
+    restart: unless-stopped
+    environment:
+      - IRANSE_BIND=0.0.0.0:8080
+      - IRANSE_OLLAMA_URL=http://ollama:11434
+    volumes:
+      - ./data:/data
+      - ./cache:/cache
+    networks:
+      - internal_net
+      - public_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+networks:
+  internal_net:
+    external: true
+  public_net:
+    external: true
