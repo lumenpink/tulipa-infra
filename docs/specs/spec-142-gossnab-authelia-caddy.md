@@ -7,9 +7,9 @@
 O bloco do Gossnab em `obizero/stacks/infra/static/caddy/Caddyfile` opera sob `gossnab.{$DOMAIN:lohn.in}` (usado pelo Forgejo em `FORGEJO__webhook__ALLOWED_HOST_LIST`, pelos testes em `tests/infra/test_obizero_gossnab_stack.sh` e pela regra `*.lohn.in` no Authelia). Mantemos `gossnab.{$DOMAIN:lohn.in}` e substituímos o `reverse_proxy gossnabd:8080` aberto por proteção via `vpn_only`, anti-spoofing de cabeçalhos `Remote-*` e `forward_auth` no Authelia (`aaa:9091`), seguindo o padrão do bloco `mocambo.{$DOMAIN:lohn.in}`.
 
 ## Decisões e Alternativas Descartadas
-1. **Perímetro de rede (`import vpn_only`):**
-   - **Escolhido:** Aplicar `import vpn_only` no topo de `gossnab.{$DOMAIN:lohn.in}` (tailnet, localhost e redes Docker como `public_net`, mantendo webhooks internos do Forgejo).
-   - **Descartado:** Deixar sem `vpn_only` ou abrir exceções genéricas por IP.
+1. **Perímetro de rede (`route { import vpn_only ... }`):**
+   - **Escolhido:** Envolver `import vpn_only`, a limpeza de cabeçalhos e os blocos `handle` dentro de um bloco `route { ... }` no topo de `gossnab.{$DOMAIN:lohn.in}` (mantendo `handle_errors` no nível do site). Sem `route`, o Caddy ordena `handle` antes do `respond` de `vpn_only`, o que deixaria `/healthz` e as exceções acessíveis antes da checagem de rede.
+   - **Descartado:** Deixar `import vpn_only` fora de `route`, abrir exceções por IP ou deixar sem restrição de rede.
 2. **Anti-spoofing de cabeçalhos `Remote-*`:**
    - **Escolhido:** Remover explicitamente `Remote-User`, `Remote-Groups`, `Remote-Name` e `Remote-Email` da requisição do cliente com `request_header -Remote-*` no topo do bloco, antes de qualquer `handle` ou `forward_auth`.
    - **Descartado:** Confiar apenas na sobrescrita do `copy_headers` dentro do `forward_auth`, pois as rotas que dão bypass no Authelia (`/healthz`, webhooks, `Bearer goss_svc_*`) não passam pelo `forward_auth` e repassariam cabeçalhos forjados pelo cliente ao `gossnabd`.
