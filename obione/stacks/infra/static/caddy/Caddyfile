@@ -42,3 +42,8 @@ lacraia-relay.2lp.in {
 	reverse_proxy lacraia_relay:8090
 }
 
+# Notificacoes push do Esporo (ntfy)
+ntfy.2lp.in {
+	reverse_proxy ntfy:8080
+}
+
