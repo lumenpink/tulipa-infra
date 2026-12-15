@@ -63,3 +63,9 @@ trama.2lp.in {
 	encode zstd gzip
 	reverse_proxy trama:3000
 }
+
+# Trama - tenant da Blau (processo do condominio no obitwo)
+blau.2lp.in {
+	encode zstd gzip
+	reverse_proxy trama:3000
+}
