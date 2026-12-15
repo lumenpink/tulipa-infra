@@ -22,8 +22,9 @@ validate_gossnab_block() {
     return 1
   fi
 
-  if ! echo "$block" | grep -qE '^[[:space:]]+import vpn_only$'; then
-    echo "FALHA: 'import vpn_only' ausente no bloco do Gossnab."
+  if ! echo "$block" | grep -qE '^[[:space:]]+route \{' ||
+     ! echo "$block" | grep -qE '^[[:space:]]+import vpn_only$'; then
+    echo "FALHA: 'route {' com 'import vpn_only' ausente no bloco do Gossnab."
     return 1
   fi
 

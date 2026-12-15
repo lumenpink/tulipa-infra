@@ -203,7 +203,71 @@ biruta.{$DOMAIN:lohn.in} {
 
 # Gossnab SSOT - Órgão Central de Abastecimento
 gossnab.{$DOMAIN:lohn.in} {
-	reverse_proxy gossnabd:8080
+	route {
+		import vpn_only
+
+		# Anti-spoofing: remove headers de identidade vindos do cliente antes dos handlers e do forward_auth
+		request_header -Remote-User
+		request_header -Remote-Groups
+		request_header -Remote-Name
+		request_header -Remote-Email
+
+		# Probe publico de saude (Esporo)
+		@healthz {
+			method GET
+			path /healthz
+		}
+		handle @healthz {
+			reverse_proxy gossnabd:8080
+		}
+
+		# Webhooks da forja (validados por segredo proprio no Gossnab)
+		@webhooks {
+			method POST
+			path /api/v1/webhooks/*
+		}
+		handle @webhooks {
+			reverse_proxy gossnabd:8080
+		}
+
+		# Leituras da API com token de servico (ex.: Blau, validado pelo Gossnab)
+		@service_read {
+			method GET HEAD
+			path /api/v1/*
+			header Authorization "Bearer goss_svc_*"
+		}
+		handle @service_read {
+			reverse_proxy gossnabd:8080
+		}
+
+		# Eventos de deployment do Kombinat (token de escrita validado pelo Gossnab)
+		@kombinat_deploy {
+			method POST
+			path /api/v1/events/deployment
+			header Authorization "Bearer goss_svc_*"
+		}
+		handle @kombinat_deploy {
+			reverse_proxy gossnabd:8080
+		}
+
+		# Painel e demais rotas autenticadas via Authelia
+		handle {
+			forward_auth aaa:9091 {
+				uri /api/authz/forward-auth
+				copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+			}
+			reverse_proxy gossnabd:8080
+		}
+	}
+
+	# Redireciona 401 apenas para navegadores (clientes com Authorization recebem 401 puro)
+	handle_errors {
+		@browser {
+			expression `{err.status_code} == 401`
+			not header Authorization *
+		}
+		redir @browser https://auth.{labels.1}.{labels.0}/?rd={scheme}://{host}{uri}
+	}
 }
 
 # Cofre Autônomo de Arquivos e Fotos (Mocambo / WebDAV Zotero)
