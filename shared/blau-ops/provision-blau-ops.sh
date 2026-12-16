@@ -48,6 +48,7 @@ install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-sync.sh" /usr/local/sbin/bl
 if [ "$NODE" = "obizero" ]; then
     install -m 755 -o root -g root "$SCRIPT_DIR/blau-agy-launch.sh" /usr/local/bin/blau-agy-launch
     install -m 755 -o root -g root "$SCRIPT_DIR/blau-agy-ctl.sh" /usr/local/sbin/blau-agy-ctl
+    install -m 644 -o root -g root "$SCRIPT_DIR/agy-repos.conf" /etc/blau-ops/agy-repos.conf
     install -d -m 750 -o root -g root /var/log/blau-ops
     install -d -m 755 -o root -g root /run/blau-ops
     printf 'd /run/blau-ops 0755 root root -\n' > /etc/tmpfiles.d/blau-ops.conf

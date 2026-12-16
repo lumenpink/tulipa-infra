@@ -67,17 +67,20 @@ if [ "${#ARGS[@]}" -eq 0 ]; then
 fi
 
 for tok in "${ARGS[@]}"; do
-    if [[ ! "$tok" =~ ^[a-zA-Z0-9._:/-]+$ ]]; then
+    if [[ ! "$tok" =~ ^[a-zA-Z0-9._:/#-]+$ ]]; then
         deny "token invalido: $tok"
     fi
 done
 
 SUBCMD="${ARGS[0]}"
 APPROVED=0
+LABELED=0
 POSITIONAL=()
 for arg in "${ARGS[@]:1}"; do
     if [ "$arg" = "--approved" ]; then
         APPROVED=1
+    elif [ "$arg" = "--labeled" ]; then
+        LABELED=1
     elif [[ "$arg" == -* ]]; then
         deny "flag nao permitida: $arg"
     else
@@ -85,9 +88,22 @@ for arg in "${ARGS[@]:1}"; do
     fi
 done
 
+if [ "$LABELED" -eq 1 ] && [ "$SUBCMD" != "agy-run" ]; then
+    deny "flag --labeled permitida apenas em agy-run"
+fi
+
 require_approved() {
-    if [ "$APPROVED" -ne 1 ]; then
+    if [ "$APPROVED" -ne 1 ] || [ "$LABELED" -ne 0 ]; then
         deny "acao de nivel 2 exige --approved explicito"
+    fi
+}
+
+require_agy_mode() {
+    if [ "$APPROVED" -eq 1 ] && [ "$LABELED" -eq 1 ]; then
+        deny "modos --approved e --labeled sao mutuamente exclusivos"
+    fi
+    if [ "$APPROVED" -ne 1 ] && [ "$LABELED" -ne 1 ]; then
+        deny "agy-run exige --approved ou --labeled"
     fi
 }
 
@@ -293,15 +309,37 @@ case "$SUBCMD" in
         run_priv /usr/local/sbin/blau-agy-ctl status
         ;;
     agy-run)
-        [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-run <ticket> --approved"
+        [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-run [<repo>#]<ticket> <--approved|--labeled>"
         [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
-        TICKET="${POSITIONAL[0]}"
+        require_agy_mode
+        TARGET="${POSITIONAL[0]}"
+        if [[ "$TARGET" == *#* ]]; then
+            REPO="${TARGET%%#*}"
+            TICKET="${TARGET#*#}"
+            if [[ ! "$REPO" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+                deny "nome de repositorio invalido: $REPO"
+            fi
+        else
+            REPO="tulipa-infra"
+            TICKET="$TARGET"
+        fi
         if [[ ! "$TICKET" =~ ^[0-9]+$ ]] || [ "$TICKET" -le 0 ]; then
             deny "numero de ticket invalido: $TICKET"
         fi
-        require_approved
+        MODE="approved"
+        [ "$LABELED" -eq 1 ] && MODE="labeled"
         audit_log "ALLOW-L2" "$RAW_CMD"
-        run_priv /usr/local/bin/blau-agy-launch "$TICKET"
+        run_priv /usr/local/bin/blau-agy-launch "${REPO}#${TICKET}" "--${MODE}"
+        ;;
+    agy-cancel)
+        [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-cancel <id>"
+        [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
+        DISPATCH_ID="${POSITIONAL[0]}"
+        if [[ ! "$DISPATCH_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            deny "id de despacho invalido: $DISPATCH_ID"
+        fi
+        audit_log "ALLOW-L1" "$RAW_CMD"
+        run_priv /usr/local/sbin/blau-agy-ctl cancel "$DISPATCH_ID"
         ;;
     agy-log)
         [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-log <id>"
