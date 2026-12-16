@@ -1,0 +1,38 @@
+services:
+  esporo:
+    image: ghcr.io/lumenpink/esporo:${ESPORO_VERSION:-0.1.0-dev-0c74bb5}
+    container_name: esporo
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - ESPORO_NODE_ID=obione
+      - ESPORO_HEARTBEAT_ADDR=0.0.0.0:8471
+      - ESPORO_TARGET_URL=${ESPORO_TARGET_URL:-https://gossnab.lohn.in/healthz}
+      - ESPORO_TARGET_HOST_NODE=${ESPORO_TARGET_HOST_NODE:-obizero}
+      - ESPORO_PEERS=${ESPORO_PEERS:-obizero=http://100.69.210.39:8471,obitwo=http://100.90.43.39:8471}
+      - ESPORO_INTERVAL_SECS=${ESPORO_INTERVAL_SECS:-60}
+      - ESPORO_TIMEOUT_SECS=${ESPORO_TIMEOUT_SECS:-10}
+      - ESPORO_REMINDER_SECS=${ESPORO_REMINDER_SECS:-14400}
+      - ESPORO_SILENCE_START=${ESPORO_SILENCE_START:-22:00}
+      - ESPORO_SILENCE_END=${ESPORO_SILENCE_END:-06:00}
+      - ESPORO_UTC_OFFSET_MIN=${ESPORO_UTC_OFFSET_MIN:--180}
+    ports:
+      - "${ESPORO_BIND_IP:-100.124.111.43}:8471:8471"
+    dns:
+      - 100.124.111.43
+      - 1.1.1.1
+    networks:
+      - public_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8471/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  public_net:
+    external: true
