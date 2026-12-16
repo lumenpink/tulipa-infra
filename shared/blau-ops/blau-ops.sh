@@ -286,6 +286,39 @@ case "$SUBCMD" in
         audit_log "ALLOW-L0" "$RAW_CMD"
         run_priv /usr/bin/docker inspect --format '{{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} started={{.State.StartedAt}} cpus={{.HostConfig.NanoCpus}} mem={{.HostConfig.Memory}} pids={{.HostConfig.PidsLimit}}' blau-sandbox
         ;;
+    agy-status)
+        [ "${#POSITIONAL[@]}" -eq 0 ] || deny "agy-status nao aceita argumentos"
+        [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
+        audit_log "ALLOW-L0" "$RAW_CMD"
+        run_priv /usr/local/sbin/blau-agy-ctl status
+        ;;
+    agy-run)
+        [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-run <ticket> --approved"
+        [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
+        TICKET="${POSITIONAL[0]}"
+        if [[ ! "$TICKET" =~ ^[0-9]+$ ]] || [ "$TICKET" -le 0 ]; then
+            deny "numero de ticket invalido: $TICKET"
+        fi
+        require_approved
+        audit_log "ALLOW-L2" "$RAW_CMD"
+        run_priv /usr/local/bin/blau-agy-launch "$TICKET"
+        ;;
+    agy-log)
+        [ "${#POSITIONAL[@]}" -eq 1 ] || deny "uso: agy-log <id>"
+        [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
+        DISPATCH_ID="${POSITIONAL[0]}"
+        if [[ ! "$DISPATCH_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            deny "id de despacho invalido: $DISPATCH_ID"
+        fi
+        audit_log "ALLOW-L0" "$RAW_CMD"
+        run_priv /usr/local/sbin/blau-agy-ctl log "$DISPATCH_ID"
+        ;;
+    agy-stop)
+        [ "${#POSITIONAL[@]}" -eq 0 ] || deny "agy-stop nao aceita argumentos"
+        [ "${NODE_NAME:-}" = "obizero" ] || deny "excecao AGY habilitada apenas no obizero"
+        audit_log "ALLOW-L1" "$RAW_CMD"
+        run_priv /usr/local/sbin/blau-agy-ctl stop
+        ;;
     *)
         deny "subcomando desconhecido: $SUBCMD"
         ;;

@@ -56,3 +56,8 @@ if [ -n "${CHECKOUT_DIR:-}" ]; then
     echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/local/sbin/blau-ops-drift"
     echo "blau ALL=($STACKS_USER) NOPASSWD: /usr/local/sbin/blau-ops-sync"
 fi
+
+if [ "${NODE_NAME:-}" = "obizero" ]; then
+    echo "blau ALL=(root) NOPASSWD: /usr/local/bin/blau-agy-launch"
+    echo "blau ALL=(root) NOPASSWD: /usr/local/sbin/blau-agy-ctl"
+fi

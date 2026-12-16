@@ -45,6 +45,15 @@ install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-apt-install.sh" /usr/local/
 install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-drift.sh" /usr/local/sbin/blau-ops-drift
 install -m 755 -o root -g root "$SCRIPT_DIR/blau-ops-sync.sh" /usr/local/sbin/blau-ops-sync
 
+if [ "$NODE" = "obizero" ]; then
+    install -m 755 -o root -g root "$SCRIPT_DIR/blau-agy-launch.sh" /usr/local/bin/blau-agy-launch
+    install -m 755 -o root -g root "$SCRIPT_DIR/blau-agy-ctl.sh" /usr/local/sbin/blau-agy-ctl
+    install -d -m 750 -o root -g root /var/log/blau-ops
+    install -d -m 755 -o root -g root /run/blau-ops
+    printf 'd /run/blau-ops 0755 root root -\n' > /etc/tmpfiles.d/blau-ops.conf
+    chmod 644 /etc/tmpfiles.d/blau-ops.conf
+fi
+
 # 4. Log de auditoria gravavel pelo usuario blau
 touch /var/log/blau-ops.log
 chown blau:adm /var/log/blau-ops.log 2>/dev/null || chown blau:blau /var/log/blau-ops.log

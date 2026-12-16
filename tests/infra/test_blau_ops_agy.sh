@@ -127,7 +127,8 @@ EOF
 
   touch "$DISABLED_FILE"
   check "launcher recusa quando kill switch esta presente" "! run_launch 146 >/dev/null 2>&1"
-  check "ctl status mostra desabilitado com kill switch" "run_ctl status | grep -qiE 'disabled|desabilitad'"
+  ST_DIS="$(run_ctl status)"
+  check "ctl status mostra desabilitado com kill switch" "grep -qiE 'disabled|desabilitad' <<< \"\$ST_DIS\""
   rm -f "$DISABLED_FILE"
 
   # Teste de execucao rapida + transcricao + ctl log
@@ -137,20 +138,25 @@ EOF
   sleep 1
   LOG_OUT="$(run_ctl log "$ID_FAST")"
   check "ctl log exibe prompt fixo e saida do runner" \
-    "printf '%s\n' '$LOG_OUT' | grep -q 'Execute o ticket #146' && printf '%s\n' '$LOG_OUT' | grep -q 'FAKE_AGY_DONE'"
+    "grep -q 'Execute o ticket #146' <<< \"\$LOG_OUT\" && grep -q 'FAKE_AGY_DONE' <<< \"\$LOG_OUT\""
+  ST_FAST="$(run_ctl status)"
   check "ctl status registra ultimo despacho apos termino" \
-    "run_ctl status | grep -q 'last_id=$ID_FAST' && run_ctl status | grep -q 'last_exit=0'"
+    "grep -q 'last_id=$ID_FAST' <<< \"\$ST_FAST\" && grep -q 'last_exit=0' <<< \"\$ST_FAST\""
 
   # Teste de lock (concorrencia=1) e agy-stop
   OUT_SLOW="$(FAKE_SLEEP=15 run_launch 140)"
   ID_SLOW="$(printf '%s\n' "$OUT_SLOW" | sed -n 's/^dispatch_id=//p' | head -n1)"
   sleep 0.5
   check "segundo despacho simultaneo e recusado pelo lock" "! FAKE_SLEEP=0 run_launch 141 >/dev/null 2>&1"
-  check "ctl status mostra despacho em execucao" "run_ctl status | grep -q 'running=yes' && run_ctl status | grep -q 'id=$ID_SLOW'"
-  check "ctl stop encerra despacho em execucao" "run_ctl stop | grep -qiE 'stopped|encerrad'"
+  ST_RUN="$(run_ctl status)"
+  check "ctl status mostra despacho em execucao" "grep -q 'running=yes' <<< \"\$ST_RUN\" && grep -q 'id=$ID_SLOW' <<< \"\$ST_RUN\""
+  STOP_OUT="$(run_ctl stop)"
+  check "ctl stop encerra despacho em execucao" "grep -qiE 'stopped|encerrad' <<< \"\$STOP_OUT\""
   sleep 0.5
+  ST_STOP="$(run_ctl status)"
+  LOG_SLOW="$(run_ctl log "$ID_SLOW")"
   check "apos agy-stop despacho nao esta mais rodando e log registra parada" \
-    "run_ctl status | grep -q 'running=no' && run_ctl log '$ID_SLOW' | grep -qiE 'stopped|agy-stop'"
+    "grep -q 'running=no' <<< \"\$ST_STOP\" && grep -qiE 'stopped|agy-stop' <<< \"\$LOG_SLOW\""
 
   # Mutacao: simular remocao de require_approved no wrapper para agy-run
   MUT_WRAP="$TMP_ROOT/blau-ops-mut.sh"
