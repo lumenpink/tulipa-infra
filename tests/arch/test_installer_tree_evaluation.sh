@@ -11,7 +11,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SPEC_FILE="$REPO_ROOT/docs/specs/11-installer-tree-evaluation.md"
+SPEC_FILE="$REPO_ROOT/docs/installers.md"
 
 FAILED=0
 

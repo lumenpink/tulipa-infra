@@ -10,18 +10,12 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 RUNNER_EXAMPLE="$REPO_ROOT/obizero/stacks/forgejo-runner/config.yaml.example"
 RUNNER_PROD="/home/lumen/stacks/forgejo-runner/config.yaml"
-SPEC_FILE="$REPO_ROOT/docs/specs/81-limitar-cpu-io-e-swap-do-forgejo-runner-em-obizero.md"
 
 FAILED=0
 
 echo "==> Executando testes de limites de recursos do Forgejo Runner (Ticket #81)..."
 
-# 1. Validar existência da especificação e configurações
-if [[ ! -f "$SPEC_FILE" ]]; then
-    echo "FALHA: Arquivo de especificação $SPEC_FILE não encontrado."
-    FAILED=1
-fi
-
+# 1. Validar existência da configuração
 if [[ ! -f "$RUNNER_EXAMPLE" ]]; then
     echo "FALHA: Arquivo $RUNNER_EXAMPLE não encontrado."
     FAILED=1

@@ -8,7 +8,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COMPOSE_FILE="$REPO_ROOT/obizero/stacks/infra/compose.yaml"
 CADDYFILE="$REPO_ROOT/obizero/stacks/infra/static/caddy/Caddyfile"
 DOCKERFILE="$REPO_ROOT/obizero/stacks/infra/apt-cache/Dockerfile"
-SPEC_FILE="$REPO_ROOT/docs/specs/44-obizero-apt-pull-through-cache.md"
+SPEC_FILE="$REPO_ROOT/docs/obizero-caches.md"
 
 FAILED=0
 

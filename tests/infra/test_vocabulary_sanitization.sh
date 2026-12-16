@@ -71,12 +71,12 @@ if [[ -f "$AUDIT_SCRIPT" ]]; then
     fi
 fi
 
-# 6. Verificar specs em docs/specs/ (excluindo a própria spec do ticket #79 que cita os termos)
-if git -C "$REPO_ROOT" grep -i "forja soberana" -- docs/specs/ ':(exclude)docs/specs/79-*' >/dev/null 2>&1; then
-    echo "FALHA: 'forja soberana' encontrado em specs sob docs/specs/"
+# 6. Verificar documentação permanente em docs/ e README.md
+if grep -ri "forja soberana" "$REPO_ROOT/docs/" "$REPO_ROOT/README.md" >/dev/null 2>&1; then
+    echo "FALHA: 'forja soberana' encontrado na documentação permanente (docs/ ou README.md)"
     FAILED=1
 else
-    echo "OK: 'forja soberana' saneado em docs/specs/."
+    echo "OK: 'forja soberana' saneado na documentação permanente (docs/ e README.md)."
 fi
 
 # ==============================================================================

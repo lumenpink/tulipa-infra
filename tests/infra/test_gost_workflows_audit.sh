@@ -8,9 +8,6 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SPEC_FILE_37="$REPO_ROOT/docs/specs/37-corrigir-esteiras-gost-gost-ci.md"
-SPEC_FILE_46="$REPO_ROOT/docs/specs/46-baixar-workflows-auditoria.md"
-SPEC_FILE_88="$REPO_ROOT/docs/specs/88-retentativas-resilientes-download-workflows-ci.md"
 
 BASE_GAMBI_RAW="https://gambi.2lp.in/lumen"
 TMP_WORKFLOWS_DIR=$(mktemp -d)
@@ -23,28 +20,6 @@ GOST_WF="$TMP_WORKFLOWS_DIR/gost-ci.yml"
 FAILED=0
 
 echo "==> Executando testes de auditoria cruzada dos workflows de gost e gost-ci (#37, #46, #88)..."
-
-# 1. Validar existência das especificações
-if [[ ! -f "$SPEC_FILE_37" ]]; then
-    echo "FALHA: Arquivo de especificação #37 não encontrado."
-    FAILED=1
-else
-    echo "OK: Especificação #37 presente."
-fi
-
-if [[ ! -f "$SPEC_FILE_46" ]]; then
-    echo "FALHA: Arquivo de especificação #46 não encontrado."
-    FAILED=1
-else
-    echo "OK: Especificação #46 presente."
-fi
-
-if [[ ! -f "$SPEC_FILE_88" ]]; then
-    echo "FALHA: Arquivo de especificação #88 não encontrado."
-    FAILED=1
-else
-    echo "OK: Especificação #88 presente."
-fi
 
 # Validar contrato de resiliência de transporte (Ticket #88)
 echo -n "-> Auditando resiliência de transporte (Ticket #88)... "

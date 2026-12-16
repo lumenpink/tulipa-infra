@@ -7,20 +7,12 @@ echo "=== [TEST] Auditoria de Descomissionamento do Watchtower ==="
 
 FAILED=0
 
-# Validar expurgo de caminhos legados e especificação #89
+# Validar expurgo de caminhos legados
 if grep -E "^REPO_DIR=.*baquara-infra" "${BASH_SOURCE[0]}"; then
     echo "  [FAIL] Definição de REPO_DIR ainda referencia baquara-infra."
     FAILED=1
 else
     echo "  [PASS] Definição de REPO_DIR dinâmica e desacoplada."
-fi
-
-SPEC_FILE_89="$REPO_DIR/docs/specs/89-expurgar-caminho-legado-baquara-infra-watchtower.md"
-if [[ ! -f "$SPEC_FILE_89" ]]; then
-    echo "  [FAIL] Arquivo de especificação #89 não encontrado."
-    FAILED=1
-else
-    echo "  [PASS] Especificação #89 presente."
 fi
 
 # Procurar referências a watchtower nos arquivos de compose de todos os nós

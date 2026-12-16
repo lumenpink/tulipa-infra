@@ -6,20 +6,12 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKFLOW_FILE="$REPO_ROOT/.forgejo/workflows/ci.yml"
-SPEC_FILE_90="$REPO_ROOT/docs/specs/90-cobrir-testes-raiz-esteira-forgejo.md"
 
 FAILED=0
 
 echo "==> Executando testes de auditoria do workflow de CI (#90)..."
 
-# 1. Validar existência da especificação e do workflow
-if [[ ! -f "$SPEC_FILE_90" ]]; then
-    echo "FALHA: Arquivo de especificação #90 não encontrado."
-    FAILED=1
-else
-    echo "OK: Especificação #90 presente."
-fi
-
+# 1. Validar existência do workflow
 if [[ ! -f "$WORKFLOW_FILE" ]]; then
     echo "FALHA: Workflow $WORKFLOW_FILE não encontrado."
     FAILED=1

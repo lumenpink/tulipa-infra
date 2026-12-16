@@ -1,0 +1,66 @@
+# Stacks de Serviços: Mocambo, Gossnab (`gossnabd`) e Esporo
+
+Documento permanente consolidado a partir dos tickets #61, #87 e #140.
+
+---
+
+## 1. Mocambo Server (`obizero` + Proxy `obitwo`) (#61)
+
+O **Mocambo Server** é o cofre central de armazenamento, sincronização WebDAV, compatibilidade S3 e busca semântica do ecossistema. Roda no `obizero` (onde residem os discos) e é exposto via proxy reverso de borda no `obitwo` sob `mocambo-server.2lp.in`.
+
+```mermaid
+flowchart LR
+    Client["Mocambo Client / App"] -->|HTTPS mocambo-server.2lp.in| Obitwo["obitwo (Caddy Proxy Reverso)"]
+    Obitwo -->|VPN Tailscale 100.69.210.39:8080| Obizero["obizero (Docker Compose mocambo)"]
+    Obizero --> Storage["Volumes /srv/mocambo (storage + db)"]
+```
+
+### 1.1 Manifesto e Roteamento
+- **Compose (`obizero/stacks/mocambo/compose.yaml`):**
+  - Serviço `mocambo`, imagem `gambi.2lp.in/lumen/mocambo:latest`, porta `"8080:8080"`.
+  - Volumes `/srv/mocambo/storage:/data/storage` e `/srv/mocambo/data:/data`.
+  - Rede externa `public_net`; healthcheck `wget -q --spider http://127.0.0.1:8080/health || exit 1`.
+- **Proxy Reverso (`obitwo/stacks/infra/static/caddy/Caddyfile`):**
+  - Vhost `mocambo-server.2lp.in`, `encode zstd gzip`, `max_size 500MB`, `reverse_proxy {$OBIZERO_TAILSCALE_IP:100.69.210.39}:8080`.
+- **DNS Split-Horizon (`obione/stacks/dns/static/dnsmasq.conf`):**
+  - `host-record=mocambo-server.2lp.in,100.69.210.39,fd7a:115c:a1e0::b432:d227`.
+- **Verificação:** `tests/infra/test_obizero_mocambo_stack.sh`.
+
+---
+
+## 2. Gossnab Daemon (`gossnabd`) (#87)
+
+O `gossnabd` é o serviço central de catálogo e orquestração consumido pelo ecossistema GOST e pelo `cccp`, implantado como stack Docker isolada no `obizero` e exposto via Caddy sob `gossnab.{$DOMAIN:lohn.in}`.
+
+### 2.1 Manifesto e Roteamento
+- **Compose (`obizero/stacks/gossnab/compose.yaml`):**
+  - Extensão estrita `.yaml` (LILYA-006).
+  - Serviço e container `gossnabd`, imagem `gambi.2lp.in/lumen/gossnab:latest`, usuário não-root `1000`.
+  - Rede externa `public_net`, volume `./data:/app/data`, healthcheck `/healthz`.
+- **Caddy (`obizero/stacks/infra/static/caddy/Caddyfile`):**
+  - Vhost `gossnab.{$DOMAIN:lohn.in}` com `reverse_proxy gossnabd:8080`, proteção Authelia e exceções delimitadas (ver [obizero-auth-caddy.md](obizero-auth-caddy.md)).
+
+### 2.2 Árvore de Decisões
+- **Não expor porta 8080 no host do `obizero`:** evitaria colisão direta com o container `mocambo` (`0.0.0.0:8080`) e privaria o serviço de TLS/ACME e cabeçalhos padronizados.
+- **Stack isolada do `mocambo`:** preserva segregação de responsabilidades e ciclo de vida independente.
+- **Fail-fast no cliente CLI:** URLs privadas não são hardcoded no cliente; sem configuração explícita, o cliente falha explicitamente.
+- **Verificação:** `tests/infra/test_obizero_gossnab_stack.sh`.
+
+---
+
+## 3. Esporo (`obizero`, `obione`, `obitwo`) (#140)
+
+O **Esporo** é o agente de monitoramento implantado em cada obi (`obizero`, `obione`, `obitwo`) com identidade própria por nó (`ESPORO_NODE_ID`), sonda periódica ao Gossnab (`https://gossnab.lohn.in/healthz`) e troca de heartbeats entre pares na porta `8471` sobre a malha Tailscale.
+
+### 3.1 Manifesto, Rede e Healthcheck
+- **Compose (`{obizero,obione,obitwo}/stacks/esporo/compose.yaml`):**
+  - Imagem pinada sem `:latest`: `ghcr.io/lumenpink/esporo:${ESPORO_VERSION:-0.1.0-dev-0c74bb5}`, usuário não-root `${APP_UID:-1000}:${APP_GID:-1000}` (`1000:1000`), `restart: unless-stopped`, rede externa `public_net`.
+  - **Bind restrito à Tailscale:** porta `8471:8471` publicada exclusivamente no IP Tailscale de cada nó (`100.69.210.39` no `obizero`, `100.124.111.43` no `obione`, `100.90.43.39` no `obitwo`), com `ESPORO_PEERS` apontando para os outros dois pares via IP Tailscale e `dns: [100.124.111.43, 1.1.1.1]` para resolução split-horizon de `gossnab.lohn.in`.
+  - **Healthcheck:** `curl -fsS http://127.0.0.1:8471/healthz || exit 1` (`interval: 30s`, `timeout: 5s`, `retries: 3`, `start_period: 10s`).
+- **Controle operacional (`blau-ops`):** `esporo` autorizado em `ALLOWED_CONTAINERS` e `ALLOWED_STACKS` nos arquivos `shared/blau-ops/hosts/{obizero,obione,obitwo}.conf`.
+- **Verificação:** `tests/infra/test_esporo_stacks.sh`.
+
+### 3.2 Segredos e Canais de Alerta
+- **Injeção via `env_file` fora do Git:** cada stack declara `env_file: [{ path: .env, required: false }]`. Segredos não são versionados nem interpolados via `environment:` no `compose.yaml`.
+- **Mecanismo de canais (`.env.example`):** os canais suportados são configurados pelas variáveis `ESPORO_NTFY_*`, `ESPORO_SMTP2GO_API_KEY` / `ESPORO_ALERT_FROM` / `ESPORO_ALERT_EXTERNAL_TO`, `ESPORO_TELEGRAM_*`, `ESPORO_LAUDA_*` / `ESPORO_ALERT_TO` e `ESPORO_HA_*`. Canais sem configuração permanecem ausentes do ambiente e desligam de forma limpa no boot.
+- **Estado de ativação:** consultar o ticket #140 para o registro dos canais ativos em cada obi.

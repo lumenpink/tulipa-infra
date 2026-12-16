@@ -5,7 +5,6 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SPEC_FILE="$REPO_ROOT/docs/specs/59-runner-no-proxy.md"
 RUNNER_CONFIG="$REPO_ROOT/obizero/stacks/forgejo-runner/config.yaml.example"
 
 FAILED=0
@@ -13,11 +12,6 @@ FAILED=0
 echo "==> Executando testes de validação de no_proxy no Forgejo Runner (#59)..."
 
 # 1. Validar existência dos arquivos
-if [[ ! -f "$SPEC_FILE" ]]; then
-    echo "FALHA: Arquivo de especificação $SPEC_FILE não encontrado."
-    FAILED=1
-fi
-
 if [[ ! -f "$RUNNER_CONFIG" ]]; then
     echo "FALHA: Arquivo $RUNNER_CONFIG não encontrado."
     FAILED=1
@@ -28,7 +22,7 @@ if [ "$FAILED" -ne 0 ]; then
     exit 1
 fi
 
-echo "OK: Arquivos de especificação e configuração presentes."
+echo "OK: Arquivo de configuração presente."
 
 # 2. Validar injeção de no_proxy (minúsculo)
 echo -n "-> Verificando diretiva no_proxy em container.options... "
