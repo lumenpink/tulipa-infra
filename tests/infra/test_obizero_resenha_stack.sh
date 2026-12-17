@@ -103,16 +103,11 @@ else
     echo "OK: Resenha restrito a VPN com 'import vpn_only'."
 fi
 
-if ! grep -q "reverse_proxy resenha:3035" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: reverse_proxy resenha:3035 ausente no Caddyfile."
+if ! grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
+    echo "FALHA: reverse_proxy resenha:3030 ausente no Caddyfile."
     FAILED=1
 else
-    echo "OK: reverse_proxy resenha:3035 declarado no Caddyfile."
-fi
-
-if grep -q "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE"; then
-    echo "FALHA: reverse_proxy resenha:3030 conflitante ainda presente no Caddyfile."
-    FAILED=1
+    echo "OK: reverse_proxy resenha:3030 declarado no Caddyfile."
 fi
 
 # ==============================================================================
@@ -129,10 +124,10 @@ else
 fi
 rm -f "$MUTANT_COMPOSE_1"
 
-# Mutante 2: Remoção do proxy reverso resenha:3035 do Caddyfile
+# Mutante 2: Remoção do proxy reverso resenha:3030 do Caddyfile
 MUTANT_CADDY_2=$(mktemp)
-grep -v "reverse_proxy resenha:3035" "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY_2"
-if ! grep -q "reverse_proxy resenha:3035" "$MUTANT_CADDY_2"; then
+grep -v "reverse_proxy resenha:3030" "$OBIZERO_CADDYFILE" > "$MUTANT_CADDY_2"
+if ! grep -q "reverse_proxy resenha:3030" "$MUTANT_CADDY_2"; then
     echo "OK: Mutante 2 (remoção de reverse_proxy da resenha) detectável."
 else
     echo "FALHA: Mutante 2 não reproduziu a mutação de proxy."

@@ -84,7 +84,7 @@ fi
 
 # 5. Validar sintaxe do Caddyfile via caddy adapt
 if command -v docker >/dev/null 2>&1; then
-    if cat "$CADDYFILE" | docker run --rm -i -e CF_TOKEN=0000000000000000000000000000000000000000 caddy:custom-cloudflare caddy adapt --adapter caddyfile --config - >/dev/null 2>&1; then
+    if cat "$CADDYFILE" | docker run --rm -i -e CF_TOKEN=0000000000000000000000000000000000000000 gambi.2lp.in/lumen/caddy:custom-cloudflare caddy adapt --adapter caddyfile --config - >/dev/null 2>&1; then
         echo "OK: Sintaxe do Caddyfile validada via 'caddy adapt'."
     else
         echo "FALHA: 'caddy adapt' falhou ao validar $CADDYFILE."
