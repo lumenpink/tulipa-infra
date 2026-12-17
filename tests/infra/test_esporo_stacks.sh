@@ -80,6 +80,17 @@ for node in obizero obione obitwo; do
   fi
 done
 
+HA_CFG="$REPO_ROOT/obizero/stacks/home/data/ha_config/configuration.yaml"
+if [[ -f "$HA_CFG" ]] &&
+   grep -qE '^[[:space:]]*name:[[:space:]]*esporo_notify$' "$HA_CFG" &&
+   grep -qE '^[[:space:]]*-[[:space:]]*action:[[:space:]]*mobile_app_2311drk48g$' "$HA_CFG" &&
+   grep -qE '^[[:space:]]*-[[:space:]]*action:[[:space:]]*mobile_app_tablet_lenovo_tab_plus_lumen$' "$HA_CFG"; then
+  echo "OK: configuration.yaml do Home Assistant declara grupo esporo_notify com dispositivos da Lumen."
+else
+  echo "FALHA: configuration.yaml do Home Assistant deve declarar grupo esporo_notify com celular e tablet da Lumen."
+  FAILED=1
+fi
+
 # Testes de mutacao (Fase 7 DD-TDD)
 OBIZERO_COMPOSE="$REPO_ROOT/obizero/stacks/esporo/compose.yaml"
 if [[ -f "$OBIZERO_COMPOSE" ]]; then
