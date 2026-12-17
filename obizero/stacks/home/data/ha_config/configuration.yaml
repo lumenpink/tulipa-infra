@@ -10,3 +10,11 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
+# Grupo dedicado para alertas do Esporo (somente dispositivos da Lumen; ver docs/stacks-servicos.md)
+notify:
+  - platform: group
+    name: esporo_notify
+    services:
+      - action: mobile_app_2311drk48g
+      - action: mobile_app_tablet_lenovo_tab_plus_lumen
+
