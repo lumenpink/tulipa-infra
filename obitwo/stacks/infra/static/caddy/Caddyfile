@@ -69,3 +69,14 @@ blau.2lp.in {
 	encode zstd gzip
 	reverse_proxy trama:3000
 }
+
+# Gossnab SSOT (proxy reverso para o obizero via Tailscale)
+gossnab.2lp.in {
+	encode zstd gzip
+	reverse_proxy https://{$OBIZERO_TAILSCALE_IP:100.69.210.39}:443 {
+		header_up Host gossnab.lohn.in
+		transport http {
+			tls_server_name gossnab.lohn.in
+		}
+	}
+}

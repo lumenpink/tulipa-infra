@@ -21,6 +21,7 @@ services:
     environment:
       - DOMAIN=${DOMAIN}
       - CF_TOKEN=${CF_TOKEN}
+      - GOSSNAB_PROXY_SECRET=${GOSSNAB_PROXY_SECRET}
 
   dashboard:
     image: ghcr.io/gethomepage/homepage:latest
