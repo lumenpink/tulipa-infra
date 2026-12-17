@@ -64,3 +64,14 @@ O **Esporo** é o agente de monitoramento implantado em cada obi (`obizero`, `ob
 - **Injeção via `env_file` fora do Git:** cada stack declara `env_file: [{ path: .env, required: false }]`. Segredos não são versionados nem interpolados via `environment:` no `compose.yaml`.
 - **Mecanismo de canais (`.env.example`):** os canais suportados são configurados pelas variáveis `ESPORO_NTFY_*`, `ESPORO_SMTP2GO_API_KEY` / `ESPORO_ALERT_FROM` / `ESPORO_ALERT_EXTERNAL_TO`, `ESPORO_TELEGRAM_*`, `ESPORO_LAUDA_*` / `ESPORO_ALERT_TO` e `ESPORO_HA_*`. Canais sem configuração permanecem ausentes do ambiente e desligam de forma limpa no boot.
 - **Estado de ativação:** consultar o ticket #140 para o registro dos canais ativos em cada obi.
+
+### 3.3 Grupo `notify.esporo_notify` no Home Assistant (Para a Natasha)
+- **Por que usar um grupo dedicado (`esporo_notify`):** `ESPORO_HA_NOTIFY_SERVICE` no Esporo aceita apenas **um** nome de serviço (`POST /api/services/notify/{service}`, sem split por vírgula). Usar `notify.notify` global dispararia para todos os dispositivos registrados no HA (incluindo futuras pessoas usuárias como a Lisi). O grupo `esporo_notify` em `obizero/stacks/home/data/ha_config/configuration.yaml` agrupa explicitamente apenas os aparelhos da Lumen (`mobile_app_2311drk48g` e `mobile_app_tablet_lenovo_tab_plus_lumen`).
+- **Como adicionar ou remover um dispositivo depois:**
+  1. Listar os identificadores `notify.mobile_app_*` ativos no Home Assistant:
+     - Na interface (`https://home.lohn.in`): **Ferramentas do Desenvolvedor → Ações** (buscar `notify.mobile_app_`), ou via API usando `ESPORO_HA_TOKEN` de `~/stacks/esporo/.env`:
+       ```sh
+       curl -fsS -H "Authorization: Bearer $ESPORO_HA_TOKEN" https://home.lohn.in/api/services | jq '.[] | select(.domain=="notify") | .services | keys'
+       ```
+  2. Editar `obizero/stacks/home/data/ha_config/configuration.yaml` adicionando/removendo a linha `- action: mobile_app_<dispositivo>` dentro de `notify:` → `name: esporo_notify` (sem o prefixo `notify.`; no HA 2026+ a chave do item é `action:`, não `service:`).
+  3. Sincronizar para o runtime no `obizero` (`cp -a obizero/stacks/home/data/ha_config/configuration.yaml ~/stacks/home/data/ha_config/configuration.yaml` ou `blau-ops sync`), validar em **Ferramentas do Desenvolvedor → YAML → Verificar Configuração** e reiniciar o contêiner (`docker restart home`). Não é necessário alterar `~/stacks/esporo/.env` nem reiniciar os Esporos.
