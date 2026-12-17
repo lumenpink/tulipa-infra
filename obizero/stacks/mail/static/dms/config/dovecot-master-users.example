@@ -1,0 +1,4 @@
+# Exemplo de arquivo de master user do Dovecot (nao versionar o arquivo real).
+# Gerar no host em /home/lumen/stacks/mail/static/dms/config/dovecot-master-users:
+#   doveadm pw -s SHA512-CRYPT -u snappymaster
+snappymaster:{SHA512-CRYPT}<gerar no host>

@@ -39,6 +39,7 @@ __pycache__/
 # Runtime e contas locais de stacks
 **/postfix-accounts.cf
 **/dovecot-quotas.cf
+**/dovecot-master-users
 obizero/stacks/forgejo-runner/forgejo-runner*
 obizero/stacks/forgejo-runner/init.sh
 obizero/stacks/forgejo-runner/runner.sh

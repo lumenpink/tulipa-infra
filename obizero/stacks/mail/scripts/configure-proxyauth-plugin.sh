@@ -6,7 +6,7 @@
 set -e
 
 MASTER_USER="${1:-snappymaster}"
-MASTER_PASS="${2:-Snappy@Master2026!}"
+MASTER_PASS="${2:?Informe a senha do master user como 2o argumento (nao versionar)}"
 HEADER_NAME="${3:-Remote-Email}"
 MASTER_SEP="${4:-*}"
 

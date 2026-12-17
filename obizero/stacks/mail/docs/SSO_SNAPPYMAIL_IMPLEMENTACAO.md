@@ -23,7 +23,7 @@ sequenceDiagram
     Caddy->>Webmail: Proxy request + Header Remote-Email
     Webmail->>Webmail: Plugin ProxyAuth detecta header Remote-Email
     Webmail->>Webmail: Redireciona browser para /?ProxyAuth
-    Webmail->>Dovecot: IMAP LOGIN "hi@lumen.pink*snappymaster" "Snappy@Master2026!"
+    Webmail->>Dovecot: IMAP LOGIN "hi@lumen.pink*snappymaster" "<MASTER_PASSWORD_NO_HOST>"
     Dovecot->>Dovecot: passdb passwd-file valida master user
     Dovecot-->>Webmail: IMAP OK (Autenticado como hi@lumen.pink)
     Webmail-->>User: 302 Found (Set-Cookie smsession/smaccount) -> INBOX aberta!
@@ -54,13 +54,13 @@ O Docker Mailserver utiliza o **Dovecot 2.4.x**. A versão 2.4 introduziu altera
    Gerado hash SHA-512 crypt para o usuário mestre `snappymaster`:
    ```bash
    doveadm pw -s SHA512-CRYPT -u snappymaster
-   # Hash: {SHA512-CRYPT}$6$9PHXA8vX5TgFCOwY$OZmY.1ngTFHEQjnJrSiRTiJW0K2Jap2PMZ61N5LpSw0x02vNFTUQH9viYFehIdsg22aJlzS9N0q7rB8sxfDYN.
+   # Hash: {SHA512-CRYPT}<gerar no host com doveadm pw>
    ```
 
-2. **Criação do arquivo de credenciais:**
-   Criado `/home/lumen/stacks/mail/static/dms/config/dovecot-master-users`:
+2. **Criação do arquivo de credenciais (apenas no host, fora do git):**
+   Criado `/home/lumen/stacks/mail/static/dms/config/dovecot-master-users` a partir de `dovecot-master-users.example`:
    ```text
-   snappymaster:{SHA512-CRYPT}$6$9PHXA8vX5TgFCOwY$OZmY.1ngTFHEQjnJrSiRTiJW0K2Jap2PMZ61N5LpSw0x02vNFTUQH9viYFehIdsg22aJlzS9N0q7rB8sxfDYN.
+   snappymaster:{SHA512-CRYPT}<gerar no host>
    ```
 
 3. **Inclusão no `dovecot.cf`:**
@@ -78,7 +78,7 @@ O Docker Mailserver utiliza o **Dovecot 2.4.x**. A versão 2.4 introduziu altera
 4. **Validação:**
    Executado teste de autenticação via CLI:
    ```bash
-   docker exec mailserver doveadm auth test 'hi@lumen.pink*snappymaster' 'Snappy@Master2026!'
+   docker exec mailserver doveadm auth test 'hi@lumen.pink*snappymaster' '<MASTER_PASSWORD_NO_HOST>'
    # Retorno: passdb: hi@lumen.pink*snappymaster auth succeeded
    ```
 
