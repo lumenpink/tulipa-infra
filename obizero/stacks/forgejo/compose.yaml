@@ -3,11 +3,21 @@ services:
     image: code.forgejo.org/forgejo/forgejo:17.0.0
     container_name: forgejo
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
     environment:
       - USER_UID=1000
       - USER_GID=1000
       - FORGEJO__log__LEVEL=Warn
       - FORGEJO__webhook__ALLOWED_HOST_LIST=external,private,gossnab.lohn.in,gossnabd
+      - FORGEJO__mailer__ENABLED=true
+      - FORGEJO__mailer__PROTOCOL=smtp+starttls
+      - FORGEJO__mailer__SMTP_ADDR=mail.lohn.in
+      - FORGEJO__mailer__SMTP_PORT=587
+      - FORGEJO__mailer__USER=gambi@2lp.in
+      - FORGEJO__mailer__FROM=Gambi <gambi@2lp.in>
+      - FORGEJO__service__ENABLE_NOTIFY_MAIL=true
     logging:
       driver: json-file
       options:
