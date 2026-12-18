@@ -75,3 +75,18 @@ O **Esporo** é o agente de monitoramento implantado em cada obi (`obizero`, `ob
        ```
   2. Editar `obizero/stacks/home/data/ha_config/configuration.yaml` adicionando/removendo a linha `- action: mobile_app_<dispositivo>` dentro de `notify:` → `name: esporo_notify` (sem o prefixo `notify.`; no HA 2026+ a chave do item é `action:`, não `service:`).
   3. Sincronizar para o runtime no `obizero` (`cp -a obizero/stacks/home/data/ha_config/configuration.yaml ~/stacks/home/data/ha_config/configuration.yaml` ou `blau-ops sync`), validar em **Ferramentas do Desenvolvedor → YAML → Verificar Configuração** e reiniciar o contêiner (`docker restart home`). Não é necessário alterar `~/stacks/esporo/.env` nem reiniciar os Esporos.
+
+---
+
+## 4. Gambi / Forgejo — Mailer SMTP (#179)
+
+- **Compose (`obizero/stacks/forgejo/compose.yaml`):**
+  - Habilita `[mailer]` e notificações por e-mail no Forgejo via variáveis `FORGEJO__mailer__*` e `FORGEJO__service__ENABLE_NOTIFY_MAIL=true`, processadas pelo binário `environment-to-ini` no boot do contêiner (`code.forgejo.org/forgejo/forgejo:17.0.0`).
+  - **Conta e autenticação (`gambi@2lp.in`):** conta dedicada criada no `mailserver` local em vez de reutilizar `noreply@lumen.pink`, isolando credenciais de serviço e evitando depender do catch-all `@2lp.in`. A senha (`FORGEJO__mailer__PASSWD`) fica exclusivamente em `~/stacks/forgejo/.env` (fora do Git, `chmod 600`) e é carregada via `env_file: [{ path: .env, required: false }]`.
+  - **Transporte SMTP interno (`mail.lohn.in:587` + `smtp+starttls`):** o `forgejo` compartilha `internal_net` e `public_net` com o `mailserver`, onde `mail.lohn.in` resolve diretamente para o IP interno do `mailserver` e corresponde ao certificado TLS emitido para `CN=mail.lohn.in`. Foi descartado usar o hostname `mailserver` com `SKIP_VERIFY=true` para manter validação estrita de certificado.
+  - **Exposição do `app.ini` em `/media/hd2` (`fuseblk`):** o binário `environment-to-ini` grava `FORGEJO__mailer__PASSWD` em texto plano em `/media/hd2/forgejo/custom/conf/app.ini` a cada boot. Como `/media/hd2` (`/dev/sdd1`) é montado em `fuseblk` (`default_permissions`, sem suporte a `chmod` POSIX por arquivo), o `app.ini` permanece `0755` (`lumen:lumen`) no host enquanto `~/stacks/forgejo/.env` (em filesystem POSIX) permanece `0600`. Se o disco do Forgejo migrar para ext4/btrfs no futuro, aplicar `chmod 600` em `app.ini`.
+- **Fronteira com o relay externo (`smtp2go`) — para a Natasha:**
+  - O `mailserver` possui `relayhost = [mail.smtp2go.com]:2525`, mas os domínios listados em `/etc/postfix/vhost` (`2lp.in`, `lohn.in`, `lumen.pink`, `lumenlohn.com.br`, `mail.lohn.in`, `whostyles.org`) são entregues localmente via `postfix/lmtp` (Dovecot) sem sair pela internet.
+  - Como `DISABLE_REGISTRATION = true` e todas as contas atuais usam `@lumen.pink` (`hi@lumen.pink`, `hi+blau@lumen.pink`, `hi+agy@lumen.pink`), `ENABLE_NOTIFY_MAIL=true` não consome cota do relay externo.
+  - **Atenção:** se no futuro uma conta administrativa for criada com domínio externo fora de `/etc/postfix/vhost`, menções e notificações do Forgejo para esse endereço passarão a sair pelo `[mail.smtp2go.com]:2525`.
+- **Verificação:** `tests/infra/test_obizero_forgejo_stack.sh` (entrega real confirmada via `postfix/lmtp` no ticket #179 sem acionar `smtp2go`).

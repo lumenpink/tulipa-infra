@@ -1,6 +1,6 @@
 services:
   esporo:
-    image: ghcr.io/lumenpink/esporo:${ESPORO_VERSION:-0.1.0-dev-0c74bb5}
+    image: ghcr.io/lumenpink/esporo:0.1.0-dev-d9533cc
     container_name: esporo
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped
@@ -10,8 +10,6 @@ services:
     environment:
       - ESPORO_NODE_ID=obione
       - ESPORO_HEARTBEAT_ADDR=0.0.0.0:8471
-      - ESPORO_TARGET_URL=${ESPORO_TARGET_URL:-https://gossnab.lohn.in/healthz}
-      - ESPORO_TARGET_HOST_NODE=${ESPORO_TARGET_HOST_NODE:-obizero}
       - ESPORO_PEERS=${ESPORO_PEERS:-obizero=http://100.69.210.39:8471,obitwo=http://100.90.43.39:8471}
       - ESPORO_INTERVAL_SECS=${ESPORO_INTERVAL_SECS:-60}
       - ESPORO_TIMEOUT_SECS=${ESPORO_TIMEOUT_SECS:-10}

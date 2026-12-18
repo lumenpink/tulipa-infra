@@ -52,6 +52,73 @@ else
         FAILED=1
     fi
 
+    validate_forgejo_mailer() {
+        local compose_file="$1"
+        local env_example_file="$2"
+        local required_vars=(
+            "FORGEJO__mailer__ENABLED=true"
+            "FORGEJO__mailer__PROTOCOL=smtp+starttls"
+            "FORGEJO__mailer__SMTP_ADDR=mail.lohn.in"
+            "FORGEJO__mailer__SMTP_PORT=587"
+            "FORGEJO__mailer__USER=gambi@2lp.in"
+            "FORGEJO__mailer__FROM=Gambi <gambi@2lp.in>"
+            "FORGEJO__service__ENABLE_NOTIFY_MAIL=true"
+        )
+
+        grep -q "env_file:" "$compose_file" || return 1
+        grep -qE "path:[[:space:]]*\.env" "$compose_file" || return 1
+
+        local entry
+        for entry in "${required_vars[@]}"; do
+            grep -Fq "$entry" "$compose_file" || return 1
+        done
+
+        # Segredos nunca podem aparecer no compose versionado
+        if grep -qE "FORGEJO__mailer__PASSWD|SKIP_VERIFY=true" "$compose_file"; then
+            return 1
+        fi
+
+        [ -f "$env_example_file" ] || return 1
+        grep -qE "^FORGEJO__mailer__PASSWD=$" "$env_example_file" || return 1
+        return 0
+    }
+
+    FORGEJO_ENV_EXAMPLE="$(dirname "$FORGEJO_COMPOSE")/.env.example"
+    if validate_forgejo_mailer "$FORGEJO_COMPOSE" "$FORGEJO_ENV_EXAMPLE"; then
+        echo "OK: Contrato do mailer SMTP da Gambi validado (compose + .env.example)."
+
+        MUTATION_TMP="$(mktemp -d)"
+        cp "$FORGEJO_COMPOSE" "$MUTATION_TMP/compose.yaml"
+        cp "$FORGEJO_ENV_EXAMPLE" "$MUTATION_TMP/.env.example"
+
+        # Mutante 1: vazar FORGEJO__mailer__PASSWD no compose.yaml
+        printf '      - FORGEJO__mailer__PASSWD=segredo\n' >> "$MUTATION_TMP/compose.yaml"
+        if validate_forgejo_mailer "$MUTATION_TMP/compose.yaml" "$MUTATION_TMP/.env.example"; then
+            echo "FALHA MUTANTE 1: Vazamento de PASSWD no compose.yaml não foi bloqueado."
+            FAILED=1
+        fi
+
+        # Mutante 2: desabilitar ENABLED ou usar SKIP_VERIFY=true
+        cp "$FORGEJO_COMPOSE" "$MUTATION_TMP/compose.yaml"
+        sed -i 's/FORGEJO__mailer__ENABLED=true/FORGEJO__mailer__ENABLED=false/' "$MUTATION_TMP/compose.yaml"
+        if validate_forgejo_mailer "$MUTATION_TMP/compose.yaml" "$MUTATION_TMP/.env.example"; then
+            echo "FALHA MUTANTE 2: Mailer desabilitado no compose.yaml não foi detectado."
+            FAILED=1
+        fi
+
+        # Mutante 3: preencher segredo em .env.example
+        cp "$FORGEJO_COMPOSE" "$MUTATION_TMP/compose.yaml"
+        printf 'FORGEJO__mailer__PASSWD=vazado\n' > "$MUTATION_TMP/.env.example"
+        if validate_forgejo_mailer "$MUTATION_TMP/compose.yaml" "$MUTATION_TMP/.env.example"; then
+            echo "FALHA MUTANTE 3: Valor preenchido em .env.example não foi bloqueado."
+            FAILED=1
+        fi
+        rm -rf "$MUTATION_TMP"
+    else
+        echo "FALHA: Contrato do mailer SMTP da Gambi ausente ou inválido em $FORGEJO_COMPOSE / $FORGEJO_ENV_EXAMPLE."
+        FAILED=1
+    fi
+
     # Mutante: validar sintaxe oficial do compose
     if command -v docker >/dev/null 2>&1; then
         if docker compose -f "$FORGEJO_COMPOSE" config >/dev/null 2>&1; then
