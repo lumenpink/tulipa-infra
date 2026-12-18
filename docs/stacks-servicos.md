@@ -89,4 +89,4 @@ O **Esporo** é o agente de monitoramento implantado em cada obi (`obizero`, `ob
   - O `mailserver` possui `relayhost = [mail.smtp2go.com]:2525`, mas os domínios listados em `/etc/postfix/vhost` (`2lp.in`, `lohn.in`, `lumen.pink`, `lumenlohn.com.br`, `mail.lohn.in`, `whostyles.org`) são entregues localmente via `postfix/lmtp` (Dovecot) sem sair pela internet.
   - Como `DISABLE_REGISTRATION = true` e todas as contas atuais usam `@lumen.pink` (`hi@lumen.pink`, `hi+blau@lumen.pink`, `hi+agy@lumen.pink`), `ENABLE_NOTIFY_MAIL=true` não consome cota do relay externo.
   - **Atenção:** se no futuro uma conta administrativa for criada com domínio externo fora de `/etc/postfix/vhost`, menções e notificações do Forgejo para esse endereço passarão a sair pelo `[mail.smtp2go.com]:2525`.
-- **Verificação:** `tests/infra/test_obizero_forgejo_stack.sh`.
+- **Verificação:** `tests/infra/test_obizero_forgejo_stack.sh` (entrega real confirmada via `postfix/lmtp` no ticket #179 sem acionar `smtp2go`).
